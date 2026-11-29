@@ -22,7 +22,7 @@ Gym 2 Bugsy (Bug): Rapidash† 83 PG, Scyther 83 SG, ★Scizor 86 SF, Pinsir 83 
 Gym 3 Whitney (Normal): Persian 76 PG, Marowak† 89 SG, Dodrio 77 SF, Ursaring 84 PF, ★Snorlax 89 C [Houndoom† 84 SG, Kangaskhan 81 PF, Weezing† 78 C, Magmar† 76 SF, Ledian† 68 PG] 85+10=95 · 4 on-type
 Gym 4 Morty (Ghost): Electrode† 84 PG, Haunter 82 SG, ★Gengar 83 SF, Entei† 88 PF, Exeggutor† 88 C [Ampharos† 83 PF, Umbreon† 78 SF, Hitmonchan† 78 SG, Blissey† 75 C, Misdreavus 71 PG] 87+9=96 · 2 on-type
 Gym 5 Chuck (Fighting): Celebi† 82 PG, Primeape 89 SG, Hitmonlee 78 SF, ★Heracross 90 PF, Meganium† 87 C [Hypno† 87 PF, Muk† 82 C, Ponyta† 78 SG, Dugtrio† 76 PG, Tentacruel† 75 SF] 87+11=98 · 3 on-type
-Gym 6 Jasmine (Steel): Ninetales† 85 PG, Magneton 83 SG, Feraligatr† 86 SF, Skarmory 85 PF, ★Steelix 87 C [Suicune† 85 C, Poliwrath† 81 PF, Ivysaur† 78 SG, Arbok† 76 SF, Wartortle† 74 PG] 87+13=100 · 3 on-type
+Gym 6 Jasmine (Steel): Ninetales† 85 PG, Magneton 83 SG, Feraligatr† 86 SF, Skarmory 85 PF, ★Steelix 87 C [Suicune† 88 C, Poliwrath† 81 PF, Ivysaur† 78 SG, Arbok† 76 SF, Wartortle† 74 PG] 87+13=100 · 3 on-type
 Gym 7 Pryce (Ice): Jolteon† 87 PG, Raikou† 88 SG, Vaporeon† 89 SF, Machamp† 91 PF, ★Venusaur† 88 C [Lapras 88 C, Flareon† 82 PF, Tauros† 77 SF, Xatu† 76 SG, Sneasel 73 PG] 91+12=103 · 0 on-type
 Gym 8 Clair (Dragon): Raichu† 89 PG, Kingdra 90 SG, Arcanine† 92 SF, Donphan† 91 PF, ★Dragonite 92 C [Golduck† 88 SG, Nidoqueen† 83 PF, Dewgong† 79 C, Jumpluff† 75 PG, Pidgeot† 75 SF] 93+11=104 · 2 on-type
 Elite Champion Lance (Psychic/Poison/Fighting/Dark/Dragon): Starmie 92 PG, Espeon 92 SG, Ho-Oh† 94 SF, Lugia 95 PF, ★Tyranitar 89 C [Blastoise† 88 PF, Cloyster† 83 C, Electabuzz† 79 PG, Kadabra 77 SG, Stantler† 73 SF] 94+12=106 · 4 on-type

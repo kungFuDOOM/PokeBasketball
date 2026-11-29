@@ -1216,7 +1216,10 @@ var ROWS = [
   // Palkia and Entei were generated. Hand rows win, and gen-pokemon-data.mjs skips them, so the new
   // positions survive a regen. Palkia is a shooting forward. Entei is a finishing power forward.
   [484, "Palkia", ["Water", "Dragon"], "SF", 92, 95, 93, 84, 88, 78, 78, 86],
-  [244, "Entei", ["Fire"], "PF", 83, 75, 92, 69, 81, 77, 89, 74]
+  [244, "Entei", ["Fire"], "PF", 83, 75, 92, 69, 81, 77, 89, 74],
+  // Suicune was generated too. It stays a center and a rim protector, leaning on defense and passing, level
+  // with Raikou and Entei.
+  [245, "Suicune", ["Water"], "C", 80, 74, 78, 82, 84, 92, 85, 74]
 ];
 var RETIRED_ROWS = [
   [658, "Greninja", ["Water", "Dark"], "SG", 94, 88, 78, 80, 82, 55, 58, 88],
@@ -3874,7 +3877,7 @@ var RANKED_LEGENDARIES = [
   244,
   // Entei, PF 88
   245,
-  // Suicune
+  // Suicune, C 88
   251,
   // Celebi
   377,
