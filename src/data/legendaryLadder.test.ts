@@ -18,6 +18,7 @@ const LADDER: { dex: number; name: string; pos: Pos; ovr: number; role: string }
   { dex: 486, name: 'Regigigas', pos: 'C', ovr: 93, role: 'Glass Cleaner' },
   { dex: 381, name: 'Latios', pos: 'SG', ovr: 93, role: 'Three-Level Scorer' },
   { dex: 244, name: 'Entei', pos: 'PF', ovr: 88, role: 'Post Scorer' },
+  { dex: 245, name: 'Suicune', pos: 'C', ovr: 88, role: 'Rim Protector' },
 ];
 
 const LADDER_DEX = new Set(LADDER.map((x) => x.dex));
@@ -45,16 +46,12 @@ describe('legendary OVR ladder', () => {
     expect(POKEMON.filter((m) => m.ovr === 97).map((m) => m.dex)).toEqual([493]);
   });
 
-  it('every other legendary is 92 or below, and Suicune and Cresselia are untouched centers', () => {
+  it('every other legendary is 92 or below, and Cresselia is an untouched center', () => {
     for (const dex of RANKED_LEGENDARIES) {
       if (LADDER_DEX.has(dex)) continue;
       const m = monByDex(dex);
       expect(m.ovr, m.name).toBeLessThanOrEqual(92);
     }
-    expect(monByDex(245)).toMatchObject({
-      name: 'Suicune', pos: 'C', ovr: 85,
-      r: { spd: 74, sht: 74, ins: 76, pas: 76, def: 81, blk: 91, reb: 83, hnd: 74 },
-    });
     expect(monByDex(488)).toMatchObject({
       name: 'Cresselia', pos: 'C', ovr: 84,
       r: { spd: 74, sht: 69, ins: 75, pas: 75, def: 80, blk: 87, reb: 86, hnd: 73 },

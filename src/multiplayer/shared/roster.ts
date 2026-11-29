@@ -42,7 +42,7 @@ export const RANKED_LEGENDARIES: readonly number[] = [
   146, // Moltres
   243, // Raikou
   244, // Entei, PF 88
-  245, // Suicune
+  245, // Suicune, C 88
   251, // Celebi
   377, // Regirock
   378, // Regice
