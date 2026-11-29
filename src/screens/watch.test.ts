@@ -209,13 +209,15 @@ describe('taking over a watched game', () => {
     expect(me.state).not.toBe('shoot');
   });
 
-  it('only releases control that was taken in a watched game', () => {
+  it('only releases a game the user is playing against the CPU, while it is going', () => {
     expect(new Game(config(2)).releaseControl()).toBe(false);
-    const cfg = config(2);
-    cfg.home.human = true;
-    const played = new Game(cfg);
-    expect(played.releaseControl()).toBe(false);
-    expect(played.teams[0].human).toBe(true);
+    const online = config(2);
+    online.home.human = online.away.human = true;
+    expect(new Game(online).releaseControl()).toBe(false);
+    expect(online.home.human && online.away.human).toBe(true);
+    const practice = { ...config(2), practice: true };
+    practice.home.human = true;
+    expect(new Game(practice).releaseControl()).toBe(false);
     const g = new Game(config(2));
     g.takeControl();
     finishGame(g);
@@ -230,5 +232,65 @@ describe('taking over a watched game', () => {
     expect(resultTag('Week 3', finishedMode('watched', true))).toBe('Week 3');
     expect(creditsOffline(finishedMode('watched', true))).toBe(true);
     expect(creditsOffline(finishedMode('watched', false))).toBe(false);
+  });
+});
+
+describe('watching a game the user started playing', () => {
+  const STEP = 1 / 60;
+  const playedConfig = () => {
+    const cfg = config(11);
+    cfg.home.human = true;
+    return cfg;
+  };
+  const floor = (g: Game) => JSON.stringify({
+    score: g.score, clock: g.clock, shot: g.shotClock, quarter: g.quarter, offense: g.offense, phase: g.phase, ball: [g.ball.x, g.ball.y, g.ball.z],
+    owner: g.ball.owner?.id, players: g.players.map((p) => [p.id, p.x, p.y, p.energy, p.stamina, p.state, p.r]),
+  });
+
+  it('hands the home team to the CPU mid-game with the floor as it is, and can be taken over and watched again', () => {
+    const g = new Game(playedConfig());
+    for (let i = 0; i < 60000 && !(i > 600 && g.phase === 'live'); i++) stepHeadless(g, 1);
+    expect(g.teams.map((t) => t.human)).toEqual([true, false]);
+    expect(g.user).not.toBeNull();
+
+    for (let round = 0; round < 2; round++) {
+      g.paused = true;
+      const before = floor(g);
+      expect(g.releaseControl()).toBe(true);
+      expect(floor(g)).toBe(before);
+      expect(g.teams.map((t) => t.human)).toEqual([false, false]);
+      expect(g.users).toEqual([null, null]);
+      expect(g.players.concat(g.bench).filter((p) => p.human)).toHaveLength(0);
+      stepHeadless(g, 600);
+      expect(floor(g)).toBe(before); // paused: the clock is frozen
+
+      g.paused = false;
+      g.userInput = { ...emptyIntent(), mx: 1, shoot: true };
+      stepHeadless(g, 120);
+      expect(floor(g)).not.toBe(before);
+      expect(g.user).toBeNull();
+
+      expect(g.takeControl()).toBe(true);
+      const me = g.user!;
+      expect(g.players.filter((p) => p.human)).toEqual([me]);
+      g.userInput = { ...emptyIntent(), mx: 1 };
+      g.update(STEP);
+      expect(me.intent.mx).toBe(1);
+    }
+  });
+
+  it('a jumper in a played game releases on CPU timing once the user watches', () => {
+    const g = new Game(playedConfig());
+    for (let i = 0; i < 60000 && !(g.phase === 'live' && g.ball.mode === 'held' && g.ball.owner?.team === 0 && g.user === g.ball.owner && g.user.state === 'free'); i++) g.update(STEP);
+    const me = g.user!;
+    me.x = 66; me.y = 25;
+    g.userInput = { ...emptyIntent(), shoot: true, shootHeld: true };
+    g.update(STEP);
+    expect(me.state).toBe('shoot');
+    me.releaseAt = 0;
+    expect(g.releaseControl()).toBe(true);
+    expect(me.releaseAt).toBeGreaterThanOrEqual(0.3);
+    g.update(STEP);
+    expect(me.state).toBe('shoot');
   });
 });

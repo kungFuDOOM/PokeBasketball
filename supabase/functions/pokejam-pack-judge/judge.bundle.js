@@ -1711,8 +1711,6 @@ var Game = class {
     this.engineVersion = ENGINE_VERSION;
     /** A jumper already in the CPU's hands at takeControl(): it still releases on the CPU's timing. */
     this.handoffShot = null;
-    /** True between takeControl() and releaseControl(). Screen bookkeeping: left out of snapshots. */
-    this.takenOver = false;
     this.events = [];
     this.sfx = [];
     this.shake = 0;
@@ -1808,18 +1806,17 @@ var Game = class {
     if (this.tipoff) this.setUser(0, this.tipoff.jumpers[0]);
     else this.updateUser(true);
     this.handoffShot = this.teamPlayers(0).find((p) => p.state === "shoot") ?? null;
-    this.takenOver = true;
     return true;
   }
   /**
-   * Watch mode's "Back to watching": undoes takeControl(), so both teams are CPU again from this exact moment. Nothing
-   * on the floor changes. Subs the user asked for that haven't checked in are dropped with the rest of their input.
-   * Returns false if the game is over or control wasn't taken with takeControl().
+   * "Watch" / "Back to watching": hands the user's home team to the CPU, so both teams are CPU from this exact moment,
+   * whether the user started the game playing or got there with takeControl(). Nothing on the floor changes, and ratings
+   * are not recomputed. Subs the user asked for that haven't checked in are dropped with the rest of their input.
+   * Returns false if the game is over, is a practice game, or isn't the user (home) against the CPU.
    */
   releaseControl() {
-    if (this.phase === "final" || !this.takenOver) return false;
+    if (this.phase === "final" || this.cfg.practice || !this.teams[0].human || this.teams[1].human) return false;
     const shooter = this.teamPlayers(0).find((p) => p.state === "shoot" && p !== this.handoffShot);
-    this.takenOver = false;
     this.teams[0].human = false;
     this.vsCpu = false;
     this.inputs = [emptyIntent(), emptyIntent()];

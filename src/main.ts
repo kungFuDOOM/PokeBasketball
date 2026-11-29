@@ -423,8 +423,11 @@ function playUserGame(f: Franchise, g: FGame) {
   withIntro(app, cfg, 'franchise', settings, () => playGame(app, cfg, audio, (game) => {
     stat.finish('played');
     notePlayedOffline('franchise', 'played');
+    // They may have left the CPU to finish it; it's still their game (results headline, Share).
+    claimUserTeam(game);
     void afterUserGame(f, g, game, sides, uidOf, 'played');
   }, hub, {
+    canWatch: true,
     startingFive: startingFiveEnabled(settings.introMode ?? 'full', 'franchise', false, false),
     onAutoSubs: (on) => {
       settings.autoSubs = on;

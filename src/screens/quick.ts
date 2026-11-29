@@ -216,8 +216,9 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       const result = finishedMode(mode, tookOver);
       stat.finish(result);
       notePlayedOffline('quick', result);
-      // Watch and Sim are CPU-vs-CPU; the results screen still treats your side as the user's (headline, Share).
-      if (cpu) claimUserTeam(g);
+      // A game can end CPU-vs-CPU (Watch, Sim, or a played game left to the CPU); the results screen still treats your
+      // side as the user's (headline, Share).
+      claimUserTeam(g);
       root.className = 'screen-results';
       window.scrollTo(0, 0);
       resultsScreen(root, g, {
@@ -247,6 +248,7 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       withIntro(root, cfg, ctx, settings, () =>
         playGame(root, cfg, audio, done, () => matchup(opp, mine, theirs, court), {
           spectator: mode === 'watched',
+          canWatch: mode === 'played',
           onTakeOver: () => { tookOver = true; },
           onAutoSubs: drafted ? (on) => { settings.autoSubs = on; act.saved(); } : undefined,
           startingFive,
