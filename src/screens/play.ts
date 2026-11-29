@@ -58,12 +58,14 @@ export function playGame(
   /**
    * startingFive: play the starting-five intro on the court before tip-off (see startingFiveEnabled).
    * record: false skips the replay recorder (no Play of the Game), e.g. for the tutorial.
+   * onTakeOver: a spectator took control of the home team, so the game now counts as played.
    * onFrame: read-only per-frame hook after the sim steps (the tutorial's prompt strip); dt is 0 while paused.
    */
   opts: {
     onAutoSubs?: (on: boolean) => void;
     online?: OnlineDriver;
     spectator?: boolean;
+    onTakeOver?: () => void;
     startingFive?: boolean;
     record?: boolean;
     onFrame?: (g: Game, events: readonly GameEvent[], intent: Intent, dt: number) => void;
@@ -78,6 +80,7 @@ export function playGame(
           <h2>PAUSED</h2>
           <div class="pause-actions">
             <button class="btn primary" data-a="resume">Resume</button>
+            ${opts.spectator ? '<button class="btn primary" data-a="takeover">Take over</button>' : ''}
             <button class="btn" data-a="mute"></button>
             <button class="btn" data-a="announcer"></button>
             <button class="btn ghost" data-a="quit">Quit to menu</button>
@@ -89,7 +92,7 @@ export function playGame(
       <div class="loading">Warming up…</div>
       <div class="net-status" hidden></div>
       <div class="net-ping" hidden></div>
-      ${opts.spectator ? '<div class="spec-bar"><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn" data-a="skip" aria-label="Skip to result">Skip<span class="spec-long"> to result</span></button></div>' : ''}
+      ${opts.spectator ? '<div class="spec-bar"><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn" data-a="skip" aria-label="Skip to result">Skip<span class="spec-long"> to result</span></button><button class="spec-btn spec-takeover" data-a="takeover" aria-label="Take over your team">Take over</button></div>' : ''}
     </div>`;
   const gameEl = root.querySelector<HTMLElement>('.game')!;
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
@@ -111,20 +114,23 @@ export function playGame(
   const renderer = new Renderer(canvas);
   const hud = new Hud(gameEl, g);
   // Play of the Game: offline games are recorded so the best moment can be replayed after the final buzzer.
-  const spectator = !!opts.spectator && !online;
+  let spectator = !!opts.spectator && !online;
   gameEl.classList.toggle('spectator', spectator);
-  // Watched (CPU vs CPU) games are not recorded. Online games record both players' inputs through the lockstep (the clip is offered on the results screen, not
-  // played before the result goes in: the other player must not wait on a replay).
+  // Watched (CPU vs CPU) games are not recorded, even if the user takes over later (a replay can't rebuild the handover).
+  // Online games record both players' inputs through the lockstep (the clip is offered on the results screen, not played
+  // before the result goes in: the other player must not wait on a replay).
   const rec = spectator || opts.record === false ? null : new ReplayRecorder(cfg, g.seed, online?.viewTeam);
   if (rec && online) online.record?.({ before: (gm, inputs) => rec.beforeBoth(gm, inputs), after: (gm, ev) => rec.after(gm, ev) });
   let potg: PlayOfTheGame | null = null;
   let intro: StartingFive | null = null;
   const input = new Input();
   const touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-  if (touch && !spectator) {
+  const attachTouch = () => {
+    if (!touch) return;
     input.attachTouch(gameEl);
     gameEl.classList.add('has-touch');
-  }
+  };
+  if (!spectator) attachTouch();
 
   // Arena announcer: display only (never touches the sim). His clips load in the background now that audio is unlocked.
   const announcer = new Announcer();
@@ -148,10 +154,11 @@ export function playGame(
   setMuteLabel();
   // ---- substitutions (franchise games with a bench) ----
   const subsPanel = pauseMenu.querySelector<HTMLElement>('.subs-panel')!;
-  const hasBench = !!cfg.stamina && cfg.home.human && (cfg.home.bench?.length ?? 0) > 0;
+  // Checked each time: taking over a watched game turns the bench on.
+  const hasBench = () => !!cfg.stamina && cfg.home.human && (cfg.home.bench?.length ?? 0) > 0;
   let picked: Player | null = null;
   const renderSubs = () => {
-    if (!hasBench) return;
+    if (!hasBench()) return;
     subsPanel.hidden = false;
     const pendingFor = (p: Player) => g.pendingSubs.find((s) => s.out === p || s.in === p);
     const row = (p: Player) => {
@@ -217,6 +224,25 @@ export function playGame(
     gameEl.appendChild(loading);
   });
 
+  // ---- take over a watched game ----
+  const takeOver = () => {
+    if (!spectator || skipping || !g.takeControl()) return;
+    spectator = false;
+    speed = SPEED;
+    acc = 0;
+    pend = { shoot: false, pass: false, swap: false, steal: false, special: false };
+    gameEl.classList.remove('spectator');
+    gameEl.querySelector('.spec-bar')?.remove();
+    pauseMenu.querySelector('[data-a="takeover"]')?.remove();
+    pauseMenu.querySelector('.subs-panel')!.insertAdjacentHTML('afterend', controlsHtml());
+    attachTouch();
+    hud.showPlayerCard();
+    // From the pause menu the game stays paused, so the user can read the controls and set subs first.
+    if (menuOpen()) renderSubs();
+    opts.onTakeOver?.();
+  };
+  root.querySelector('.spec-bar [data-a="takeover"]')?.addEventListener('click', takeOver);
+
   const menuOpen = () => !pauseMenu.hidden;
   const setPaused = (p: boolean) => {
     g.paused = p && !online; // an online game keeps running behind the menu
@@ -231,6 +257,7 @@ export function playGame(
   pauseMenu.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')?.dataset.a;
     if (a === 'resume') setPaused(false);
+    if (a === 'takeover') takeOver();
     if (a === 'mute') { audio.setMuted(!audio.muted); if (audio.muted) voice.stop(); setMuteLabel(); }
     if (a === 'announcer') { voice.setOn(!voice.on); setMuteLabel(); }
     if (a === 'quit') { stop(); onQuit(); }
@@ -287,8 +314,11 @@ export function playGame(
     if (ready) {
       const read = input.read();
       const pause = read.pause;
+      // Gamepads can't press the menu's buttons, so Y (or the special key) also takes over. That press goes no further.
+      const taking = spectator && read.intent.special;
+      if (taking) takeOver();
       // Spectators have no player: nothing they press reaches the game.
-      const intent = spectator ? emptyIntent() : read.intent;
+      const intent = spectator || taking ? emptyIntent() : read.intent;
       if (pause && g.phase !== 'final' && !skipping) setPaused(!menuOpen());
       // Edge-triggered buttons are held until one sim step consumes them.
       pend.shoot ||= intent.shoot;

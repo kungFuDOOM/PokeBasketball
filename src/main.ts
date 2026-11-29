@@ -26,7 +26,7 @@ import { menuScreen, type Settings } from './screens/menu';
 import { guardStaleOnMenu, takeResume } from './wallet/staleBuild';
 import { withIntro } from './screens/intro';
 import { playGame } from './screens/play';
-import { resultTag, type GameMode } from './screens/watch';
+import { finishedMode, resultTag, type GameMode } from './screens/watch';
 import { quickPlay } from './screens/quick';
 import { threePtContest } from './screens/threept';
 import { resultsScreen } from './screens/results';
@@ -443,16 +443,32 @@ async function simUserGame(f: Franchise, g: FGame) {
   void afterUserGame(f, g, game, sides, uidOf, 'simmed');
 }
 
-/** Same CPU-vs-CPU game as Sim, but shown on the court (spectator mode: no controls, speed and skip in the HUD). */
+/**
+ * Same CPU-vs-CPU game as Sim, but shown on the court (spectator mode: speed and skip in the HUD). The user can
+ * take over at any time, and from then on it's a played game.
+ */
 function watchUserGame(f: Franchise, g: FGame) {
   app.className = 'screen-game';
   audio.unlock();
-  const { cfg, sides, uidOf } = gameConfig(f, g, false, settings.quarterLen, settings.difficulty);
+  // The sub and switch settings only matter if the user takes over.
+  const { cfg, sides, uidOf } = gameConfig(f, g, false, settings.quarterLen, settings.difficulty, settings.autoSubs !== false);
+  cfg.autoSwitch = settings.autoSwitch !== false;
   const stat = offlineStats().start('franchise');
+  let tookOver = false;
   withIntro(app, cfg, 'franchise', settings, () => playGame(app, cfg, audio, (game) => {
-    stat.finish('watched');
-    void afterUserGame(f, g, game, sides, uidOf, 'watched');
-  }, hub, { spectator: true, startingFive: startingFiveEnabled(settings.introMode ?? 'full', 'franchise', false, false) }));
+    const mode = finishedMode('watched', tookOver);
+    stat.finish(mode);
+    notePlayedOffline('franchise', mode);
+    void afterUserGame(f, g, game, sides, uidOf, mode);
+  }, hub, {
+    spectator: true,
+    onTakeOver: () => { tookOver = true; },
+    onAutoSubs: (on) => {
+      settings.autoSubs = on;
+      save();
+    },
+    startingFive: startingFiveEnabled(settings.introMode ?? 'full', 'franchise', false, false),
+  }));
 }
 
 function progressHtml(f: Franchise, progress: Progress[]): string {

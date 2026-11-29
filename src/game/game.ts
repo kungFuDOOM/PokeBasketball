@@ -169,7 +169,9 @@ export class Game {
   /** Every random roll in the simulation comes from here, so a seed and the inputs replay the game exactly. */
   readonly rng: Rng;
   /** True when one human plays the CPU: difficulty, catch-up and assists only apply then. */
-  private readonly vsCpu: boolean;
+  private vsCpu: boolean;
+  /** A jumper already in the CPU's hands at takeControl(): it still releases on the CPU's timing. */
+  private handoffShot: Player | null = null;
   events: GameEvent[] = [];
   sfx: Sfx[] = [];
   shake = 0;
@@ -245,6 +247,23 @@ export class Game {
   private setUser(t: TeamId, u: Player | null) {
     for (const p of this.players) if (p.team === t) p.human = p === u;
     this.users[t] = u;
+  }
+
+  /**
+   * Watch mode's "Take over": hands a CPU-vs-CPU game's home team to the user from this exact moment. Nothing on the
+   * floor changes, and ratings (including the CPU difficulty boost set at construction) are not recomputed.
+   * Returns false if the game is over or a team is already human.
+   */
+  takeControl(): boolean {
+    if (this.phase === 'final' || this.teams[0].human || this.teams[1].human) return false;
+    this.teams[0].human = true;
+    this.vsCpu = true;
+    this.inputs = [emptyIntent(), emptyIntent()];
+    // The jump ball is the jumper's; otherwise the ball handler, else whoever is nearest the ball.
+    if (this.tipoff) this.setUser(0, this.tipoff.jumpers[0]);
+    else this.updateUser(true);
+    this.handoffShot = this.teamPlayers(0).find((p) => p.state === 'shoot') ?? null;
+    return true;
   }
 
   // ---------- queries used by AI, renderer and HUD ----------
@@ -935,7 +954,7 @@ export class Game {
       if (!hasBall) { p.state = 'free'; return; }
       p.meter += dt / METER_TIME;
       p.stateT += dt;
-      const release = p.human ? !it.shootHeld : p.meter >= p.releaseAt;
+      const release = p.human && p !== this.handoffShot ? !it.shootHeld : p.meter >= p.releaseAt;
       const landed = p.z <= 0 && p.stateT > 0.15;
       if (release || p.meter >= 1.25 || landed) this.releaseShot(p);
       return;
@@ -982,6 +1001,7 @@ export class Game {
       p.vz = 12;
       return;
     }
+    if (this.handoffShot === p) this.handoffShot = null;
     p.state = 'shoot';
     p.stateT = 0;
     p.meter = 0;

@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { COURTS } from '../data/courts';
 import { monByDex } from '../data/pokemon';
 import { Game } from '../game/game';
-import type { GameConfig, TeamDef } from '../game/types';
-import { claimUserTeam, finishGame, nextSpeed, resultTag, stepHeadless } from './watch';
+import { creditsOffline } from '../raffle/entries';
+import { emptyIntent, type GameConfig, type TeamDef } from '../game/types';
+import { claimUserTeam, finishGame, finishedMode, nextSpeed, resultTag, stepHeadless } from './watch';
 
 const team = (name: string, dexes: number[]): TeamDef => ({
   name, abbr: name.slice(0, 3).toUpperCase(), color: '#3b6fd8', color2: '#16224a', human: false, roster: dexes.map(monByDex),
@@ -68,5 +69,97 @@ describe('watch helpers', () => {
     expect(g.teams[0].human).toBe(false);
     claimUserTeam(g);
     expect(g.teams[0].human).toBe(true);
+  });
+});
+
+describe('taking over a watched game', () => {
+  const STEP = 1 / 60;
+  /** A watched game stopped mid-play, with a team holding the ball. */
+  const midGame = (team: 0 | 1, seed = 11) => {
+    const g = new Game(config(seed));
+    for (let i = 0; i < 60000; i++) {
+      stepHeadless(g, 1);
+      const o = g.ball.owner;
+      if (i > 600 && g.phase === 'live' && g.ball.mode === 'held' && o?.team === team && o.state === 'free') return g;
+    }
+    throw new Error('no such moment');
+  };
+  const floor = (g: Game) => JSON.stringify({
+    score: g.score, clock: g.clock, shot: g.shotClock, quarter: g.quarter, offense: g.offense, phase: g.phase, ball: [g.ball.x, g.ball.y, g.ball.z],
+    owner: g.ball.owner?.id, players: g.players.map((p) => [p.id, p.x, p.y, p.energy, p.state, p.r]),
+  });
+
+  it('pause freezes a watched game', () => {
+    const g = midGame(0);
+    g.paused = true;
+    const before = floor(g);
+    stepHeadless(g, 600);
+    expect(floor(g)).toBe(before);
+  });
+
+  it('keeps the floor as it is and gives the user the ball handler; the other team stays CPU', () => {
+    const g = midGame(0);
+    g.paused = true;
+    const before = floor(g);
+    expect(g.takeControl()).toBe(true);
+    expect(floor(g)).toBe(before);
+    const me = g.ball.owner!;
+    expect(g.user).toBe(me);
+    expect(g.players.filter((p) => p.human)).toEqual([me]);
+    expect(g.teams.map((t) => t.human)).toEqual([true, false]);
+    expect(g.users[1]).toBeNull();
+
+    g.paused = false;
+    const x = me.x;
+    const dir = x > 47 ? -1 : 1;
+    for (let i = 0; i < 20; i++) {
+      g.userInput = { ...emptyIntent(), mx: dir };
+      g.update(STEP);
+    }
+    expect(me.intent.mx).toBe(dir);
+    expect((me.x - x) * dir).toBeGreaterThan(0.5);
+    expect(g.players.filter((p) => p.team === 1 && p.human)).toHaveLength(0);
+  });
+
+  it('on defense the user gets a defender', () => {
+    const g = midGame(1);
+    g.takeControl();
+    expect(g.user?.team).toBe(0);
+    expect(g.user?.human).toBe(true);
+  });
+
+  it('during the jump ball the user gets the jumper', () => {
+    const g = new Game(config(4));
+    g.takeControl();
+    expect(g.user).toBe(g.tipoff!.jumpers[0]);
+  });
+
+  it('a CPU jumper already in the air still releases on CPU timing, not the instant the user arrives', () => {
+    const g = new Game(config(11));
+    for (let i = 0; i < 60000 && !g.players.some((p) => p.team === 0 && p.state === 'shoot'); i++) stepHeadless(g, 1);
+    const shooter = g.players.find((p) => p.team === 0 && p.state === 'shoot')!;
+    expect(shooter.meter).toBeLessThan(shooter.releaseAt - 0.05);
+    g.takeControl();
+    expect(g.user).toBe(shooter);
+    g.update(STEP);
+    expect(shooter.state).toBe('shoot');
+  });
+
+  it('only works on a CPU-vs-CPU game that is still going', () => {
+    const g = new Game(config(2));
+    expect(g.takeControl()).toBe(true);
+    expect(g.takeControl()).toBe(false);
+    const done = finishGame(new Game(config(2)));
+    expect(done.takeControl()).toBe(false);
+    expect(done.teams[0].human).toBe(false);
+  });
+
+  it('a taken-over game counts as played', () => {
+    expect(finishedMode('watched', false)).toBe('watched');
+    expect(finishedMode('watched', true)).toBe('played');
+    expect(finishedMode('simmed', false)).toBe('simmed');
+    expect(resultTag('Week 3', finishedMode('watched', true))).toBe('Week 3');
+    expect(creditsOffline(finishedMode('watched', true))).toBe(true);
+    expect(creditsOffline(finishedMode('watched', false))).toBe(false);
   });
 });

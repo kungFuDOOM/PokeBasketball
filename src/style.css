@@ -1841,9 +1841,12 @@ body:has(.pause-btn) .music-btn:not(.docked) {
 .spec-bar { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); z-index: 6; display: flex; gap: 6px; }
 .spec-btn { height: 32px; padding: 0 10px; border-radius: 8px; border: 2px solid var(--line); background: rgba(10, 13, 31, 0.7);
   color: var(--text, #fff); font: 0.55rem var(--pixel); touch-action: manipulation; }
+.spec-btn.spec-takeover { background: var(--accent); border-color: var(--accent); color: #1a1400; white-space: nowrap; }
+/* Narrower landscape: "Skip" alone, so the bar stays left of the score bug with Take over in it. */
+@media (orientation: landscape) and (max-width: 1100px) { .spec-bar .spec-long { display: none; } }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) {
   .spec-bar { top: max(6px, env(safe-area-inset-top, 0px)); gap: 4px; }
-  .spec-btn { height: 28px; padding: 0 7px; font-size: 0.5rem; }
+  .spec-btn { height: 28px; padding: 0 5px; font-size: 0.45rem; }
   .spec-long { display: none; }
 }
 /* Portrait: the score bug owns the top, so the controls drop to the empty strip below the court. */
@@ -2490,6 +2493,14 @@ body:has(.pause-btn) .music-btn:not(.docked) {
     transition: transform 0.18s, opacity 0.18s;
   }
   .game.has-touch:not(.tut-on) .battle.show { transform: translateX(-50%); opacity: 1; }
+  /* Watching in portrait: the same spot, because the spectator bar owns the bottom. */
+  .game.spectator:not(.tut-on) .battle {
+    left: 50%; right: auto; top: auto; bottom: calc(50% + 100vw * 9 / 32 + 10px);
+    width: calc(100vw - 32px);
+    transform: translate(-50%, 6px); opacity: 0;
+    transition: transform 0.18s, opacity 0.18s;
+  }
+  .game.spectator:not(.tut-on) .battle.show { transform: translateX(-50%); opacity: 1; }
 }
 
 /* The Phantom hand-off sheet: menus only, opened from a sign-in panel. Fits a landscape phone without scrolling. */
