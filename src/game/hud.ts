@@ -78,6 +78,11 @@ export class Hud {
     }
   }
 
+  /** The user took over a watched game: bring in the player card spectators don't get. */
+  showPlayerCard() {
+    this.q('pcard').hidden = false;
+  }
+
   private set(k: string, v: string) {
     if (this.last[k] === v) return;
     this.last[k] = v;

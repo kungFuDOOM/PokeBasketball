@@ -1706,6 +1706,8 @@ var Game = class {
     this.markers = [];
     /** The simulation rules this game runs on; results and snapshots carry it so replays use the same engine. */
     this.engineVersion = ENGINE_VERSION;
+    /** A jumper already in the CPU's hands at takeControl(): it still releases on the CPU's timing. */
+    this.handoffShot = null;
     this.events = [];
     this.sfx = [];
     this.shake = 0;
@@ -1787,6 +1789,21 @@ var Game = class {
   setUser(t, u) {
     for (const p of this.players) if (p.team === t) p.human = p === u;
     this.users[t] = u;
+  }
+  /**
+   * Watch mode's "Take over": hands a CPU-vs-CPU game's home team to the user from this exact moment. Nothing on the
+   * floor changes, and ratings (including the CPU difficulty boost set at construction) are not recomputed.
+   * Returns false if the game is over or a team is already human.
+   */
+  takeControl() {
+    if (this.phase === "final" || this.teams[0].human || this.teams[1].human) return false;
+    this.teams[0].human = true;
+    this.vsCpu = true;
+    this.inputs = [emptyIntent(), emptyIntent()];
+    if (this.tipoff) this.setUser(0, this.tipoff.jumpers[0]);
+    else this.updateUser(true);
+    this.handoffShot = this.teamPlayers(0).find((p) => p.state === "shoot") ?? null;
+    return true;
   }
   // ---------- queries used by AI, renderer and HUD ----------
   teamPlayers(t) {
@@ -2466,7 +2483,7 @@ var Game = class {
       }
       p.meter += dt / METER_TIME;
       p.stateT += dt;
-      const release = p.human ? !it.shootHeld : p.meter >= p.releaseAt;
+      const release = p.human && p !== this.handoffShot ? !it.shootHeld : p.meter >= p.releaseAt;
       const landed = p.z <= 0 && p.stateT > 0.15;
       if (release || p.meter >= 1.25 || landed) this.releaseShot(p);
       return;
@@ -2508,6 +2525,7 @@ var Game = class {
       p.vz = 12;
       return;
     }
+    if (this.handoffShot === p) this.handoffShot = null;
     p.state = "shoot";
     p.stateT = 0;
     p.meter = 0;

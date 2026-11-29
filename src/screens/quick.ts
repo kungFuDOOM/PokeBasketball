@@ -23,7 +23,7 @@ import { playGame } from './play';
 import { resultsScreen } from './results';
 import { notePlayedOffline, noteShared } from '../raffle/notify';
 import { offlineStats } from '../telemetry/offlineStats';
-import { claimUserTeam, resultTag, type GameMode } from './watch';
+import { claimUserTeam, finishedMode, resultTag, type GameMode } from './watch';
 
 export interface QuickActions {
   menu(): void;
@@ -211,15 +211,17 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
     });
     const cfg = { home, away, quarterLen: settings.quarterLen, difficulty: settings.difficulty, court, autoSwitch: settings.autoSwitch !== false, ...(drafted ? { stamina: true, userAutoSubs: settings.autoSubs !== false } : {}) };
     const stat = offlineStats().start('quick');
+    let tookOver = false;
     const done = (g: Game) => {
-      stat.finish(mode);
-      notePlayedOffline('quick', mode);
+      const result = finishedMode(mode, tookOver);
+      stat.finish(result);
+      notePlayedOffline('quick', result);
       // Watch and Sim are CPU-vs-CPU; the results screen still treats your side as the user's (headline, Share).
       if (cpu) claimUserTeam(g);
       root.className = 'screen-results';
       window.scrollTo(0, 0);
       resultsScreen(root, g, {
-        tag: resultTag(`Quick Play · ${court.venue}`, mode),
+        tag: resultTag(`Quick Play · ${court.venue}`, result),
         shareOpponent: court.venue,
         onShare: noteShared,
         buttons: [
@@ -243,7 +245,12 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       const ctx = cpu ? 'cpu' : 'quick';
       const startingFive = startingFiveEnabled(settings.introMode ?? 'full', ctx, false, false);
       withIntro(root, cfg, ctx, settings, () =>
-        playGame(root, cfg, audio, done, () => matchup(opp, mine, theirs, court), { spectator: mode === 'watched', startingFive }));
+        playGame(root, cfg, audio, done, () => matchup(opp, mine, theirs, court), {
+          spectator: mode === 'watched',
+          onTakeOver: () => { tookOver = true; },
+          onAutoSubs: drafted ? (on) => { settings.autoSubs = on; act.saved(); } : undefined,
+          startingFive,
+        }));
     }
   }
 

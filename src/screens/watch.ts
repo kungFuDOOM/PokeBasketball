@@ -15,6 +15,11 @@ export function nextSpeed(cur: number): number {
   return i < 0 ? 1 : WATCH_SPEEDS[(i + 1) % WATCH_SPEEDS.length];
 }
 
+/** A watched game the user took over counts as played. */
+export function finishedMode(mode: GameMode, tookOver: boolean): GameMode {
+  return tookOver ? 'played' : mode;
+}
+
 /** The results-screen tag: "Week 3 · Simulated". Played games carry no suffix. */
 export function resultTag(label: string, mode: GameMode): string {
   return mode === 'simmed' ? `${label} · Simulated` : mode === 'watched' ? `${label} · Watched` : label;
