@@ -154,6 +154,75 @@ describe('taking over a watched game', () => {
     expect(done.teams[0].human).toBe(false);
   });
 
+  it('goes back to watching mid-game: the floor is untouched and both teams are CPU', () => {
+    const g = midGame(0);
+    g.takeControl();
+    g.update(STEP);
+    g.paused = true;
+    const before = floor(g);
+    expect(g.releaseControl()).toBe(true);
+    expect(floor(g)).toBe(before);
+    expect(g.teams.map((t) => t.human)).toEqual([false, false]);
+    expect(g.users).toEqual([null, null]);
+    expect(g.players.concat(g.bench).filter((p) => p.human)).toHaveLength(0);
+    expect(g.releaseControl()).toBe(false);
+    stepHeadless(g, 600);
+    expect(floor(g)).toBe(before);
+
+    g.paused = false;
+    const clock = g.clock;
+    g.userInput = { ...emptyIntent(), mx: 1, shoot: true };
+    stepHeadless(g, 120);
+    expect(g.clock).toBeLessThan(clock);
+  });
+
+  it('can switch back and forth, and the user controls a player each time', () => {
+    const g = midGame(0);
+    for (let round = 0; round < 3; round++) {
+      expect(g.takeControl()).toBe(true);
+      const me = g.user!;
+      expect(g.players.filter((p) => p.human)).toEqual([me]);
+      g.userInput = { ...emptyIntent(), mx: 1 };
+      g.update(STEP);
+      expect(me.intent.mx).toBe(1);
+      expect(g.releaseControl()).toBe(true);
+      stepHeadless(g, 60);
+      expect(g.user).toBeNull();
+    }
+  });
+
+  it('a jumper the user started releases on CPU timing after going back to watching', () => {
+    const g = midGame(0);
+    g.takeControl();
+    const me = g.user!;
+    // Out past layup and dunk range, so SHOOT starts a jumper.
+    me.x = 66; me.y = 25;
+    g.userInput = { ...emptyIntent(), shoot: true, shootHeld: true };
+    g.update(STEP);
+    expect(me.state).toBe('shoot');
+    me.releaseAt = 0; // stale timing, which must not be used
+    expect(g.releaseControl()).toBe(true);
+    expect(me.releaseAt).toBeGreaterThanOrEqual(0.3);
+    g.update(STEP);
+    expect(me.state).toBe('shoot');
+    for (let i = 0; i < 120 && me.state === 'shoot'; i++) g.update(STEP);
+    expect(me.state).not.toBe('shoot');
+  });
+
+  it('only releases control that was taken in a watched game', () => {
+    expect(new Game(config(2)).releaseControl()).toBe(false);
+    const cfg = config(2);
+    cfg.home.human = true;
+    const played = new Game(cfg);
+    expect(played.releaseControl()).toBe(false);
+    expect(played.teams[0].human).toBe(true);
+    const g = new Game(config(2));
+    g.takeControl();
+    finishGame(g);
+    expect(g.phase).toBe('final');
+    expect(g.releaseControl()).toBe(false);
+  });
+
   it('a taken-over game counts as played', () => {
     expect(finishedMode('watched', false)).toBe('watched');
     expect(finishedMode('watched', true)).toBe('played');

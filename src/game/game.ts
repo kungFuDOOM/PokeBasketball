@@ -172,6 +172,8 @@ export class Game {
   private vsCpu: boolean;
   /** A jumper already in the CPU's hands at takeControl(): it still releases on the CPU's timing. */
   private handoffShot: Player | null = null;
+  /** True between takeControl() and releaseControl(). Screen bookkeeping: left out of snapshots. */
+  private takenOver = false;
   events: GameEvent[] = [];
   sfx: Sfx[] = [];
   shake = 0;
@@ -263,6 +265,27 @@ export class Game {
     if (this.tipoff) this.setUser(0, this.tipoff.jumpers[0]);
     else this.updateUser(true);
     this.handoffShot = this.teamPlayers(0).find((p) => p.state === 'shoot') ?? null;
+    this.takenOver = true;
+    return true;
+  }
+
+  /**
+   * Watch mode's "Back to watching": undoes takeControl(), so both teams are CPU again from this exact moment. Nothing
+   * on the floor changes. Subs the user asked for that haven't checked in are dropped with the rest of their input.
+   * Returns false if the game is over or control wasn't taken with takeControl().
+   */
+  releaseControl(): boolean {
+    if (this.phase === 'final' || !this.takenOver) return false;
+    // A jumper the user started has no CPU release timing yet. One the CPU started (see handoffShot) keeps its own.
+    const shooter = this.teamPlayers(0).find((p) => p.state === 'shoot' && p !== this.handoffShot);
+    this.takenOver = false;
+    this.teams[0].human = false;
+    this.vsCpu = false;
+    this.inputs = [emptyIntent(), emptyIntent()];
+    this.setUser(0, null);
+    this.pendingSubs = [];
+    this.handoffShot = null;
+    if (shooter) shooter.releaseAt = this.cpuReleaseAt(shooter);
     return true;
   }
 
@@ -1008,11 +1031,14 @@ export class Game {
     p.vz = 10.5;
     p.vx *= 0.25;
     p.vy *= 0.25;
-    if (!p.human) {
-      const vsUser = this.vsCpu && p.team === 1 && this.teams[0].human;
-      const sigma = Math.max(0.05, 0.09 + (100 - p.r.sht) * 0.0018 - (vsUser ? this.diff.cpuShot - 0.06 * this.catchup() : 0));
-      p.releaseAt = clamp(IDEAL_RELEASE + this.randn() * sigma, 0.3, 1.2);
-    }
+    if (!p.human) p.releaseAt = this.cpuReleaseAt(p);
+  }
+
+  /** Where on the meter the CPU lets this jumper go. */
+  private cpuReleaseAt(p: Player): number {
+    const vsUser = this.vsCpu && p.team === 1 && this.teams[0].human;
+    const sigma = Math.max(0.05, 0.09 + (100 - p.r.sht) * 0.0018 - (vsUser ? this.diff.cpuShot - 0.06 * this.catchup() : 0));
+    return clamp(IDEAL_RELEASE + this.randn() * sigma, 0.3, 1.2);
   }
 
   /** 1 = wide open, down to 0.35 = smothered. */

@@ -26,7 +26,7 @@ import { menuScreen, type Settings } from './screens/menu';
 import { guardStaleOnMenu, takeResume } from './wallet/staleBuild';
 import { withIntro } from './screens/intro';
 import { playGame } from './screens/play';
-import { finishedMode, resultTag, type GameMode } from './screens/watch';
+import { claimUserTeam, finishedMode, resultTag, type GameMode } from './screens/watch';
 import { quickPlay } from './screens/quick';
 import { threePtContest } from './screens/threept';
 import { resultsScreen } from './screens/results';
@@ -459,6 +459,8 @@ function watchUserGame(f: Franchise, g: FGame) {
     const mode = finishedMode('watched', tookOver);
     stat.finish(mode);
     notePlayedOffline('franchise', mode);
+    // They may have handed control back before the buzzer; it's still their game (results headline, Share).
+    if (tookOver) claimUserTeam(game);
     void afterUserGame(f, g, game, sides, uidOf, mode);
   }, hub, {
     spectator: true,

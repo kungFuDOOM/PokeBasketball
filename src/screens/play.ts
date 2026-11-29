@@ -58,7 +58,8 @@ export function playGame(
   /**
    * startingFive: play the starting-five intro on the court before tip-off (see startingFiveEnabled).
    * record: false skips the replay recorder (no Play of the Game), e.g. for the tutorial.
-   * onTakeOver: a spectator took control of the home team, so the game now counts as played.
+   * onTakeOver: a spectator took control of the home team, so the game now counts as played, even if they go back to
+   * watching later (which they can do, and take over again, any number of times).
    * onFrame: read-only per-frame hook after the sim steps (the tutorial's prompt strip); dt is 0 while paused.
    */
   opts: {
@@ -80,7 +81,7 @@ export function playGame(
           <h2>PAUSED</h2>
           <div class="pause-actions">
             <button class="btn primary" data-a="resume">Resume</button>
-            ${opts.spectator ? '<button class="btn primary" data-a="takeover">Take over</button>' : ''}
+            ${opts.spectator ? '<button class="btn primary" data-a="takeover">Take over</button><button class="btn primary" data-a="release" hidden>Back to watching</button>' : ''}
             <button class="btn" data-a="mute"></button>
             <button class="btn" data-a="announcer"></button>
             <button class="btn ghost" data-a="quit">Quit to menu</button>
@@ -93,6 +94,7 @@ export function playGame(
       <div class="net-status" hidden></div>
       <div class="net-ping" hidden></div>
       ${opts.spectator ? '<div class="spec-bar"><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn" data-a="skip" aria-label="Skip to result">Skip<span class="spec-long"> to result</span></button><button class="spec-btn spec-takeover" data-a="takeover" aria-label="Take over your team">Take over</button></div>' : ''}
+      ${opts.spectator ? '<button class="spec-btn watch-back" data-a="release" aria-label="Back to watching" hidden><span class="wb-long">Back to watching</span><span class="wb-short">Watch</span></button>' : ''}
     </div>`;
   const gameEl = root.querySelector<HTMLElement>('.game')!;
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
@@ -224,24 +226,50 @@ export function playGame(
     gameEl.appendChild(loading);
   });
 
-  // ---- take over a watched game ----
-  const takeOver = () => {
-    if (!spectator || skipping || !g.takeControl()) return;
-    spectator = false;
+  // ---- take over a watched game, and go back to watching ----
+  const specBar = root.querySelector<HTMLElement>('.spec-bar');
+  const watchBackBtn = root.querySelector<HTMLButtonElement>('.watch-back');
+  /** Swaps the HUD and pause menu between watching and playing. */
+  const setSpectator = (on: boolean) => {
+    spectator = on;
     speed = SPEED;
+    if (speedBtn) speedBtn.textContent = '1x';
     acc = 0;
     pend = { shoot: false, pass: false, swap: false, steal: false, special: false };
-    gameEl.classList.remove('spectator');
-    gameEl.querySelector('.spec-bar')?.remove();
-    pauseMenu.querySelector('[data-a="takeover"]')?.remove();
-    pauseMenu.querySelector('.subs-panel')!.insertAdjacentHTML('afterend', controlsHtml());
-    attachTouch();
-    hud.showPlayerCard();
-    // From the pause menu the game stays paused, so the user can read the controls and set subs first.
+    gameEl.classList.toggle('spectator', on);
+    if (specBar) specBar.hidden = !on;
+    if (watchBackBtn) watchBackBtn.hidden = on;
+    pauseMenu.querySelector<HTMLElement>('[data-a="takeover"]')!.hidden = !on;
+    pauseMenu.querySelector<HTMLElement>('[data-a="release"]')!.hidden = on;
+    // A focused button would otherwise take the next Enter press.
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (on) {
+      pauseMenu.querySelector('.controls')?.remove();
+      picked = null;
+      subsPanel.hidden = true;
+      subsPanel.innerHTML = '';
+      input.detachTouch();
+      gameEl.classList.remove('has-touch');
+      hud.hidePlayerCard();
+    } else {
+      subsPanel.insertAdjacentHTML('afterend', controlsHtml());
+      attachTouch();
+      hud.showPlayerCard();
+    }
+  };
+  // From the pause menu the game stays paused either way. After taking over, that's time to read the controls and set subs.
+  const takeOver = () => {
+    if (!spectator || skipping || !g.takeControl()) return;
+    setSpectator(false);
     if (menuOpen()) renderSubs();
     opts.onTakeOver?.();
   };
-  root.querySelector('.spec-bar [data-a="takeover"]')?.addEventListener('click', takeOver);
+  const backToWatching = () => {
+    if (spectator || !g.releaseControl()) return;
+    setSpectator(true);
+  };
+  specBar?.querySelector('[data-a="takeover"]')?.addEventListener('click', takeOver);
+  watchBackBtn?.addEventListener('click', backToWatching);
 
   const menuOpen = () => !pauseMenu.hidden;
   const setPaused = (p: boolean) => {
@@ -258,6 +286,7 @@ export function playGame(
     const a = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')?.dataset.a;
     if (a === 'resume') setPaused(false);
     if (a === 'takeover') takeOver();
+    if (a === 'release') backToWatching();
     if (a === 'mute') { audio.setMuted(!audio.muted); if (audio.muted) voice.stop(); setMuteLabel(); }
     if (a === 'announcer') { voice.setOn(!voice.on); setMuteLabel(); }
     if (a === 'quit') { stop(); onQuit(); }

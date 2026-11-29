@@ -76,7 +76,7 @@ export function stateHash(g: Game): number {
 // ---------------------------------------------------------------- snapshot / restore
 
 // Fields that come from the config (identical on every copy) or are per-screen, never part of the state.
-const SKIP = new Set(['cfg', 'teams', 'diff', 'seed', 'engineVersion', 'rng', 'vsCpu', 'events', 'sfx', 'viewTeam', 'paused']);
+const SKIP = new Set(['cfg', 'teams', 'diff', 'seed', 'engineVersion', 'rng', 'vsCpu', 'events', 'sfx', 'viewTeam', 'paused', 'takenOver']);
 
 const isPlayer = (v: object): v is Player => 'stats' in v && 'ai' in v && 'mon' in v && 'team' in v;
 
