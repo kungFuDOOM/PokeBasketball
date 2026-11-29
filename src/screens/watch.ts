@@ -35,7 +35,7 @@ export function stepHeadless(g: Game, steps: number): boolean {
   return g.phase === 'final';
 }
 
-/** After a game that ends CPU-vs-CPU (watched or simmed Quick Play, or a taken-over game handed back): mark the home side as the user's so results (headline, Share) read as theirs. */
+/** After a game that ends CPU-vs-CPU (watched or simmed Quick Play, or a played or taken-over game handed to the CPU): mark the home side as the user's so results (headline, Share) read as theirs. */
 export function claimUserTeam(g: Game): void {
   g.teams[0].human = true;
 }

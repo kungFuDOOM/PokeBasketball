@@ -60,6 +60,8 @@ export function playGame(
    * record: false skips the replay recorder (no Play of the Game), e.g. for the tutorial.
    * onTakeOver: a spectator took control of the home team, so the game now counts as played, even if they go back to
    * watching later (which they can do, and take over again, any number of times).
+   * canWatch: an offline game the user is playing (Quick Play, franchise) that they may hand to the CPU and watch, then
+   * take over again. The caller still counts it as played.
    * onFrame: read-only per-frame hook after the sim steps (the tutorial's prompt strip); dt is 0 while paused.
    */
   opts: {
@@ -67,11 +69,17 @@ export function playGame(
     online?: OnlineDriver;
     spectator?: boolean;
     onTakeOver?: () => void;
+    canWatch?: boolean;
     startingFive?: boolean;
     record?: boolean;
     onFrame?: (g: Game, events: readonly GameEvent[], intent: Intent, dt: number) => void;
   } = {},
 ): PlayHandle {
+  // Games that can switch between playing and watching get both sets of controls; only one side shows at a time.
+  const canWatch = !!opts.canWatch && !opts.spectator && !opts.online;
+  const switchable = !!opts.spectator || canWatch;
+  const hideIf = (hide: boolean) => (hide ? ' hidden' : '');
+  const watchLabel = opts.spectator ? 'Back to watching' : 'Watch';
   root.innerHTML = `
     <div class="game">
       <div class="stage"><canvas class="court" aria-label="Basketball court"></canvas></div>
@@ -81,7 +89,7 @@ export function playGame(
           <h2>PAUSED</h2>
           <div class="pause-actions">
             <button class="btn primary" data-a="resume">Resume</button>
-            ${opts.spectator ? '<button class="btn primary" data-a="takeover">Take over</button><button class="btn primary" data-a="release" hidden>Back to watching</button>' : ''}
+            ${switchable ? `<button class="btn primary" data-a="takeover"${hideIf(canWatch)}>Take over</button><button class="btn primary" data-a="release"${hideIf(!canWatch)}>${watchLabel}</button>` : ''}
             <button class="btn" data-a="mute"></button>
             <button class="btn" data-a="announcer"></button>
             <button class="btn ghost" data-a="quit">Quit to menu</button>
@@ -93,8 +101,9 @@ export function playGame(
       <div class="loading">Warming up…</div>
       <div class="net-status" hidden></div>
       <div class="net-ping" hidden></div>
-      ${opts.spectator ? '<div class="spec-bar"><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn" data-a="skip" aria-label="Skip to result">Skip<span class="spec-long"> to result</span></button><button class="spec-btn spec-takeover" data-a="takeover" aria-label="Take over your team">Take over</button></div>' : ''}
+      ${switchable ? `<div class="spec-bar"${hideIf(canWatch)}><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn" data-a="skip" aria-label="Skip to result">Skip<span class="spec-long"> to result</span></button><button class="spec-btn spec-takeover" data-a="takeover" aria-label="Take over your team">Take over</button></div>` : ''}
       ${opts.spectator ? '<button class="spec-btn watch-back" data-a="release" aria-label="Back to watching" hidden><span class="wb-long">Back to watching</span><span class="wb-short">Watch</span></button>' : ''}
+      ${canWatch ? '<button class="spec-btn watch-back" data-a="release" aria-label="Watch the sim">Watch</button>' : ''}
     </div>`;
   const gameEl = root.querySelector<HTMLElement>('.game')!;
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
@@ -121,8 +130,13 @@ export function playGame(
   // Watched (CPU vs CPU) games are not recorded, even if the user takes over later (a replay can't rebuild the handover).
   // Online games record both players' inputs through the lockstep (the clip is offered on the results screen, not played
   // before the result goes in: the other player must not wait on a replay).
-  const rec = spectator || opts.record === false ? null : new ReplayRecorder(cfg, g.seed, online?.viewTeam);
-  if (rec && online) online.record?.({ before: (gm, inputs) => rec.beforeBoth(gm, inputs), after: (gm, ev) => rec.after(gm, ev) });
+  // Watching a played game drops the recorder for the same reason (see backToWatching).
+  let rec = spectator || opts.record === false ? null : new ReplayRecorder(cfg, g.seed, online?.viewTeam);
+  // (Online games never drop it: they can't switch to watching.)
+  if (rec && online) {
+    const live = rec;
+    online.record?.({ before: (gm, inputs) => live.beforeBoth(gm, inputs), after: (gm, ev) => live.after(gm, ev) });
+  }
   let potg: PlayOfTheGame | null = null;
   let intro: StartingFive | null = null;
   const input = new Input();
@@ -226,7 +240,7 @@ export function playGame(
     gameEl.appendChild(loading);
   });
 
-  // ---- take over a watched game, and go back to watching ----
+  // ---- switch between playing and watching ----
   const specBar = root.querySelector<HTMLElement>('.spec-bar');
   const watchBackBtn = root.querySelector<HTMLButtonElement>('.watch-back');
   /** Swaps the HUD and pause menu between watching and playing. */
@@ -265,7 +279,9 @@ export function playGame(
     opts.onTakeOver?.();
   };
   const backToWatching = () => {
-    if (spectator || !g.releaseControl()) return;
+    if (!switchable || spectator || !g.releaseControl()) return;
+    // A replay can't rebuild the handover, so a game the user watched part of has no Play of the Game.
+    rec = null;
     setSpectator(true);
   };
   specBar?.querySelector('[data-a="takeover"]')?.addEventListener('click', takeOver);
