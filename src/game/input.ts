@@ -27,6 +27,15 @@ export class Input {
     window.addEventListener('blur', () => this.keys.clear());
   }
 
+  /** Removes the on-screen controls and lets go of anything they were holding. */
+  detachTouch() {
+    this.touchRoot?.remove();
+    this.touchRoot = null;
+    this.labels = {};
+    this.touchMove = { x: 0, y: 0 };
+    for (const b of Object.keys(this.touchBtn) as Btn[]) this.touchBtn[b] = false;
+  }
+
   destroy() {
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('keyup', this.onKey);

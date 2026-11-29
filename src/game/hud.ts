@@ -83,6 +83,11 @@ export class Hud {
     this.q('pcard').hidden = false;
   }
 
+  /** The user went back to watching. */
+  hidePlayerCard() {
+    this.q('pcard').hidden = true;
+  }
+
   private set(k: string, v: string) {
     if (this.last[k] === v) return;
     this.last[k] = v;
