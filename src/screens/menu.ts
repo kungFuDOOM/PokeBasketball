@@ -147,7 +147,6 @@ const TEASERS = [
 ];
 // Sponsor slots for the ticker: the $PJAM ad leads the run; swap OPEN_AD for a real sponsor, it repeats every couple of items.
 const PJAM_AD = '$PJAM, the official PokeJam token';
-const CA = 'GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump';
 const OPEN_AD = 'Your ad here';
 // The loop took 80s for the original 11 items; keep that pace per item as the run grows.
 const TICKER_SECONDS_PER_ITEM = 80 / 11;
@@ -358,10 +357,6 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
             <a href="https://github.com/kungFuDOOM/PokeBasketball" target="_blank" rel="noopener">GitHub</a>
             <button class="link-btn" data-go="delete">Delete saved data</button>
           </p>
-          <p class="foot-ca">
-            <a href="https://pump.fun/coin/${CA}" target="_blank" rel="noopener noreferrer" title="${CA}" aria-label="Contract address ${CA}">CA: <span class="ca-full">${CA}</span><span class="ca-short">${CA.slice(0, 4)}…${CA.slice(-4)}</span></a>
-            <button class="link-btn ca-copy" type="button" data-go="copy-ca" aria-label="Copy contract address">Copy</button>
-          </p>
           <p class="foot-status" role="status"></p>
         </footer>
       </div>
@@ -432,17 +427,6 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
   startNew.addEventListener('click', tryNew);
   $('[data-go="continue"]')?.addEventListener('click', leave(opts.onContinue));
   $('[data-go="resume-draft"]')?.addEventListener('click', leave(opts.onResumeDraft));
-  const copy = $<HTMLButtonElement>('[data-go="copy-ca"]')!;
-  let copyTimer = 0;
-  copy.addEventListener('click', () => {
-    const done = (text: string) => {
-      copy.textContent = text;
-      clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(() => (copy.textContent = 'Copy'), 1500);
-    };
-    if (!navigator.clipboard) return done('Copy failed');
-    navigator.clipboard.writeText(CA).then(() => done('Copied'), () => done('Copy failed'));
-  });
   const del = $<HTMLButtonElement>('[data-go="delete"]')!;
   let delArmed = false;
   del.addEventListener('click', () => {
