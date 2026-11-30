@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { COURTS } from '../data/courts';
 import { monByDex } from '../data/pokemon';
 import { Game } from '../game/game';
-import { creditsOffline } from '../raffle/entries';
 import { emptyIntent, type GameConfig, type TeamDef } from '../game/types';
 import { claimUserTeam, finishGame, finishedMode, nextSpeed, resultTag, stepHeadless } from './watch';
 
@@ -230,8 +229,6 @@ describe('taking over a watched game', () => {
     expect(finishedMode('watched', true)).toBe('played');
     expect(finishedMode('simmed', false)).toBe('simmed');
     expect(resultTag('Week 3', finishedMode('watched', true))).toBe('Week 3');
-    expect(creditsOffline(finishedMode('watched', true))).toBe(true);
-    expect(creditsOffline(finishedMode('watched', false))).toBe(false);
   });
 });
 

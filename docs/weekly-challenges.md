@@ -1,5 +1,7 @@
 # Weekly challenges and the Pokémon card raffle
 
+> **Removed from the client.** The Challenges screen, its progress hooks, the rules page and the moderation Raffle tab are gone. This page describes the backend only (migrations, functions, `src/raffle/entries.ts`), which is left in place. Notes below about screens or the Raffle tab are historical.
+
 A signed-in player who finishes every weekly challenge gets **1 base entry** in that week's drawing for a Pokémon card, plus up to **5** grind entries. A linked wallet that holds PJAM gets holder entries with no challenges: 1 per 1,000,000 whole tokens, counting at most 5,000,000, so 5 from one balance. The two totals add. No purchase is required. The game does not take payment and does not ship the card. A moderator draws the winner and the operator sends the prize by hand.
 
 This is not applied or deployed by the repo. Apply the migration and deploy the function yourself after review. `NET_VERSION` stays 3.
