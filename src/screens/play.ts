@@ -101,7 +101,8 @@ export function playGame(
       <div class="loading">Warming up…</div>
       <div class="net-status" hidden></div>
       <div class="net-ping" hidden></div>
-      ${switchable ? `<div class="spec-bar"${hideIf(canWatch)}><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn" data-a="skip" aria-label="Skip to result">Skip<span class="spec-long"> to result</span></button><button class="spec-btn spec-takeover" data-a="takeover" aria-label="Take over your team">Take over</button></div>` : ''}
+      ${switchable ? `<div class="spec-bar"${hideIf(canWatch)}><button class="spec-btn" data-a="speed" aria-label="Playback speed">1x</button><button class="spec-btn spec-takeover" data-a="takeover" aria-label="Take over your team">Take over</button></div>` : ''}
+      ${switchable ? `<button class="spec-btn spec-skip" data-a="skip" aria-label="Skip to result"${hideIf(canWatch)}>Skip<span class="spec-long"> to result</span></button>` : ''}
       ${opts.spectator ? '<button class="spec-btn watch-back" data-a="release" aria-label="Back to watching" hidden><span class="wb-long">Back to watching</span><span class="wb-short">Watch</span></button>' : ''}
       ${canWatch ? '<button class="spec-btn watch-back" data-a="release" aria-label="Watch the sim">Watch</button>' : ''}
     </div>`;
@@ -232,7 +233,8 @@ export function playGame(
     speed = nextSpeed(speed);
     speedBtn.textContent = `${speed}x`;
   });
-  root.querySelector('.spec-bar [data-a="skip"]')?.addEventListener('click', () => {
+  const skipBtn = root.querySelector<HTMLButtonElement>('.spec-skip');
+  skipBtn?.addEventListener('click', () => {
     if (g.phase === 'final') return;
     skipping = true;
     setPaused(false);
@@ -252,6 +254,7 @@ export function playGame(
     pend = { shoot: false, pass: false, swap: false, steal: false, special: false };
     gameEl.classList.toggle('spectator', on);
     if (specBar) specBar.hidden = !on;
+    if (skipBtn) skipBtn.hidden = !on;
     if (watchBackBtn) watchBackBtn.hidden = on;
     pauseMenu.querySelector<HTMLElement>('[data-a="takeover"]')!.hidden = !on;
     pauseMenu.querySelector<HTMLElement>('[data-a="release"]')!.hidden = on;
