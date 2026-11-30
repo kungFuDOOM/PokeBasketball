@@ -1837,12 +1837,15 @@ body:has(.pause-btn) .music-btn:not(.docked) {
   font: 0.5rem var(--pixel); color: #5be37d; text-shadow: 0 1px 0 #000, 0 0 3px #000; opacity: 0.85; pointer-events: none; z-index: 5; }
 .net-ping[data-q="fair"] { color: #ffd23f; }
 .net-ping[data-q="poor"] { color: #ff5a4d; }
-/* Watch mode: speed and skip sit top left, where the player card would be (spectators have none). */
+/* Watch mode: speed and Take over sit top left, where the player card would be (spectators have none). */
 .spec-bar { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); z-index: 6; display: flex; gap: 6px; }
 .spec-btn { height: 32px; padding: 0 10px; border-radius: 8px; border: 2px solid var(--line); background: rgba(10, 13, 31, 0.7);
   color: var(--text, #fff); font: 0.55rem var(--pixel); touch-action: manipulation; }
 .spec-btn.spec-takeover { background: var(--accent); border-color: var(--accent); color: #1a1400; white-space: nowrap; }
-.spec-bar[hidden], .watch-back[hidden], .pause-actions .btn[hidden] { display: none; }
+/* Skip to result ends the watch, so it sits well away from the speed button: bottom left in landscape (the announcer box
+   keeps to the right), and the far end of the bottom strip in portrait. */
+.spec-skip { position: absolute; bottom: max(10px, env(safe-area-inset-bottom, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); z-index: 6; white-space: nowrap; }
+.spec-bar[hidden], .spec-skip[hidden], .watch-back[hidden], .pause-actions .btn[hidden] { display: none; }
 /* Playing a watched game: "Back to watching" shares the top row with the pause button, just left of it. */
 .watch-back { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 40px + 8px); z-index: 6; white-space: nowrap; }
 .watch-back .wb-short { display: none; }
@@ -1856,15 +1859,30 @@ body:has(.pause-btn) .music-btn:not(.docked) {
   .watch-back .wb-long { display: none; }
   .watch-back .wb-short { display: inline; }
 }
-/* Narrower landscape: "Skip" alone, so the bar stays left of the score bug with Take over in it. */
-@media (orientation: landscape) and (max-width: 1100px) { .spec-bar .spec-long { display: none; } }
+/* Narrower landscape: "Skip" alone. */
+@media (orientation: landscape) and (max-width: 1100px) { .spec-skip .spec-long { display: none; } }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) {
   .spec-bar { top: max(6px, env(safe-area-inset-top, 0px)); gap: 4px; }
   .spec-btn { height: 28px; padding: 0 5px; font-size: 0.45rem; }
-  .spec-long { display: none; }
+  .spec-skip { padding: 0 10px; }
 }
 /* Portrait: the score bug owns the top, so the controls drop to the empty strip below the court. */
-@media (orientation: portrait) and (max-width: 700px) { .spec-bar { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); } }
+@media (orientation: portrait) and (max-width: 700px) {
+  .spec-bar { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+  .spec-skip { bottom: max(14px, env(safe-area-inset-bottom, 0px)); left: auto; right: max(10px, env(safe-area-inset-right, 0px)); }
+}
+/* Wider portrait: the announcer box would cover Skip, so it takes the narrow phones' spot just above the court. */
+@media (orientation: portrait) and (min-width: 481px) and (max-width: 700px) {
+  .game.spectator:not(.tut-on) .battle {
+    left: 50%; right: auto; top: auto; bottom: calc(50% + 100vw * 9 / 32 + 10px);
+    width: calc(100vw - 32px);
+    transform: translate(-50%, 6px); opacity: 0;
+    transition: transform 0.18s, opacity 0.18s;
+  }
+  .game.spectator:not(.tut-on) .battle.show { transform: translateX(-50%); opacity: 1; }
+}
+/* Narrow portrait: "Skip" alone, to keep a wide gap after Take over. */
+@media (orientation: portrait) and (max-width: 420px) { .spec-skip .spec-long { display: none; } }
 .room-code { font: 2rem var(--pixel); letter-spacing: 0.2em; text-align: center; margin: 12px 0; user-select: all; }
 .room-join { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .room-join input { font: 1.1rem var(--pixel); letter-spacing: 0.15em; text-transform: uppercase; width: 9em; text-align: center; padding: 8px; }
