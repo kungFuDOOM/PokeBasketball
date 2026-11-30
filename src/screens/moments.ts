@@ -1,7 +1,7 @@
 // Full-screen franchise moments: the championship cutscene and the new-season preview. Both are overlays
 // that dismiss with a tap, click or key, then hand control back to the hub.
 import { spriteUrl } from '../data/pokemon';
-import { monOf, perGame, teamOvrOf, type Franchise } from '../franchise/league';
+import { monOf, perGame, regionStatus, teamOvrOf, type Franchise } from '../franchise/league';
 import {
   finalGame, firstGames, ovrRanking, rosterHighlights, seasonLabel, spotlightOf, topContenders, userFinish,
 } from '../franchise/moments';
@@ -144,6 +144,9 @@ export function championshipScreen(f: Franchise, done: () => void, sound?: Celeb
   const pg = spot ? perGame(f.players[spot.uid].stats) : null;
   const sc = fin && fin.score ? fin : null;
   const side = (id: number, pts: number) => `<span class="${id === f.champion ? 'win' : ''}">${esc(f.teams[id].abbr)} <b>${pts}</b></span>`;
+  // The next league, when this season (title or eight badges) leaves it open.
+  const status = regionStatus(f);
+  const opened = status.unlocked ? status.next : undefined;
   const html = `
     <div class="cel" aria-hidden="true"><div class="cel-zoom"><canvas class="cel-canvas"></canvas></div><div class="cel-shade"></div></div>
     <canvas class="confetti" aria-hidden="true"></canvas>
@@ -156,6 +159,7 @@ export function championshipScreen(f: Franchise, done: () => void, sound?: Celeb
         <p class="mo-team"><b class="abbr">${esc(champ.abbr)}</b>${mine ? esc(champ.name) : 'win the title'}</p>
         ${sc ? `<p class="mo-final">The Final · ${side(sc.home, sc.score![0])} <i>–</i> ${side(sc.away, sc.score![1])}</p>` : ''}
         ${spot && pg ? `<p class="mo-mvp"><span class="lbl">${esc(spot.label)}</span> <strong>${esc(monOf(f, spot.uid).name)}</strong> · ${pg.ppg.toFixed(1)} PPG · ${pg.rpg.toFixed(1)} RPG · ${pg.apg.toFixed(1)} APG</p>` : ''}
+        ${opened ? `<p class="mo-you">${esc(opened.name)} League unlocked!</p>` : ''}
         ${mine ? '' : `<p class="mo-you">${esc(userFinish(f))}</p>`}
         <p class="mo-hint">Tap to continue</p>
       </div>

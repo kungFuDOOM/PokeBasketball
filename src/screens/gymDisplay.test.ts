@@ -21,10 +21,10 @@ describe('opponent preview ratings', () => {
   const byPos = (ms: Mon[]) => [...ms].sort((a, b) => POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos));
   const ratings = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => Number(m[1]));
 
-  it("shows Pewter's starters boosted and your own unchanged", () => {
+  it("shows Pewter's starters on the curve and your own unchanged", () => {
     const card = nextCard(f, { quarterLen: 60, difficulty: 'pro' } as unknown as Settings);
     const [home, away] = card.split('<ul class="lineup">').slice(1).map((h) => ratings(h.split('</ul>')[0], /<b class="t-\w+">(\d+)</g));
-    expect(away).toEqual([86, 91, 93, 89, 84]);
+    expect(away).toEqual([69, 74, 76, 72, 67]);
     expect(home).toEqual(byPos(mine.roster).map((m) => m.ovr));
     const [you, gym] = introHtml({ home: mine, away: theirs }).split('class="intro-vs"').map((h) => ratings(h, /<i[^>]*>(\d+)<\/i>/g));
     expect([...gym].sort()).toEqual([...away].sort());

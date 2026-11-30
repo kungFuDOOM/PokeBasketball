@@ -14,9 +14,10 @@
 // generation, and its own legendaries are the only ones open to them, up to each team's cap. There is no randomness, so
 // the teams come out the same every time for the same held-back Pokémon.
 import { POKEMON, POSITIONS, type Mon, type PokeType, type Pos } from '../data/pokemon';
-import { bestLineup } from '../game/game';
+import { lineupWithStar } from './lineupStar';
 import { isLegendary } from '../multiplayer/shared/roster';
 import { gymMonByDex } from './gymRatings';
+export { lineupWithStar };
 import { KANTO, REGIONS, regionTeams, type RegionDef } from './regions';
 
 export interface CpuDraftTeam {
@@ -290,15 +291,3 @@ export function livePick(region: RegionDef, slot: number, picks: readonly (reado
 
 /** The locked star of the gym or final opponent with this team name, in any region (team names are unique). */
 export const starOf = (teamName: string): number | undefined => REGIONS.flatMap(regionTeams).find((t) => t.name === teamName)?.star;
-
-/** `bestLineup`, except that `star` (when on the roster) always starts, at its own position. */
-export function lineupWithStar(mons: Mon[], star?: number): { starters: Mon[]; bench: Mon[] } {
-  const best = bestLineup(mons);
-  const ace = star == null ? undefined : mons.find((m) => m.dex === star);
-  if (!ace || best.starters.includes(ace)) return best;
-  const slot = Math.max(0, best.slots.indexOf(ace.pos) >= 0 ? best.slots.indexOf(ace.pos) : POSITIONS.indexOf(ace.pos));
-  const starters = [...best.starters];
-  const out = starters[slot];
-  starters[slot] = ace;
-  return { starters, bench: [...best.bench.filter((m) => m !== ace), ...(out ? [out] : [])].sort((a, b) => b.ovr - a.ovr) };
-}

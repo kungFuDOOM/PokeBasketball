@@ -228,12 +228,12 @@ describe('the Sinnoh franchise pool', () => {
 });
 
 describe('unlocking and entering Sinnoh', () => {
-  it('needs all eight Hoenn gym badges and the user title in one Hoenn season', () => {
+  it('needs all eight Hoenn gym badges or the Hoenn title', () => {
     const cases: [number[] | 'gyms', number, boolean][] = [
       [[], 1, false],
-      [[], 0, false], // Hoenn title alone
-      ['gyms', 1, false], // every Hoenn badge, CPU title
-      [[1, 2, 3, 4, 5, 6, 7, 9], 0, false], // title + 7/8
+      [[], 0, true], // Hoenn title alone
+      ['gyms', 1, true], // every Hoenn badge, CPU title
+      [[1, 2, 3, 4, 5, 6, 7, 9], 2, false], // CPU title + 7/8
       ['gyms', 0, true],
     ];
     for (const [beat, champ, unlocks] of cases) {
@@ -314,7 +314,7 @@ describe('unlocking and entering Sinnoh', () => {
 
   it('entering Sinnoh needs Sinnoh unlocked: a Hoenn league without it is refused', () => {
     const f = inHoenn();
-    finish(f, [], 0);
+    finish(f, [], 2);
     rookieDraft(f);
     expect(regionStatus(f)).toMatchObject({ next: SINNOH, unlocked: false, canEnter: false });
     expect(enterRegion(f, 'sinnoh')).toBe(false);

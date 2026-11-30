@@ -10,7 +10,7 @@ import {
 import { GYM_ROSTERS } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
 import { strengthOf } from '../screens/strength';
-import { HOENN, JOHTO, KANTO, KANTO_GYMS_REV, KANTO_RETURN_BUMP, SINNOH, openRegionIds, poolMons, regionTeams } from './regions';
+import { HOENN, JOHTO, KANTO, KANTO_GYMS_REV, SINNOH, openRegionIds, poolMons, regionTeams } from './regions';
 
 /** What the repair should give the nine CPU teams (gyms, then the Elite): their fixed rosters. */
 const rebuilt = (_: Franchise) => GYM_ROSTERS.kanto;
@@ -159,7 +159,7 @@ describe('Sinnoh championship cycle', () => {
     expect(f.news[0]).toContain('returns to the Kanto League');
 
     expect(f.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(KANTO).map((t) => t.name));
-    expect(f.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(KANTO).map((t, i) => t.boost + KANTO_RETURN_BUMP[i]));
+    expect(f.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(KANTO).map((t) => t.boost));
     expect(f.teams.slice(1).map((t) => t.badge ?? 'Elite')).toEqual(['Boulder', 'Cascade', 'Thunder', 'Rainbow', 'Soul', 'Marsh', 'Volcano', 'Earth', 'Elite']);
     const drafted = cpuDex(f);
     expect(drafted).not.toEqual(sinnohDexes);
@@ -222,7 +222,8 @@ describe('Sinnoh championship cycle', () => {
     const champ = f.teams[f.champion ?? -1]?.name;
     expect(f.history[f.history.length - 1]).toMatchObject({ champion: champ, region: 'sinnoh' });
     expect(f.titles?.some((t) => t.regionId === 'sinnoh')).toBe(false);
-    expect(f.completedRegions?.some((t) => t.regionId === 'sinnoh')).toBe(false);
+    // Every gym was beaten on the way, which is on record even without the title.
+    expect(f.completedRegions?.some((t) => t.regionId === 'sinnoh')).toBe(true);
     const names = f.teams.slice(1).map((t) => t.name);
     const rosters = f.teams.slice(1).map((t) => [...t.roster]);
     rookieDraft(f);
@@ -304,9 +305,9 @@ describe('Sinnoh championship cycle', () => {
     expect(regionOf(f)).toBe(SINNOH);
   });
 
-  it('Kanto and Johto still need eight badges and the title in one season, and a win there does not return', () => {
+  it('Kanto and Johto need eight badges or the title, and a win there does not return', () => {
     const short = kanto();
-    finish(short, gymIds(short).slice(0, 7), 0);
+    finish(short, gymIds(short).slice(0, 7), 1);
     expect(short.unlockedRegions ?? []).toEqual([]);
     expect(regionOf(short).id).toBe('kanto');
     const names = short.teams.slice(1).map((t) => t.name);
@@ -318,12 +319,10 @@ describe('Sinnoh championship cycle', () => {
       expect(t.roster.filter((u) => rosters[i].includes(u)).length).toBeGreaterThanOrEqual(9);
     });
 
-    const full = kanto();
-    finish(full, [], 0);
-    expect(full.unlockedRegions ?? []).toEqual([]);
-    finish(full, gymIds(full), 1);
-    expect(awardRegion(full)).toBeUndefined();
-    expect(full.unlockedRegions ?? []).toEqual([]);
+    const champ = kanto();
+    finish(champ, [], 0);
+    expect(champ.unlockedRegions).toEqual(['johto']);
+    expect(awardRegion(champ)).toBeUndefined();
     const earned = kanto();
     finish(earned, gymIds(earned), 0);
     expect(earned.unlockedRegions).toEqual(['johto']);
@@ -449,7 +448,7 @@ describe('Sinnoh championship cycle', () => {
     expect(again.teams[0].roster).toEqual(mine);
   });
 
-  it('a Kanto save with a Sinnoh title sets gym and Elite boosts to the design plus the return bump', () => {
+  it('a Kanto save with a Sinnoh title sets gym and Elite boosts to the design', () => {
     const f = kanto();
     f.region = 'kanto';
     f.season = 4;
@@ -459,8 +458,8 @@ describe('Sinnoh championship cycle', () => {
     saveFranchise(f);
     const g = loadFranchise()!;
     // All nine are set to the design plus the bump (lowered here).
-    expect(g.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(KANTO).map((t, i) => t.boost + KANTO_RETURN_BUMP[i]));
-    expect(eliteOf(g).boost).toBe(KANTO.finale.boost + KANTO_RETURN_BUMP[8]);
+    expect(g.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(KANTO).map((t) => t.boost));
+    expect(eliteOf(g).boost).toBe(KANTO.finale.boost);
     expectEliteAboveGiovanni(g);
     expect(g.teams[0].roster).toEqual(f.teams[0].roster);
   });

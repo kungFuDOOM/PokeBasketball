@@ -54,13 +54,13 @@ describe('hub: the next region', () => {
     const html = regionCardHtml(f);
     expect(text(html)).toContain('Johto is locked');
     const reqs = [...html.matchAll(/<li class="(ok|todo)">([\s\S]*?)<\/li>/g)].map((m) => [m[1], text(m[2])]);
-    expect(reqs).toEqual([['todo', '· Kanto badges 3/8'], ['todo', '· Kanto championship Not won']]);
+    expect(reqs).toEqual([['todo', '· Kanto badges 3/8'], ['todo', '· or Kanto playoff championship Not won']]);
     expect(actions(html)).not.toContain('enter-region');
 
+    // The title alone unlocks it.
     const title = kanto();
     finish(title, [1, 2, 3, 4, 5, 6, 7], 0);
-    const reqs2 = [...regionCardHtml(title).matchAll(/<li class="(ok|todo)">([\s\S]*?)<\/li>/g)].map((m) => [m[1], text(m[2])]);
-    expect(reqs2).toEqual([['todo', '· Kanto badges 7/8'], ['ok', '✓ Kanto championship Won']]);
+    expect(text(regionCardHtml(title))).toContain('Johto unlocked');
   });
 
   it('once unlocked: explained in the offseason, then an Enter Johto button at the start of the season', () => {
@@ -102,7 +102,7 @@ describe('hub: the next region', () => {
     const f = kanto();
     finish(f, [1], 0);
     expect(text(championBannerHtml(f))).toBe('Kanto Champion Season 1');
-    // A title alone is not the unlock.
-    expect(text(regionCardHtml(f))).toContain('Johto is locked');
+    // A title alone is the unlock.
+    expect(text(regionCardHtml(f))).toContain('Johto unlocked');
   });
 });
