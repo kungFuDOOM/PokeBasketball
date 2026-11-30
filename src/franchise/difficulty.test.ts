@@ -1,17 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { POKEMON, type Mon } from '../data/pokemon';
+import { POKEMON, POSITIONS, type Mon } from '../data/pokemon';
+import { Game, chemistry } from '../game/game';
 import { autoDraft } from '../season/team';
 import { regionCardHtml } from '../screens/hub';
 import { shownBoost, shownOvr } from '../screens/strength';
-import { CPU_CEILING, LEAGUE_BASE, TIER_STEP, limitedBoost, targetRating, tierOf } from './difficulty';
-import { gymMonByDex } from './gymRatings';
-import { gymRosters } from './gymRosters';
-import { lineupWithStar } from './lineupStar';
+import { FINAL_MAX, FINAL_MIN, FINAL_STEPS, finalMon, finalRating } from './difficulty';
 import {
-  LEAGUE, advance, boostOf, createFranchise, enterRegion, finalWeek, lineupOf, loadFranchise, loadRegionProfile, monOf, regionOf,
-  regionStatus, saveFranchise, teamDef, unlocksNext, type Franchise,
+  LEAGUE, advance, bringBackKanto, createFranchise, enterRegion, finalWeek, gameConfig, loadFranchise, loadRegionProfile, regionOf,
+  monOf, regionStatus, saveFranchise, teamDef, unlocksNext, type FTeam, type Franchise,
 } from './league';
-import { REGIONS, openRegionIds, poolMons, regionTeams, type RegionDef } from './regions';
+import { REGIONS, openRegionIds, poolMons } from './regions';
 
 vi.stubGlobal('window', {});
 const store = new Map<string, string>();
@@ -22,79 +20,151 @@ vi.stubGlobal('localStorage', {
 });
 beforeEach(() => store.clear());
 
-/** What each CPU team's starting-five cards show, in `regionTeams` order. */
-const cards = (r: RegionDef): number[][] => regionTeams(r).map((t, i) =>
-  lineupWithStar(gymRosters(r)[i].map((m) => gymMonByDex(m.dex)), t.star).starters.map((m: Mon) => shownOvr(m, shownBoost(t))));
-const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+/** Every gym's starting-five cards, PG to C, in badge order. These are fixed: only the final opponents are tuned. */
+const GYM_CARDS: Record<string, number[][]> = {
+  'Kanto': [
+    [86, 91, 93, 89, 84],
+    [91, 84, 93, 96, 87],
+    [87, 90, 98, 88, 90],
+    [94, 88, 94, 93, 98],
+    [97, 92, 99, 93, 92],
+    [99, 87, 99, 97, 97],
+    [96, 99, 99, 93, 99],
+    [98, 98, 99, 98, 97],
+  ],
+  'Johto': [
+    [91, 85, 89, 93, 91],
+    [91, 91, 94, 91, 88],
+    [86, 99, 87, 94, 99],
+    [93, 91, 92, 97, 97],
+    [93, 99, 89, 99, 98],
+    [98, 96, 99, 98, 99],
+    [99, 99, 99, 99, 99],
+    [99, 99, 99, 99, 99],
+  ],
+  'Hoenn': [
+    [94, 86, 90, 96, 94],
+    [94, 95, 84, 97, 89],
+    [90, 92, 93, 92, 99],
+    [92, 91, 98, 99, 96],
+    [99, 99, 88, 95, 99],
+    [98, 99, 88, 98, 99],
+    [99, 99, 99, 99, 99],
+    [99, 99, 99, 99, 99],
+  ],
+  'Sinnoh': [
+    [96, 88, 92, 97, 92],
+    [93, 95, 89, 96, 90],
+    [95, 95, 90, 99, 91],
+    [92, 90, 99, 99, 98],
+    [93, 94, 95, 99, 99],
+    [99, 96, 99, 99, 99],
+    [97, 99, 99, 99, 99],
+    [99, 99, 99, 99, 99],
+  ],
+  'Kanto(return)': [
+    [87, 92, 94, 90, 85],
+    [92, 85, 94, 97, 88],
+    [89, 92, 99, 90, 92],
+    [96, 90, 96, 95, 99],
+    [99, 94, 99, 95, 94],
+    [99, 89, 99, 99, 99],
+    [97, 99, 99, 94, 99],
+    [99, 99, 99, 99, 99],
+  ],
+};
+const LABELS = Object.keys(GYM_CARDS);
 
-/** Every card in the league, by region: [gym floor, gym ceiling, final floor, final ceiling]. */
-const BOUNDS: Record<string, [number, number, number, number]> = {
-  kanto: [65, 86, 77, 84],
-  johto: [67, 86, 78, 87],
-  hoenn: [69, 90, 80, 91],
-  sinnoh: [73, 92, 85, 92],
+/** A franchise seated in each league, and one back in Kanto after Sinnoh. */
+function seated(label: string): Franchise {
+  if (label !== 'Kanto(return)') return inLeague(REGIONS.findIndex((r) => r.name === label));
+  const f = inLeague(3);
+  bringBackKanto(f);
+  f.region = 'kanto';
+  return f;
+}
+
+/** What a CPU team's starting-five cards show, PG to C. */
+function cards(f: Franchise, t: FTeam): number[] {
+  const { def } = teamDef(f, t.id, false);
+  return [...def.roster].sort((a, b) => POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos)).map((m: Mon) => shownOvr(m, shownBoost(def)));
+}
+const eliteOf = (f: Franchise) => f.teams.find((t) => t.elite)!;
+const expectInBand = (five: number[]) => {
+  for (const n of five) {
+    expect(n).toBeGreaterThanOrEqual(FINAL_MIN);
+    expect(n).toBeLessThanOrEqual(FINAL_MAX);
+  }
 };
 
-describe('the league difficulty curve', () => {
-  it('rises with every league and every tier', () => {
-    LEAGUE_BASE.forEach((b, i) => i && expect(b).toBeGreaterThan(LEAGUE_BASE[i - 1]));
-    TIER_STEP.forEach((s, i) => i && expect(s).toBeGreaterThan(TIER_STEP[i - 1]));
+describe('CPU ratings', () => {
+  it('the final band is 96-98', () => {
+    expect([FINAL_MIN, FINAL_MAX]).toEqual([96, 98]);
+    expect(FINAL_STEPS).toHaveLength(REGIONS.length);
+    for (let league = 0; league < REGIONS.length; league++) {
+      for (let ovr = 40; ovr <= 99; ovr++) expectInBand([finalRating(league, ovr)]);
+    }
   });
 
-  for (const r of REGIONS) {
-    it(`${r.name}: ratings stay in bounds, near the target, with spread`, () => {
-      const [gymLo, gymHi, eliteLo, eliteHi] = BOUNDS[r.id];
-      cards(r).forEach((five, i) => {
-        const t = regionTeams(r)[i];
-        for (const n of five) {
-          expect(n, t.name).toBeGreaterThanOrEqual(t.elite ? eliteLo : gymLo);
-          expect(n, t.name).toBeLessThanOrEqual(t.elite ? eliteHi : gymHi);
-          expect(n, t.name).toBeLessThanOrEqual(CPU_CEILING);
-        }
-        expect(Math.abs(avg(five) - targetRating(r.index, tierOf(t))), t.name).toBeLessThanOrEqual(0.5);
-        expect(new Set(five).size, t.name).toBeGreaterThan(1);
-      });
+  it('a final player is never raised, so a weak reserve is not lifted past the team boost', () => {
+    const weak = { ...POKEMON[0], ovr: 70 };
+    expect(finalMon(0, 12, weak)).toEqual(weak);
+  });
+
+  for (const label of LABELS) {
+    it(`${label}: every gym shows its fixed ratings and plays at its team boost`, () => {
+      const f = seated(label);
+      const gyms = f.teams.filter((t) => t.gym);
+      expect(gyms.map((t) => cards(f, t))).toEqual(GYM_CARDS[label]);
+      for (const t of gyms) {
+        const { def, uidOf } = teamDef(f, t.id, false);
+        expect(def.boost).toBe(t.boost);
+        for (const m of def.roster) expect(m).toEqual(monOf(f, uidOf.get(m)!));
+      }
     });
 
-    it(`${r.name}: the final opponent is harder than every gym`, () => {
-      const all = cards(r).map(avg);
-      expect(all[8]).toBeGreaterThan(Math.max(...all.slice(0, 8)));
+    it(`${label}: the final opponent shows 96-98 with spread and no 99`, () => {
+      const f = seated(label);
+      const five = cards(f, eliteOf(f));
+      expectInBand(five);
+      expect(Math.max(...five)).toBeLessThan(99);
+      expect(new Set(five).size).toBeGreaterThan(1);
     });
   }
 
-  it('each slot is harder in each league than in the one before', () => {
-    for (let i = 1; i < REGIONS.length; i++) {
-      const prev = cards(REGIONS[i - 1]).map(avg);
-      cards(REGIONS[i]).map(avg).forEach((a, k) => expect(a, `${REGIONS[i].name} ${k}`).toBeGreaterThan(prev[k]));
+  it('level-ups and roster moves keep a final opponent at 98 or under', () => {
+    const f = seated('Kanto');
+    const elite = eliteOf(f);
+    for (const u of elite.roster) f.players[u].bonus = { spd: 40, sht: 40, ins: 40, pas: 40, def: 40, blk: 40, reb: 40, hnd: 40 };
+    expectInBand(cards(f, elite));
+    // A gym's best player moves over.
+    const gym = f.teams.find((t) => t.gym === 8)!;
+    [elite.roster[0], gym.roster[0]] = [gym.roster[0], elite.roster[0]];
+    delete elite.lineup;
+    expect(Math.max(...cards(f, elite))).toBeLessThanOrEqual(FINAL_MAX);
+  });
+
+  it('the engine plays a final player at the rating the card shows', () => {
+    const f = seated('Kanto');
+    const elite = eliteOf(f);
+    const { cfg } = gameConfig(f, { week: 1, home: elite.id, away: 1, score: null }, false, 1, 'pro');
+    const players = new Game(cfg).players.filter((x) => x.team === 0);
+    for (const p of players) {
+      const { uidOf, def } = teamDef(f, elite.id, false);
+      const fieldedAs = def.roster.find((m) => m.dex === p.mon.dex)!;
+      const card = monOf(f, uidOf.get(fieldedAs)!);
+      // Every rating moves with the card: rating minus card rating is what the shown OVR minus card OVR is (plus chemistry).
+      const lift = shownOvr(fieldedAs, def.boost) - card.ovr + chemistry(def.roster);
+      for (const k of Object.keys(p.r) as (keyof typeof p.r)[]) expect(p.r[k]).toBe(Math.max(20, Math.min(99, card.r[k] + lift)));
     }
   });
 
-  it('the top tier is tough but not maxed', () => {
-    const top = cards(REGIONS[3])[8];
-    expect(avg(top)).toBeGreaterThanOrEqual(85);
-    expect(avg(top)).toBeLessThanOrEqual(93);
-    expect(Math.max(...top)).toBeLessThan(99);
-  });
-
-  it('level-ups and roster moves never push a CPU team past the ceiling, and the limit never raises one', () => {
+  it('an older save gets the final band on load without any other change to its CPU teams', () => {
     const f = franchise();
-    for (const t of f.teams.slice(1)) {
-      for (const u of t.roster) f.players[u].bonus = { spd: 40, sht: 40, ins: 40, pas: 40, def: 40, blk: 40, reb: 40, hnd: 40 };
-      const five = lineupOf(f, t).starters.map((u) => monOf(f, u));
-      for (const m of five) expect(shownOvr(m, boostOf(f, t)), t.name).toBeLessThanOrEqual(CPU_CEILING);
-      expect(teamDef(f, t.id, false).def.boost).toBe(boostOf(f, t));
-    }
-    expect(limitedBoost(-9, 99, [gymMonByDex(26)])).toBe(-9);
-  });
-
-  it('an older save picks up the curve on load without losing its rosters', () => {
-    const f = franchise();
-    const rosters = f.teams.map((t) => [...t.roster]);
-    for (const t of f.teams.slice(1)) t.boost = 12;
     saveFranchise(f);
     const g = loadFranchise()!;
-    expect(g.teams.slice(1).map((t) => t.boost)).toEqual(LEAGUE.map((t) => t.boost));
-    expect(g.teams.map((t) => t.roster)).toEqual(rosters);
+    expect(g.teams.slice(1).map((t) => [t.boost, t.roster])).toEqual(f.teams.slice(1).map((t) => [t.boost, t.roster]));
+    expectInBand(cards(g, eliteOf(g)));
   });
 });
 

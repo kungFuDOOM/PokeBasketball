@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { POKEMON, POSITIONS, monByDex, type Mon } from '../data/pokemon';
 import { chemistry } from '../game/game';
+import { strengthOf } from '../screens/strength';
 import { RANKED_LEGENDARIES, isLegendary } from '../multiplayer/shared/roster';
 import { MIN_ON_TYPE, NATIVE_EDGE, ON_TYPE_MARGIN, STARTER_FLOOR, STRENGTH_FIRST, cpuDraftPool, cpuNext, isOnType, legendaryCap, lineupWithStar, livePick, regionRosters } from './kantoDraft';
-import { HOENN, JOHTO, KANTO, REGIONS, SINNOH, regionTeams, type RegionDef, type RegionTeam } from './regions';
+import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, regionTeams, type RegionDef, type RegionTeam } from './regions';
 
 /** Alakazam, Lucario, Charizard, Garchomp, Snorlax: 91. */
 const TEAM = [65, 448, 6, 445, 143];
@@ -42,6 +43,7 @@ const seats = (r: RegionDef, held: readonly number[]): Seat[] => {
   const rosters = regionRosters(r, held);
   return regionTeams(r).map((t, i) => ({ t, roster: rosters[i], five: lineupWithStar(rosters[i], t.star).starters }));
 };
+const strengths = (r: RegionDef, held: readonly number[]) => seats(r, held).map((s) => strengthOf(s.five, s.t.boost).total);
 
 describe('each region has its own legendaries', () => {
   it('as data: legendaries from its own generation, each in the game, none shared', () => {
@@ -377,9 +379,118 @@ describe('the live draft', () => {
   });
 });
 
-// Game difficulty is not the drafter's business: `difficulty.test.ts` covers the curve on the fixed rosters.
-describe('card ratings', () => {
+describe('the difficulty curve', () => {
+  const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+
+  it.each([
+    [KANTO, [91, 92, 93, 95, 97, 99, 100, 101, 105]],
+    [JOHTO, [92, 93, 95, 96, 98, 100, 103, 104, 106]],
+    [HOENN, [94, 94, 95, 97, 99, 101, 104, 105, 107]],
+    [SINNOH, [95, 95, 96, 98, 100, 102, 105, 106, 108]],
+  ])('$name rises every badge against the 91 test team, up to its final opponent', (r, ramp) => {
+    expect(strengthOf(TEAM.map(monByDex)).total).toBe(91);
+    expect(strengths(r, TEAM)).toEqual(ramp);
+  });
+
+  /** `HELD`, plus the region's own ten best. */
+  const scenarios = (r: RegionDef): [string, number[]][] =>
+    [...HELD, ['its own ten best held', [...cpuDraftPool(r)].sort((x, y) => y.ovr - x.ovr).slice(0, 10).map((m) => m.dex)]];
+
+  it('gym 7 <= gym 8 <= the final in every region, whatever is held, its own ten best included', () => {
+    for (const r of REGIONS) {
+      for (const [label, held] of scenarios(r)) {
+        const s = strengths(r, held);
+        expect(s[7], `${r.name}, ${label}: ${s}`).toBeGreaterThanOrEqual(s[6]);
+        expect(s[8], `${r.name}, ${label}: ${s}`).toBeGreaterThanOrEqual(s[7]);
+        expect(Math.min(...s.slice(5, 8)) - Math.max(...s.slice(0, 3)), `${r.name}, ${label}: ${s}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('against the test team, gym 6 <= gym 7 <= gym 8 <= the final', () => {
+    for (const r of REGIONS) {
+      const s = strengths(r, TEAM);
+      expect(s.slice(5), r.name).toEqual([...s.slice(5)].sort((x, y) => x - y));
+    }
+  });
+
+  it('against the test team, each region is a clear step above the one before at gyms 6, 7, 8 and the final', () => {
+    const all = REGIONS.map((r) => strengths(r, TEAM));
+    for (let i = 1; i < all.length; i++) {
+      for (const slot of [5, 6, 7, 8]) expect(all[i][slot], `${REGIONS[i].name}, slot ${slot}`).toBeGreaterThan(all[i - 1][slot]);
+    }
+  });
+
+  // The late gyms are strong on the card, not just on the boost.
+  it('against the test team, late card OVR never drops from gym 7 on and gyms 7, 8 and the final need little boost', () => {
+    for (const r of REGIONS) {
+      const late = seats(r, TEAM).slice(5);
+      const cards = late.map((s) => strengthOf(s.five).total);
+      expect(cards.slice(1), r.name).toEqual([...cards.slice(1)].sort((x, y) => x - y));
+      expect(cards[1], r.name).toBeGreaterThanOrEqual(cards[0]);
+      expect(Math.min(...cards), `${r.name}: ${cards}`).toBeGreaterThanOrEqual(87);
+      expect(Math.max(...late.slice(1).map((s) => s.t.boost)), r.name).toBeLessThanOrEqual(14);
+    }
+    for (const s of seats(JOHTO, TEAM).slice(6, 8)) expect(strengthOf(s.five).total, s.t.leader).toBeGreaterThanOrEqual(91);
+  });
+
   it('no non-legendary is rated above 92', () => {
     expect(POKEMON.filter((m) => !isLegendary(m.dex) && m.ovr > 92).map((m) => m.name)).toEqual([]);
+  });
+
+  it('against the test team, Johto\'s gym 7, gym 8 and final play at least 103, 103 and 106', () => {
+    const s = strengths(JOHTO, TEAM);
+    [103, 103, 106].forEach((v, i) => expect(s[6 + i], `${s}`).toBeGreaterThanOrEqual(v));
+  });
+
+  it.each(HELD)('gyms 1-3 are at least 3 under every one of gyms 6-8 (%s)', (_, held) => {
+    for (const r of REGIONS) {
+      const s = strengths(r, held);
+      expect(Math.min(...s.slice(5, 8)) - Math.max(...s.slice(0, 3)), `${r.name}: ${s}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it.each(HELD)('gym 7, gym 8 and the final opponent are the hardest; the final tops gym 8 or is within 1 (%s)', (_, held) => {
+    for (const r of REGIONS) {
+      const s = strengths(r, held);
+      expect(Math.min(...s.slice(6)), `${r.name}: ${s}`).toBeGreaterThanOrEqual(Math.max(...s.slice(0, 6)));
+      expect(s[8], `${r.name}: ${s}`).toBeGreaterThanOrEqual(s[7]);
+    }
+  });
+
+  it('Kanto gyms 1-3 play from 88 to 95 and gyms 7, 8 and the Elite at 99 or better, whatever is held', () => {
+    for (const [label, held] of HELD) {
+      const s = strengths(KANTO, held);
+      for (const v of s.slice(0, 3)) expect(v >= 88 && v <= 95, `${label}: ${s}`).toBe(true);
+      expect(Math.min(...s.slice(6)), `${label}: ${s}`).toBeGreaterThanOrEqual(99);
+    }
+  });
+
+  // Not the rows that hold legendaries: they are native to one region each, so holding them weakens only that region.
+  it.each(HELD.slice(0, 3))('each region is harder than the one before, early, late and at the final (%s)', (_, held) => {
+    const all = REGIONS.map((r) => strengths(r, held));
+    for (let i = 1; i < all.length; i++) {
+      const [prev, next] = [all[i - 1], all[i]];
+      const where = `${REGIONS[i].name}: ${prev} then ${next}`;
+      expect(mean(next), where).toBeGreaterThan(mean(prev));
+      // Early gyms may only draw level.
+      expect(mean(next.slice(0, 3)), where).toBeGreaterThanOrEqual(mean(prev.slice(0, 3)));
+      // Strictly harder against the test team; with other rosters the late gyms may draw level (Kanto's and Johto's can).
+      if (held === TEAM) expect(mean(next.slice(5, 8)), where).toBeGreaterThan(mean(prev.slice(5, 8)));
+      else expect(mean(next.slice(5, 8)), where).toBeGreaterThanOrEqual(mean(prev.slice(5, 8)));
+      expect(next[8], where).toBeGreaterThanOrEqual(prev[8]);
+    }
+  });
+
+  it.each(HELD)('each region is harder than the one before on average (%s)', (_, held) => {
+    const means = REGIONS.map((r) => mean(strengths(r, held)));
+    for (let i = 1; i < means.length; i++) expect(means[i], `${means}`).toBeGreaterThan(means[i - 1]);
+  });
+
+  it('boosts are whole numbers from 0 to the cap', () => {
+    expect(MAX_BOOST).toBe(17);
+    for (const r of REGIONS) {
+      for (const t of regionTeams(r)) expect(Number.isInteger(t.boost) && t.boost >= 0 && t.boost <= MAX_BOOST, t.name).toBe(true);
+    }
   });
 });

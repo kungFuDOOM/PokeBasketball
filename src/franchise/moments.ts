@@ -1,6 +1,6 @@
 // The two franchise "moments": the championship cutscene after the final, and the new-season preview after
 // the rookie draft. Everything here reads the save; nothing is invented.
-import { badgesEarned, boostOf, monOf, regionOf, standings, teamOvrOf, type FGame, type FTeam, type Franchise } from './league';
+import { badgesEarned, monOf, regionOf, standings, teamOvrOf, type FGame, type FTeam, type Franchise } from './league';
 import { KANTO } from './regions';
 import { ordinal } from '../screens/draft.logic';
 
@@ -78,10 +78,10 @@ export function userFinish(f: Franchise): string {
 
 export interface Ranked { team: FTeam; ovr: number; rank: number }
 
-/** Every team ranked by starting-five rating (as its matchup cards show it), best first. */
+/** Every team ranked by starting-five rating, best first. */
 export function ovrRanking(f: Franchise): Ranked[] {
   return f.teams
-    .map((team) => ({ team, ovr: teamOvrOf(f, team) + boostOf(f, team), rank: 0 }))
+    .map((team) => ({ team, ovr: teamOvrOf(f, team), rank: 0 }))
     .sort((a, b) => b.ovr - a.ovr)
     .map((r, i) => ({ ...r, rank: i + 1 }));
 }

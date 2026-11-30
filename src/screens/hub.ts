@@ -1,6 +1,6 @@
 import { POSITIONS, monByDex, spriteUrl, type Pos } from '../data/pokemon';
 import {
-  badgesEarned, boostOf, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
+  badgesEarned, fieldedMon, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
   xpToNext, type FGame, type FTeam, type Franchise,
 } from '../franchise/league';
 import { badgeSvg } from '../ui/badges';
@@ -40,7 +40,7 @@ const byPos = (f: Franchise, roster: string[]) =>
 /** A team's starting five, PG to C. */
 function lineup(f: Franchise, t: FTeam, boost = 0): string {
   return `<ul class="lineup">${byPos(f, lineupOf(f, t).starters).map((u) => {
-    const m = monOf(f, u);
+    const m = fieldedMon(f, t, u);
     const ovr = shownOvr(m, boost);
     return `<li title="${esc(m.name)}"><img src="${spriteUrl(m.dex)}" alt=""><span>${m.pos}</span><b class="t-${tier(ovr)}">${ovr}</b></li>`;
   }).join('')}</ul>`;
@@ -91,7 +91,7 @@ export function nextCard(f: Franchise, settings: Settings): string {
       <h3>${esc(t.name)}</h3>
       ${t.leader && !t.human ? `<p class="leader">${t.elite ? '' : 'Gym Leader '}${esc(t.leader)}${t.badge ? ` · ${esc(t.badge)} Badge on the line` : ''}</p>` : ''}
       ${strengthHtml(matchStrength(f, g, t.id), g.round ? '' : rec(t), !t.human)}
-      ${lineup(f, t, shownBoost({ human: t.human, boost: boostOf(f, t) }))}
+      ${lineup(f, t, shownBoost(t))}
     </div>`;
   const title = g.round === 'final' ? 'The Final' : g.round === 'semi' ? 'Semifinal' : weekLabel(f);
   return `

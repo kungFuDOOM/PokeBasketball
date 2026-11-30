@@ -35,12 +35,6 @@ export function toShared(name: string, color: string, color2: string, mons: Mon[
 }
 
 /**
- * The Season Draft sim's own opponent boosts (Kanto gyms in badge order, then the Elite). Its CPU teams are drafted
- * live from the base cards, so the franchise difficulty curve (`franchise/difficulty.ts`) does not apply to it.
- */
-const SEASON_DRAFT_BOOSTS: readonly number[] = [10, 8, 7, 10, 10, 10, 11, 9, 12];
-
-/**
  * The draft is done: sim the season and only now save the team as My Drafted Team, replacing any older one.
  * Nothing before this point writes the saved team, so quitting a new draft midway keeps the old team.
  */
@@ -49,7 +43,7 @@ export function finishSeasonDraft(user: Pick<DraftTeam, 'name' | 'abbr' | 'color
     seed,
     teams: [
       { name: user.name, abbr: user.abbr, color: user.color, color2: user.color2, roster: rosters[0] },
-      ...LEAGUE.map((t, i) => ({ name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, boost: SEASON_DRAFT_BOOSTS[i], roster: rosters[i + 1] })),
+      ...LEAGUE.map((t, i) => ({ name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, boost: t.boost, roster: rosters[i + 1] })),
     ],
   };
   const result = simulateSeason(input);

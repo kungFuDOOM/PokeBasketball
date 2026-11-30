@@ -1,40 +1,32 @@
-// The one difficulty curve for every league's CPU teams (gyms and final opponent). A team's card rating is each
-// Pokémon's card OVR plus one team-wide offset, so the gaps between teammates stay as their cards have them. The offset
-// (`boost`, usually negative) is whatever puts the team's fixed starting five at the curve's target average. Playoff
-// opponents are these same teams, with no extra playoff boost. Tune difficulty here, never per team or per league.
+// CPU difficulty for each league's final opponent (the Elite Four & Champion). Gyms are not touched here: every team's
+// `boost` lives in `regions.ts` (plus the return-to-Kanto bump), and gyms play at it as is. A final team's cards would
+// all reach 99 that way, so each of its players is fielded a little lower, to land in the band below with that boost. Level-ups and
+// roster moves go through the same table, so a final player never goes past the top of the band.
 import type { Mon } from '../data/pokemon';
-import { gymMonByDex } from './gymRatings';
-import { GYM_ROSTERS } from './gymRosters';
-import { lineupWithStar } from './lineupStar';
 
-/** Starting-five average card rating for gym 1, by league index (Kanto, Johto, Hoenn, Sinnoh). */
-export const LEAGUE_BASE: readonly number[] = [72, 74, 77, 80];
-/** Added to the league's base: gyms 1-8 in badge order, then the final opponent (Elite Four & Champion). */
-export const TIER_STEP: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, 9];
-/** The tier index of a region's final opponent in `TIER_STEP`. */
-export const ELITE_TIER = 8;
-/** No CPU gym or final player is ever rated above this, level-ups included. */
-export const CPU_CEILING = 93;
-/** How far level-ups and roster moves may lift a CPU five's average above its curve target. */
-export const LEVEL_ROOM = 2;
+/** The card ratings a final opponent's starters show. */
+export const FINAL_MIN = 96;
+export const FINAL_MAX = 98;
 
-export const tierOf = (t: { gym?: number; elite?: boolean }): number => (t.elite ? ELITE_TIER : (t.gym ?? 1) - 1);
+/**
+ * By league index (Kanto, Johto, Hoenn, Sinnoh): the card OVR from which a final player is rated one above
+ * `FINAL_MIN`, and from which they are rated `FINAL_MAX`. Everyone else is rated `FINAL_MIN`.
+ */
+export const FINAL_STEPS: readonly (readonly [number, number])[] = [[92, 94], [92, 94], [90, 93], [90, 92]];
 
-export const targetRating = (league: number, tier: number): number => LEAGUE_BASE[league] + TIER_STEP[tier];
-
-const average = (mons: readonly Mon[]) => mons.reduce((a, m) => a + m.ovr, 0) / mons.length;
-
-/** The team's offset, from its fixed roster (`gymRosters.ts`) before any level-ups. */
-export function curveBoost(regionId: string, league: number, tier: number, star?: number): number {
-  const five = lineupWithStar(GYM_ROSTERS[regionId][tier].map(gymMonByDex), star).starters;
-  return Math.round(targetRating(league, tier) - average(five));
+export function finalRating(league: number, ovr: number): number {
+  const [mid, top] = FINAL_STEPS[league];
+  return ovr >= top ? FINAL_MAX : ovr >= mid ? FINAL_MIN + 1 : FINAL_MIN;
 }
 
 /**
- * The offset a CPU team actually plays at with the players it holds now: its own (`boost`), lowered when level-ups or
- * roster moves would carry its starters' average more than `LEVEL_ROOM` over the target, or anyone over `CPU_CEILING`.
- * It never raises a team.
+ * A final team's player as fielded: card OVR and ratings lowered together, so that with the team's own `boost` added
+ * (cards and engine alike) they come to `finalRating`. Never raised, so a weak bench player is not lifted past where
+ * that boost takes them. Pass the player's current card, level-ups included.
  */
-export function limitedBoost(boost: number, target: number, starters: readonly Mon[], all: readonly Mon[] = starters): number {
-  return Math.min(boost, Math.floor(target + LEVEL_ROOM - average(starters)), CPU_CEILING - Math.max(...all.map((m) => m.ovr)));
+export function finalMon(league: number, boost: number, m: Mon): Mon {
+  const cut = Math.min(0, finalRating(league, m.ovr) - m.ovr - boost);
+  const r = { ...m.r };
+  for (const k of Object.keys(r) as (keyof typeof r)[]) r[k] += cut;
+  return { ...m, ovr: m.ovr + cut, r };
 }

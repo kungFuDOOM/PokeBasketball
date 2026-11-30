@@ -11,8 +11,8 @@ import { strengthOf, type Strength } from '../screens/strength';
 import { lineupWithStar, starOf } from './kantoDraft';
 import { gymRosters } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
-import { limitedBoost, targetRating, tierOf } from './difficulty';
-import { GYMS_REV, KANTO, REGIONS, inPool, nextRegion, openRegionIds, regionById, regionTeams, type LeagueTeam, type RegionDef } from './regions';
+import { finalMon } from './difficulty';
+import { GYMS_REV, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, inPool, nextRegion, openRegionIds, regionById, regionTeams, type LeagueTeam, type RegionDef } from './regions';
 
 const SAVE_KEY = 'pokejam.franchise.v1';
 /** XP needed to go from `level` to the next one; each level costs a bit more. */
@@ -377,12 +377,13 @@ function signCpuRosters(f: Franchise, old: readonly FTeam[], rosters: readonly M
 /**
  * Old saves hold CPU teams from an earlier design (Brock could be starting Mewtwo, gyms were drafted around the user). A
  * save below `GYMS_REV` reloads its current region's eight gyms and final opponent once, with their fixed rosters and
- * boosts (lowered as well as raised). The user's team is never
+ * boosts (lowered as well as raised; Kanto adds the return bump after a Sinnoh title). The user's team is never
  * touched. It runs once per revision, so later trades and rookie picks stick.
  */
 function repairCpuTeams(f: Franchise): void {
   if ((f.gymsRev ?? 0) >= GYMS_REV) return;
   const region = regionOf(f);
+  const returned = region.id === KANTO.id && (f.titles ?? []).some((t) => t.regionId === SINNOH.id);
   const defs = regionTeams(region);
   const cpu = f.teams.flatMap((t) => {
     const i = t.human ? -1 : defs.findIndex((d) => (d.elite ? t.elite : d.gym === t.gym));
@@ -390,32 +391,12 @@ function repairCpuTeams(f: Franchise): void {
   });
   const fixed = gymRosters(region);
   const rosters = signCpuRosters(f, cpu.map((c) => c.t), cpu.map((c) => fixed[c.i]));
-  cpu.forEach(({ t, def }, k) => {
-    t.boost = def.boost;
+  cpu.forEach(({ t, i, def }, k) => {
+    t.boost = def.boost + (returned ? (KANTO_RETURN_BUMP[i] ?? 0) : 0);
     t.roster = rosters[k];
     delete t.lineup;
   });
   f.gymsRev = GYMS_REV;
-}
-
-/** The region team (gym or final opponent) a CPU league team is. */
-const regionTeamOf = (r: RegionDef, t: FTeam) => (t.human ? undefined : regionTeams(r).find((d) => (d.elite ? !!t.elite : d.gym === t.gym)));
-
-/** Every load: CPU boosts follow the current difficulty curve, so saves from an older tuning pick it up. Rosters stay. */
-function retune(f: Franchise): void {
-  for (const t of f.teams) {
-    const def = regionTeamOf(regionOf(f), t);
-    if (def) t.boost = def.boost;
-  }
-}
-
-/** The boost a league team plays and is shown at: none for the user; a CPU team's is held to the curve (`limitedBoost`). */
-export function boostOf(f: Franchise, t: FTeam): number {
-  if (t.human) return 0;
-  const region = regionOf(f);
-  if (!regionTeamOf(region, t)) return t.boost ?? 0;
-  const { starters, bench } = lineupOf(f, t);
-  return limitedBoost(t.boost ?? 0, targetRating(region.index, tierOf(t)), starters.map((u) => monOf(f, u)), [...starters, ...bench].map((u) => monOf(f, u)));
 }
 
 export function loadFranchise(): Franchise | null {
@@ -428,7 +409,6 @@ export function loadFranchise(): Franchise | null {
     reconcileRegions(f, loadRegionProfile());
     retireLegacy(f);
     repairCpuTeams(f);
-    retune(f);
     // Saved `king: true` players are kept as they are (King card, level, xp, bonus, ovrStart): no migration.
     const earned = earnedUnlocks(f);
     if (earned.some((id) => loadRegionProfile().indexOf(id) < 0)) saveRegionProfile(earned);
@@ -631,13 +611,13 @@ export function regionStatus(f: Franchise): RegionStatus {
 
 /**
  * Swaps in a region's nine CPU teams with their fixed rosters (`gymRosters.ts`); the old CPU
- * players join free agency.
+ * players join free agency. `bump` is added to each team's boost, in the order of `regionTeams`.
  */
-function seatRegion(f: Franchise, r: RegionDef) {
+function seatRegion(f: Franchise, r: RegionDef, bump: readonly number[] = []) {
   const me = f.teams[0];
   const rosters = signCpuRosters(f, f.teams.filter((t) => !t.human), gymRosters(r));
   f.teams = [me, ...regionTeams(r).map((t, i): FTeam => ({
-    id: i + 1, name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, human: false, leader: t.leader, types: [...t.types], boost: t.boost,
+    id: i + 1, name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, human: false, leader: t.leader, types: [...t.types], boost: t.boost + (bump[i] ?? 0),
     ...(t.gym ? { gym: t.gym, badge: t.badge } : {}), ...(t.elite ? { elite: true } : {}),
     roster: rosters[i], w: 0, l: 0, pf: 0, pa: 0, streak: 0,
   }))];
@@ -699,17 +679,23 @@ export function badgesEarned(f: Franchise): Set<number> {
   return won;
 }
 
+/** A league player as their team fields and shows them: `monOf`, except on the final opponent (`difficulty.ts`). */
+export function fieldedMon(f: Franchise, t: FTeam, uid: string): Mon {
+  const m = monOf(f, uid);
+  return !t.human && t.elite ? finalMon(regionOf(f).index, t.boost ?? 0, m) : m;
+}
+
 export function teamDef(f: Franchise, id: number, human: boolean): { def: TeamDef; uidOf: Map<Mon, string> } {
   const t = f.teams[id];
   const uidOf = new Map<Mon, string>();
   const { starters, bench } = lineupOf(f, t);
   const toMon = (u: string) => {
-    const m = monOf(f, u);
+    const m = fieldedMon(f, t, u);
     uidOf.set(m, u);
     return m;
   };
   const roster = starters.map(toMon);
-  return { def: { name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, roster, bench: bench.map(toMon), human, boost: t.human ? t.boost : boostOf(f, t), coach: t.leader }, uidOf };
+  return { def: { name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, roster, bench: bench.map(toMon), human, boost: t.boost, coach: t.leader }, uidOf };
 }
 
 /** The home team's floor. */
@@ -934,10 +920,10 @@ function computeAwards(f: Franchise): Award[] {
 
 /**
  * The return to Kanto after a Sinnoh title: the Kanto teams take their fixed rosters like any region's
- * (`seatRegion`). Old CPU players become free agents and keep their levels.
+ * (`seatRegion`), with the return bump on their boosts. Old CPU players become free agents and keep their levels.
  */
 export function bringBackKanto(f: Franchise): void {
-  seatRegion(f, KANTO);
+  seatRegion(f, KANTO, KANTO_RETURN_BUMP);
 }
 
 /** Same rosters and levels, fresh schedule and records. A title in the last region (Sinnoh) first brings the league back to Kanto. */

@@ -9,7 +9,8 @@ import {
 import { STRENGTH_FIRST, cpuDraftPool, draftCpuLeague, regionRosters, starOf } from './kantoDraft';
 import { GYM_ROSTERS } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
-import { GYMS_REV, HOENN, JOHTO, KANTO, REGIONS, SINNOH, regionTeams, type RegionDef } from './regions';
+import { finalMon } from './difficulty';
+import { GYMS_REV, HOENN, JOHTO, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, regionTeams, type RegionDef } from './regions';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -84,7 +85,9 @@ describe('entering a later region', () => {
     expect(f.teams.slice(1).map((t) => dexesOf(f, t))).toEqual(expected(r));
     for (const t of f.teams.slice(1)) {
       const g = f.games.find((x) => (x.home === 0 && x.away === t.id) || (x.away === 0 && x.home === t.id))!;
-      expect(matchStrength(f, g, t.id).total, t.name).toBe(strengthOf(fiveOf(f, t), t.boost).total);
+      // The final opponent is fielded lower than its cards plus boost (`difficulty.ts`).
+      const five = t.elite ? fiveOf(f, t).map((m) => finalMon(r.index, t.boost!, m)) : fiveOf(f, t);
+      expect(matchStrength(f, g, t.id).total, t.name).toBe(strengthOf(five, t.boost).total);
     }
     // Gyms 1-3 are well under gyms 6-8, and the final opponent is the hardest (`cpuDraft.test.ts` has each ramp).
     const ramp = plays(f);
@@ -140,7 +143,7 @@ describe('the later-region save repair', () => {
     'rebuilds an old %s save once and leaves the user team (revision %#)', (_, r, rev) => {
       expect(GYMS_REV).toBe(17);
       const f = oldSave(r, rev);
-      // A Sinnoh title on record changes nothing about the boosts.
+      // A Sinnoh title on record: only Kanto adds the return bump.
       f.titles = [{ regionId: 'sinnoh', season: 1 }];
       const mine = structuredClone(f.teams[0]);
       const myPlayers = structuredClone(mine.roster.map((u) => f.players[u]));
@@ -179,13 +182,14 @@ describe('the later-region save repair', () => {
     saveFranchise(f);
     const g = loadFranchise()!;
     expect(dexesOf(g, g.teams[1])).toEqual(OLD[r.id].gym1);
-    // The boost always follows the current curve.
-    expect(g.teams[1].boost).toBe(r.gyms[0].boost);
+    expect(g.teams[1].boost).toBe(4);
   });
 });
 
 describe('Kanto drafts the same way', () => {
-  it('from its own CPU pool', () => {
+  it('from its own CPU pool, with its boosts and return bump', () => {
     expect(regionRosters(KANTO, TEAM)).toEqual(draftCpuLeague(regionTeams(KANTO), 10, cpuDraftPool(KANTO).filter((m) => !TEAM.includes(m.dex)), [], KANTO.dex));
+    expect(regionTeams(KANTO).map((t) => t.boost)).toEqual([10, 8, 7, 10, 10, 10, 11, 9, 12]);
+    expect(KANTO_RETURN_BUMP).toEqual([1, 1, 2, 2, 2, 2, 1, 2, 2]);
   });
 });
