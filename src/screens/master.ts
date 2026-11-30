@@ -1,4 +1,4 @@
-// The PokeJam Master cutscene: after a title won with every badge, the nine badges light up one by one, the title
+// The PokeJam Master cutscene: after a title won with all eight gym badges, the badges earned light up one by one, the title
 // slams in over the trophy and the team's Pokémon, and confetti falls. Badges, sprites and trophy are the game's own
 // art; only the glow, confetti and text are code.
 import { spriteUrl } from '../data/pokemon';

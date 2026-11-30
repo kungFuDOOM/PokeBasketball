@@ -10,6 +10,7 @@ import {
   seasonWeeks, sign, simulate, startRookieDraft, venueOf, weekGames, type Franchise,
 } from './league';
 import { shouldPlayMasterCutscene } from './moments';
+import { FINAL_STRENGTH_BONUS } from './difficulty';
 import { RANKED_PRESETS } from '../multiplayer/ranked/presets';
 import { kantoRosters, lineupWithStar } from './kantoDraft';
 import { GYM_ROSTERS } from './gymRosters';
@@ -616,7 +617,8 @@ describe('later-region gyms play at their fixed boost', () => {
     for (const t of f.teams.slice(1)) {
       const { g, cfg } = cfgVs(f, t.id);
       expect(cfg.away.boost, t.name).toBe(t.boost);
-      expect(matchStrength(f, g, t.id).boost, t.name).toBe(t.boost);
+      // The final opponent's card total adds its lineup bonus (`difficulty.ts`).
+      expect(matchStrength(f, g, t.id).boost, t.name).toBe(t.boost! + (t.elite ? FINAL_STRENGTH_BONUS[regionOf(f).index] : 0));
     }
     expect(f.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(regionOf(f)).map((t) => t.boost));
   };

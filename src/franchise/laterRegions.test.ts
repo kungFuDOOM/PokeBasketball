@@ -9,7 +9,7 @@ import {
 import { STRENGTH_FIRST, cpuDraftPool, draftCpuLeague, regionRosters, starOf } from './kantoDraft';
 import { GYM_ROSTERS } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
-import { finalMon } from './difficulty';
+import { FINAL_STRENGTH_BONUS, finalMon } from './difficulty';
 import { GYMS_REV, HOENN, JOHTO, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, regionTeams, type RegionDef } from './regions';
 
 const store = new Map<string, string>();
@@ -87,7 +87,7 @@ describe('entering a later region', () => {
       const g = f.games.find((x) => (x.home === 0 && x.away === t.id) || (x.away === 0 && x.home === t.id))!;
       // The final opponent is fielded lower than its cards plus boost (`difficulty.ts`).
       const five = t.elite ? fiveOf(f, t).map((m) => finalMon(r.index, t.boost!, m)) : fiveOf(f, t);
-      expect(matchStrength(f, g, t.id).total, t.name).toBe(strengthOf(five, t.boost).total);
+      expect(matchStrength(f, g, t.id).total, t.name).toBe(strengthOf(five, t.boost! + (t.elite ? FINAL_STRENGTH_BONUS[r.index] : 0)).total);
     }
     // Gyms 1-3 are well under gyms 6-8, and the final opponent is the hardest (`cpuDraft.test.ts` has each ramp).
     const ramp = plays(f);

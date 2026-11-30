@@ -11,7 +11,7 @@ import { strengthOf, type Strength } from '../screens/strength';
 import { lineupWithStar, starOf } from './kantoDraft';
 import { gymRosters } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
-import { finalMon } from './difficulty';
+import { FINAL_STRENGTH_BONUS, finalMon } from './difficulty';
 import { GYMS_REV, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, inPool, nextRegion, openRegionIds, regionById, regionTeams, type LeagueTeam, type RegionDef } from './regions';
 
 const SAVE_KEY = 'pokejam.franchise.v1';
@@ -729,12 +729,14 @@ export function gameConfig(f: Franchise, game: FGame, humanPlays: boolean, quart
 
 /**
  * How strong a side really plays in this game: team OVR (starting-five mean plus chemistry) plus the boost the engine
- * will get (the team's fixed boost), rounded. Difficulty is not included.
+ * will get (the team's fixed boost, and the final opponent's lineup bonus), rounded. Difficulty is not included.
  */
 export function matchStrength(f: Franchise, game: FGame, teamId: number): Strength {
   const { cfg, sides } = gameConfig(f, game, false, 1, 'pro');
   const def = sides[0] === teamId ? cfg.home : cfg.away;
-  return strengthOf(def.roster, def.boost ?? 0);
+  const t = f.teams[teamId];
+  const bonus = !def.human && t.elite ? FINAL_STRENGTH_BONUS[regionOf(f).index] : 0;
+  return strengthOf(def.roster, (def.boost ?? 0) + bonus);
 }
 
 /** Plays a CPU-controlled game with the real engine, yielding to the browser between slices. */

@@ -337,7 +337,7 @@ function hub() {
       hub();
     }, new CelebrationSound({ audio, music, voice: sharedVoice(audio) }, f.teams[f.champion!].name));
   } else if (shouldPlayMasterCutscene(f)) {
-    // The user won the title with every badge: the PokeJam Master scene, once, then it is theirs for good.
+    // The user won the title with all eight gym badges: the PokeJam Master scene, once, then it is theirs for good.
     masterScreen(f, () => {
       f.pokejamMaster = f.season;
       saveFranchise(f);

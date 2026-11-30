@@ -9,7 +9,7 @@ import { lineupWithStar } from '../franchise/kantoDraft';
 import { gymRosters } from '../franchise/gymRosters';
 import { gymMonByDex } from '../franchise/gymRatings';
 import { KANTO } from '../franchise/regions';
-import { finalMon } from '../franchise/difficulty';
+import { FINAL_STRENGTH_BONUS, finalMon } from '../franchise/difficulty';
 import { shownOvr, strengthHtml, strengthOf } from './strength';
 import type { TeamDef } from '../game/types';
 import { cpuRoster, draftedMons, draftedStarters, loadDrafted, renameDrafted, type TeamSource } from '../season/team';
@@ -166,7 +166,7 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       <div class="nx-team" style="--tc:${color}">
         <span class="where">${esc(sub)}</span>
         <h3 class="${mine ? 'nx-name' : ''}">${esc(name)}</h3>
-        ${strengthHtml(strengthOf(mons, boost), '', !mine)}
+        ${strengthHtml(strengthOf(mons, boost + (!mine && opp.elite ? FINAL_STRENGTH_BONUS[KANTO.index] : 0)), '', !mine)}
         ${lineupHtml(mons, boost)}
         ${bench.length ? `<p class="note nx-bench-lbl">Bench</p><div class="nx-bench">${lineupHtml(bench, boost)}</div>` : ''}
       </div>`;

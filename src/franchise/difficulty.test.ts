@@ -4,10 +4,11 @@ import { Game, chemistry } from '../game/game';
 import { autoDraft } from '../season/team';
 import { regionCardHtml } from '../screens/hub';
 import { shownBoost, shownOvr } from '../screens/strength';
-import { FINAL_MAX, FINAL_MIN, FINAL_STEPS, finalMon, finalRating } from './difficulty';
+import { FINAL_MAX, FINAL_MIN, FINAL_STEPS, FINAL_STRENGTH_BONUS, finalMon, finalRating } from './difficulty';
+import { shouldPlayMasterCutscene } from './moments';
 import {
   LEAGUE, advance, bringBackKanto, createFranchise, enterRegion, finalWeek, gameConfig, loadFranchise, loadRegionProfile, regionOf,
-  monOf, regionStatus, saveFranchise, teamDef, unlocksNext, type FTeam, type Franchise,
+  matchStrength, monOf, regionStatus, saveFranchise, teamDef, unlocksNext, type FTeam, type Franchise,
 } from './league';
 import { REGIONS, openRegionIds, poolMons } from './regions';
 
@@ -75,6 +76,15 @@ const GYM_CARDS: Record<string, number[][]> = {
 };
 const LABELS = Object.keys(GYM_CARDS);
 
+/** Every gym's Game strength, in badge order, as it was before this change. */
+const GYM_STRENGTH: Record<string, number[]> = {
+  'Kanto': [91, 92, 93, 95, 97, 99, 100, 101],
+  'Johto': [92, 93, 95, 96, 98, 100, 103, 104],
+  'Hoenn': [94, 94, 95, 97, 99, 101, 104, 105],
+  'Sinnoh': [95, 95, 96, 98, 100, 102, 105, 106],
+  'Kanto(return)': [92, 93, 95, 97, 99, 101, 101, 103],
+};
+
 /** A franchise seated in each league, and one back in Kanto after Sinnoh. */
 function seated(label: string): Franchise {
   if (label !== 'Kanto(return)') return inLeague(REGIONS.findIndex((r) => r.name === label));
@@ -90,6 +100,8 @@ function cards(f: Franchise, t: FTeam): number[] {
   return [...def.roster].sort((a, b) => POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos)).map((m: Mon) => shownOvr(m, shownBoost(def)));
 }
 const eliteOf = (f: Franchise) => f.teams.find((t) => t.elite)!;
+/** The Game strength on a team's matchup card. */
+const strength = (f: Franchise, t: FTeam) => matchStrength(f, { week: 1, home: t.id, away: 0, score: null }, t.id).total;
 const expectInBand = (five: number[]) => {
   for (const n of five) {
     expect(n).toBeGreaterThanOrEqual(FINAL_MIN);
@@ -106,9 +118,11 @@ describe('CPU ratings', () => {
     }
   });
 
-  it('a final player is never raised, so a weak reserve is not lifted past the team boost', () => {
+  it('a final player\'s card is never raised, so a weak reserve only gets the team bonus in play', () => {
     const weak = { ...POKEMON[0], ovr: 70 };
-    expect(finalMon(0, 12, weak)).toEqual(weak);
+    const fielded = finalMon(0, 12, weak);
+    expect(fielded.ovr).toBe(70);
+    expect(fielded.r.sht).toBe(weak.r.sht + FINAL_STRENGTH_BONUS[0]);
   });
 
   for (const label of LABELS) {
@@ -121,6 +135,15 @@ describe('CPU ratings', () => {
         expect(def.boost).toBe(t.boost);
         for (const m of def.roster) expect(m).toEqual(monOf(f, uidOf.get(m)!));
       }
+    });
+
+    it(`${label}: gym strengths are unchanged and the final is 1-3 above the strongest one`, () => {
+      const f = seated(label);
+      const gyms = f.teams.filter((t) => t.gym).map((t) => strength(f, t));
+      expect(gyms).toEqual(GYM_STRENGTH[label]);
+      const lead = strength(f, eliteOf(f)) - Math.max(...gyms);
+      expect(lead).toBeGreaterThanOrEqual(1);
+      expect(lead).toBeLessThanOrEqual(3);
     });
 
     it(`${label}: the final opponent shows 96-98 with spread and no 99`, () => {
@@ -153,8 +176,8 @@ describe('CPU ratings', () => {
       const { uidOf, def } = teamDef(f, elite.id, false);
       const fieldedAs = def.roster.find((m) => m.dex === p.mon.dex)!;
       const card = monOf(f, uidOf.get(fieldedAs)!);
-      // Every rating moves with the card: rating minus card rating is what the shown OVR minus card OVR is (plus chemistry).
-      const lift = shownOvr(fieldedAs, def.boost) - card.ovr + chemistry(def.roster);
+      // Every rating moves with the card: what the shown OVR is above card OVR, plus chemistry and the final's bonus.
+      const lift = shownOvr(fieldedAs, def.boost) - card.ovr + chemistry(def.roster) + FINAL_STRENGTH_BONUS[0];
       for (const k of Object.keys(p.r) as (keyof typeof p.r)[]) expect(p.r[k]).toBe(Math.max(20, Math.min(99, card.r[k] + lift)));
     }
   });
@@ -227,6 +250,22 @@ describe('unlocking the next league', () => {
         expect(loadFranchise()!.unlockedRegions!.includes(next.id)).toBe(unlocks);
       });
     }
+  }
+
+  const gating: [string, number, boolean, boolean, boolean][] = [
+    // label, badges, champion, unlocks, Master cutscene
+    ['eight badges and the title', 8, true, true, true],
+    ['eight badges only', 8, false, true, false],
+    ['the title only', 7, true, true, false],
+    ['neither', 7, false, false, false],
+  ];
+  for (const [label, badges, champ, unlocks, cutscene] of gating) {
+    it(`PokeJam Master with ${label}: unlock ${unlocks}, cutscene ${cutscene}`, () => {
+      const f = franchise();
+      endSeason(f, badges, champ);
+      expect(regionStatus(f).unlocked).toBe(unlocks);
+      expect(shouldPlayMasterCutscene(f)).toBe(cutscene);
+    });
   }
 
   it('the lock card names both ways in', () => {

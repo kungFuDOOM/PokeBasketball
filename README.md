@@ -59,12 +59,12 @@ Every region's eight gyms and final opponent field fixed, hand-set rosters of te
 
 | Region | Gyms 1-3 | Gyms 4-5 | Gyms 6-8 | Final |
 | --- | --- | --- | --- | --- |
-| Kanto | 91 92 93 | 95 97 | 99 100 101 | 105 |
+| Kanto | 91 92 93 | 95 97 | 99 100 101 | 104 |
 | Johto | 92 93 95 | 96 98 | 100 103 104 | 106 |
 | Hoenn | 94 94 95 | 97 99 | 101 104 105 | 107 |
 | Sinnoh | 95 95 96 | 98 100 | 102 105 106 | 108 |
 
-  Most of a late gym's strength is on its cards: against that team their cards run from 87 to 94, and gyms 7, 8 and the finals need boosts of 9 to 14. The return to Kanto after a Sinnoh title adds 1 or 2 more (`KANTO_RETURN_BUMP`). Final opponents don't play at their flat boost: so their cards don't all read 99, each of their players gets an individual boost to a 96-98 card rating (`src/franchise/difficulty.ts`), including after level-ups and on the return to Kanto. The Final column above shows each final's flat boost; in play they are now lower, and below gyms 7-8 in some regions.
+  Most of a late gym's strength is on its cards: against that team their cards run from 87 to 94, and gyms 7, 8 and the finals need boosts of 9 to 14. The return to Kanto after a Sinnoh title adds 1 or 2 more (`KANTO_RETURN_BUMP`). Final opponents show a 96-98 card rating for each player, including after level-ups: each gets an individual boost rather than the flat one, so their cards don't all read 99 (`src/franchise/difficulty.ts`). A separate lineup bonus (`FINAL_STRENGTH_BONUS`) counts in the final's game strength and in play, but not on its cards. The Final column above is the result, 1-3 above each region's strongest gym; on the return to Kanto it is 104 against a top gym of 103.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
