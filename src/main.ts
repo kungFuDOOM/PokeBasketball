@@ -5,7 +5,7 @@ import './style.css';
 import { POKEMON, monByDex, spriteUrl, type Mon } from './data/pokemon';
 import {
   LEAGUE, USER_STYLE, advance, badgesEarned, createFranchise, enterRegion, gameConfig, loadDraft, loadFranchise, loadRegionProfile, recordGame, startRookieDraft,
-  saveDraft, saveFranchise, simulate, weekGames, weekLabel, type FGame, type Franchise, type Progress,
+  saveDraft, saveFranchise, simulate, skipRookieDraft, weekGames, weekLabel, type FGame, type Franchise, type Progress,
 } from './franchise/league';
 import { Audio } from './game/audio';
 import { sharedVoice } from './game/voice';
@@ -364,6 +364,11 @@ function hub() {
       app.className = 'screen-draft';
       window.scrollTo(0, 0);
       rookieScreen(app, f, audio, { done: hub, menu, saved: () => saveFranchise(f) });
+    },
+    nextSeason: () => {
+      skipRookieDraft(f);
+      saveFranchise(f);
+      hub();
     },
     menu,
     enterRegion: (id) => {

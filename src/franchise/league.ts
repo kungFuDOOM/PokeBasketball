@@ -140,6 +140,12 @@ export interface Franchise {
 export interface RegionRecord { regionId: string; season: number }
 
 /**
+ * Off for now while the design is rethought. While false, the offseason goes straight to the next season
+ * (`skipRookieDraft`). Set to true to bring the rookie draft back.
+ */
+export const ROOKIE_DRAFT_ENABLED: boolean = false;
+
+/**
  * One-round rookie draft from the unevolved free agents, worst record first and the champion last.
  * Every team then has eleven players and cuts one before the next season.
  */
@@ -1228,4 +1234,26 @@ export function finishRookieDraft(f: Franchise, release: string) {
   if (mine &&me.roster.includes(mine)) f.news.push(`${me.name} drafted ${monOf(f, mine).name} in the rookie draft.`);
   const top = r.picks[0];
   f.news.push(`${f.teams[r.order[0]].name} took ${monOf(f, top).name} first overall.`);
+}
+
+/**
+ * The offseason without a rookie draft: straight to the next season with the same rosters. A save that was part way
+ * through a draft sends its picks back to free agency. A team still over ten after that (it traded its pick away)
+ * cuts its least valuable player.
+ */
+export function skipRookieDraft(f: Franchise) {
+  if (f.phase !== 'done') return;
+  const picks = f.rookies?.picks ?? [];
+  for (const t of f.teams) {
+    while (f.rookies && t.roster.length > 10) {
+      const out = t.roster.find((u) => picks.includes(u))
+        ?? t.roster.reduce((a, b) => (tradeValue(f, b, t) < tradeValue(f, a, t) ? b : a));
+      t.roster = t.roster.filter((u) => u !== out);
+      if (t.lineup) t.lineup = t.lineup.filter((u) => u !== out);
+      f.freeAgents.push(out);
+    }
+  }
+  delete f.rookies;
+  delete f.draftedRookie;
+  nextSeason(f);
 }

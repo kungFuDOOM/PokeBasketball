@@ -1,6 +1,6 @@
 import { POSITIONS, monByDex, spriteUrl, type Pos } from '../data/pokemon';
 import {
-  badgesEarned, fieldedMon, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
+  ROOKIE_DRAFT_ENABLED, badgesEarned, fieldedMon, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
   xpToNext, type FGame, type FTeam, type Franchise,
 } from '../franchise/league';
 import { badgeSvg } from '../ui/badges';
@@ -15,8 +15,10 @@ export interface HubActions {
   simMine(g: FGame): void;
   watchMine(g: FGame): void;
   simWeek(): void;
-  /** Start or resume the offseason rookie draft. */
+  /** Start or resume the offseason rookie draft (only offered while `ROOKIE_DRAFT_ENABLED`). */
   rookies(): void;
+  /** Start the next season straight from the offseason (offered while the rookie draft is off). */
+  nextSeason(): void;
   /** Every game this season, with box scores. */
   games(): void;
   menu(): void;
@@ -62,8 +64,10 @@ export function nextCard(f: Franchise, settings: Settings): string {
           return `<li class="mvp ${t.human ? 'mine' : ''}"><img src="${spriteUrl(f.players[a.uid].dex)}" alt=""><div><span class="lbl">${esc(a.label)}</span><strong>${esc(monOf(f, a.uid).name)}</strong><span>${esc(t.name)} · ${esc(a.line)}</span></div></li>`;
         }).join('')}</ul>`
         : mvp && pg ? `<div class="mvp"><img src="${spriteUrl(mvp.dex)}" alt=""><div><span class="lbl">Season MVP</span><strong>${esc(monByDex(mvp.dex).name)}</strong><span>${esc(mvpTeam?.name ?? '')} · ${fmt(pg.ppg)} PPG · ${fmt(pg.rpg)} RPG · ${fmt(pg.apg)} APG</span></div></div>` : ''}
-        <p class="note">Your roster, levels and evolutions carry over. Records and stats reset. First comes the rookie draft: one pick each from the young Pokémon in free agency, worst record first, champion last. Then every team cuts back to ten.${canTrade(f) ? ' Trades are open until the new season starts.' : ''}</p>
-        <div class="actions"><button class="btn primary big" data-a="rookies">${f.rookies ? 'Continue rookie draft' : `Rookie draft · Season ${f.season + 1}`}</button></div>
+        <p class="note">Your roster, levels and evolutions carry over. Records and stats reset.${ROOKIE_DRAFT_ENABLED ? ' First comes the rookie draft: one pick each from the young Pokémon in free agency, worst record first, champion last. Then every team cuts back to ten.' : ''}${canTrade(f) ? ' Trades are open until the new season starts.' : ''}</p>
+        <div class="actions">${ROOKIE_DRAFT_ENABLED
+          ? `<button class="btn primary big" data-a="rookies">${f.rookies ? 'Continue rookie draft' : `Rookie draft · Season ${f.season + 1}`}</button>`
+          : `<button class="btn primary big" data-a="next-season">Start Season ${f.season + 1}</button>`}</div>
       </section>`;
   }
   const g = userGame(f);
@@ -164,12 +168,12 @@ export function regionCardHtml(f: Franchise): string {
         <p class="note">Win all eight ${esc(here)} gym badges in a season, or win the ${esc(here)} playoff championship, to unlock the ${esc(next.name)} League (${esc(gyms)}) and Gen ${next.generation} Pokémon (${range}) for your franchise.</p>
       </section>`;
   }
-  const what = `Eight new gyms (${esc(gyms)}) and the ${esc(next.finale.title ?? next.finale.name)}. Your team, levels and evolutions come with you; the ${esc(here)} teams' players join free agency. Gen ${next.generation} Pokémon (${range}) are open in drafts, free agency, trades and rookie classes.`;
+  const what = `Eight new gyms (${esc(gyms)}) and the ${esc(next.finale.title ?? next.finale.name)}. Your team, levels and evolutions come with you; the ${esc(here)} teams' players join free agency. Gen ${next.generation} Pokémon (${range}) are open in drafts, free agency${ROOKIE_DRAFT_ENABLED ? ', trades and rookie classes' : ' and trades'}.`;
   return `
     <section class="card region-card open" style="--tc:${next.gyms[0].color}">
       <p class="eyebrow">${esc(next.name)} unlocked</p>
       <h3>${st.canEnter ? `Enter the ${esc(next.name)} League` : `The ${esc(next.name)} League is open`}</h3>
-      <p class="note">${what}${st.canEnter ? ' This season starts over there.' : ` Enter it at the start of a season, after the rookie draft and before your first game.`}</p>
+      <p class="note">${what}${st.canEnter ? ' This season starts over there.' : ` Enter it at the start of a season,${ROOKIE_DRAFT_ENABLED ? ' after the rookie draft and' : ''} before your first game.`}</p>
       ${st.canEnter ? `<div class="actions"><button class="btn primary big" data-a="enter-region" data-region="${esc(next.id)}">Enter ${esc(next.name)}</button></div>` : ''}
     </section>`;
 }
@@ -456,6 +460,7 @@ export function hubScreen(root: HTMLElement, f: Franchise, settings: Settings, a
     else if (a === 'watch-mine' && g) act.watchMine(g);
     else if (a === 'sim-week') act.simWeek();
     else if (a === 'rookies') act.rookies();
+    else if (a === 'next-season') act.nextSeason();
     else if (a === 'enter-region') {
       const id = t.closest<HTMLElement>('[data-region]')?.dataset.region;
       if (id) act.enterRegion(id);
