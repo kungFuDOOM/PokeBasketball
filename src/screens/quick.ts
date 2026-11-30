@@ -9,6 +9,7 @@ import { lineupWithStar } from '../franchise/kantoDraft';
 import { gymRosters } from '../franchise/gymRosters';
 import { gymMonByDex } from '../franchise/gymRatings';
 import { KANTO } from '../franchise/regions';
+import { FINAL_STRENGTH_BONUS, finalMon } from '../franchise/difficulty';
 import { shownOvr, strengthHtml, strengthOf } from './strength';
 import type { TeamDef } from '../game/types';
 import { cpuRoster, draftedMons, draftedStarters, loadDrafted, renameDrafted, type TeamSource } from '../season/team';
@@ -154,6 +155,9 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       pickOpponent, () => {});
   }
 
+  /** Quick Play opponents are Kanto's; its final one is fielded as `difficulty.ts` rates it. */
+  const fielded = (opp: LeagueTeam, mons: Mon[]) => (opp.elite ? mons.map((m) => finalMon(KANTO.index, opp.boost, m)) : mons);
+
   function matchup(opp: LeagueTeam, mine: Mon[], theirs: Mon[], court: CourtStyle) {
     root.className = 'screen-quick';
     window.scrollTo(0, 0);
@@ -162,7 +166,7 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       <div class="nx-team" style="--tc:${color}">
         <span class="where">${esc(sub)}</span>
         <h3 class="${mine ? 'nx-name' : ''}">${esc(name)}</h3>
-        ${strengthHtml(strengthOf(mons, boost), '', !mine)}
+        ${strengthHtml(strengthOf(mons, boost + (!mine && opp.elite ? FINAL_STRENGTH_BONUS[KANTO.index] : 0)), '', !mine)}
         ${lineupHtml(mons, boost)}
         ${bench.length ? `<p class="note nx-bench-lbl">Bench</p><div class="nx-bench">${lineupHtml(bench, boost)}</div>` : ''}
       </div>`;
@@ -173,7 +177,7 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
           <div class="nx-cols">
             ${side(userName(), user().color, drafted ? 'You · My Drafted Team' : 'You', mine, drafted?.bench, true)}
             <div class="vs">VS</div>
-            ${side(opp.name, opp.color, opp.elite ? 'Final boss' : `Gym Leader ${opp.leader}`, theirs, drafted?.oppBench, false, opp.boost)}
+            ${side(opp.name, opp.color, opp.elite ? 'Final boss' : `Gym Leader ${opp.leader}`, fielded(opp, theirs), drafted ? fielded(opp, drafted.oppBench ?? []) : undefined, false, opp.boost)}
           </div>
           <div class="field venue">Venue
             <select id="venue">${venues.map((v, i) => `<option value="${i}" ${v.venue === court.venue ? 'selected' : ''}>${esc(v.venue)}</option>`).join('')}</select>
@@ -207,7 +211,7 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
     const home: TeamDef = { ...user(), human: !cpu, roster: mine, ...(drafted ? { bench: drafted.bench } : {}) };
     const away = contrastAway(home, {
       name: opp.name, abbr: opp.abbr, color: opp.color, color2: opp.color2,
-      roster: theirs, human: false, boost: opp.boost, coach: opp.leader, ...(drafted ? { bench: drafted.oppBench } : {}),
+      roster: fielded(opp, theirs), human: false, boost: opp.boost, coach: opp.leader, ...(drafted ? { bench: fielded(opp, drafted.oppBench ?? []) } : {}),
     });
     const cfg = { home, away, quarterLen: settings.quarterLen, difficulty: settings.difficulty, court, autoSwitch: settings.autoSwitch !== false, ...(drafted ? { stamina: true, userAutoSubs: settings.autoSubs !== false } : {}) };
     const stat = offlineStats().start('quick');

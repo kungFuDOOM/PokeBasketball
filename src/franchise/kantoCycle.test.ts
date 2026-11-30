@@ -222,7 +222,8 @@ describe('Sinnoh championship cycle', () => {
     const champ = f.teams[f.champion ?? -1]?.name;
     expect(f.history[f.history.length - 1]).toMatchObject({ champion: champ, region: 'sinnoh' });
     expect(f.titles?.some((t) => t.regionId === 'sinnoh')).toBe(false);
-    expect(f.completedRegions?.some((t) => t.regionId === 'sinnoh')).toBe(false);
+    // Every gym was beaten on the way, which is on record even without the title.
+    expect(f.completedRegions?.some((t) => t.regionId === 'sinnoh')).toBe(true);
     const names = f.teams.slice(1).map((t) => t.name);
     const rosters = f.teams.slice(1).map((t) => [...t.roster]);
     rookieDraft(f);
@@ -304,9 +305,9 @@ describe('Sinnoh championship cycle', () => {
     expect(regionOf(f)).toBe(SINNOH);
   });
 
-  it('Kanto and Johto still need eight badges and the title in one season, and a win there does not return', () => {
+  it('Kanto and Johto need eight badges or the title, and a win there does not return', () => {
     const short = kanto();
-    finish(short, gymIds(short).slice(0, 7), 0);
+    finish(short, gymIds(short).slice(0, 7), 1);
     expect(short.unlockedRegions ?? []).toEqual([]);
     expect(regionOf(short).id).toBe('kanto');
     const names = short.teams.slice(1).map((t) => t.name);
@@ -318,12 +319,10 @@ describe('Sinnoh championship cycle', () => {
       expect(t.roster.filter((u) => rosters[i].includes(u)).length).toBeGreaterThanOrEqual(9);
     });
 
-    const full = kanto();
-    finish(full, [], 0);
-    expect(full.unlockedRegions ?? []).toEqual([]);
-    finish(full, gymIds(full), 1);
-    expect(awardRegion(full)).toBeUndefined();
-    expect(full.unlockedRegions ?? []).toEqual([]);
+    const champ = kanto();
+    finish(champ, [], 0);
+    expect(champ.unlockedRegions).toEqual(['johto']);
+    expect(awardRegion(champ)).toBeUndefined();
     const earned = kanto();
     finish(earned, gymIds(earned), 0);
     expect(earned.unlockedRegions).toEqual(['johto']);

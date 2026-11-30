@@ -1,6 +1,6 @@
 import { POSITIONS, monByDex, spriteUrl, type Pos } from '../data/pokemon';
 import {
-  badgesEarned, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
+  badgesEarned, fieldedMon, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
   xpToNext, type FGame, type FTeam, type Franchise,
 } from '../franchise/league';
 import { badgeSvg } from '../ui/badges';
@@ -40,7 +40,7 @@ const byPos = (f: Franchise, roster: string[]) =>
 /** A team's starting five, PG to C. */
 function lineup(f: Franchise, t: FTeam, boost = 0): string {
   return `<ul class="lineup">${byPos(f, lineupOf(f, t).starters).map((u) => {
-    const m = monOf(f, u);
+    const m = fieldedMon(f, t, u);
     const ovr = shownOvr(m, boost);
     return `<li title="${esc(m.name)}"><img src="${spriteUrl(m.dex)}" alt=""><span>${m.pos}</span><b class="t-${tier(ovr)}">${ovr}</b></li>`;
   }).join('')}</ul>`;
@@ -140,7 +140,7 @@ export function championBannerHtml(f: Franchise): string {
 }
 
 /**
- * The next region: while locked, the two conditions (all eight gym badges and the title, in one season) and where
+ * The next region: while locked, the two ways in (all eight gym badges in a season, or the playoff title) and where
  * the user stands this season; once unlocked, what it brings and, at the start of a season, the button to go.
  */
 export function regionCardHtml(f: Franchise): string {
@@ -159,9 +159,9 @@ export function regionCardHtml(f: Franchise): string {
         <h3>${esc(next.name)} is locked</h3>
         <ul class="region-reqs">
           ${req(st.badges >= 8, `${here} badges`, `${st.badges}/8`)}
-          ${req(st.title, `${here} championship`, st.title ? 'Won' : f.phase === 'done' ? 'Not won' : 'Not won yet')}
+          ${req(st.title, `or ${here} playoff championship`, st.title ? 'Won' : f.phase === 'done' ? 'Not won' : 'Not won yet')}
         </ul>
-        <p class="note">Win all eight ${esc(here)} gym badges and the ${esc(here)} championship in the same season to unlock the ${esc(next.name)} League (${esc(gyms)}) and Gen ${next.generation} Pokémon (${range}) for your franchise.</p>
+        <p class="note">Win all eight ${esc(here)} gym badges in a season, or win the ${esc(here)} playoff championship, to unlock the ${esc(next.name)} League (${esc(gyms)}) and Gen ${next.generation} Pokémon (${range}) for your franchise.</p>
       </section>`;
   }
   const what = `Eight new gyms (${esc(gyms)}) and the ${esc(next.finale.title ?? next.finale.name)}. Your team, levels and evolutions come with you; the ${esc(here)} teams' players join free agency. Gen ${next.generation} Pokémon (${range}) are open in drafts, free agency, trades and rookie classes.`;

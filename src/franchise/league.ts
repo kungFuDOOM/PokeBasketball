@@ -11,6 +11,7 @@ import { strengthOf, type Strength } from '../screens/strength';
 import { lineupWithStar, starOf } from './kantoDraft';
 import { gymRosters } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
+import { FINAL_STRENGTH_BONUS, finalMon } from './difficulty';
 import { GYMS_REV, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, inPool, nextRegion, openRegionIds, regionById, regionTeams, type LeagueTeam, type RegionDef } from './regions';
 
 const SAVE_KEY = 'pokejam.franchise.v1';
@@ -507,16 +508,23 @@ const addRecord = (list: RegionRecord[], regionId: string, season: number) => {
 };
 
 /**
- * Regions unlocked by this franchise's own completions: each one needs the region before it fully beaten, and that
- * region open when it was (the first region, the league's own, one in `known`, or one unlocked earlier in the chain),
- * so a Johto record can only unlock Hoenn for a franchise that could play in Johto.
+ * The unlock rule, the same for every league: all eight of the region's gym badges in a season, or winning that
+ * season's playoff championship (with any number of badges).
+ */
+export const unlocksNext = (badges: number, champion: boolean): boolean => champion || badges >= 8;
+
+/**
+ * Regions unlocked by this franchise's own record: each one needs the region before it cleared (a title there, or all
+ * eight badges in a season), and that region open when it was (the first region, the league's own, one in `known`, or
+ * one unlocked earlier in the chain), so a Johto record can only unlock Hoenn for a franchise that could play in Johto.
  */
 export function earnedUnlocks(f: Franchise, known: readonly string[] = f.unlockedRegions ?? []): string[] {
   const open = new Set([KANTO.id, regionOf(f).id, ...known]);
+  const cleared = [...(f.titles ?? []), ...(f.completedRegions ?? [])];
   const out: string[] = [];
   for (const r of REGIONS) {
     const prev = REGIONS.find((x) => x.index === r.index - 1);
-    if (r.index === 0 || !prev || !open.has(prev.id) || !(f.completedRegions ?? []).some((c) => c.regionId === prev.id)) continue;
+    if (r.index === 0 || !prev || !open.has(prev.id) || !cleared.some((c) => c.regionId === prev.id)) continue;
     out.push(r.id);
     open.add(r.id);
   }
@@ -524,18 +532,19 @@ export function earnedUnlocks(f: Franchise, known: readonly string[] = f.unlocke
 }
 
 /**
- * Called when the final crowns a champion: a user title goes in the record book for the region, and a title with
- * all eight of the region's gym badges in the same season completes it, which unlocks the next region. Returns the
- * region newly unlocked, if any. Safe to call again.
+ * Called when the final crowns a champion: a user title goes in the record book for the region, eight gym badges in
+ * the season go down as a completion, and either one unlocks the next region (`unlocksNext`). Returns the region newly
+ * unlocked, if any. Safe to call again.
  */
 export function awardRegion(f: Franchise): RegionDef | undefined {
-  if (!wonTitle(f)) return undefined;
+  if (f.phase !== 'done' || !f.teams[0]?.human) return undefined;
   const r = regionOf(f);
-  addRecord(f.titles ??= [], r.id, f.season);
-  if (gymBadgeCount(f) < 8) return undefined;
-  addRecord(f.completedRegions ??= [], r.id, f.season);
+  const title = wonTitle(f);
+  const badges = gymBadgeCount(f);
+  if (title) addRecord(f.titles ??= [], r.id, f.season);
+  if (badges >= 8) addRecord(f.completedRegions ??= [], r.id, f.season);
   const next = nextRegion(r);
-  if (!next || (f.unlockedRegions ?? []).indexOf(next.id) >= 0) return undefined;
+  if (!unlocksNext(badges, title) || !next || (f.unlockedRegions ?? []).indexOf(next.id) >= 0) return undefined;
   (f.unlockedRegions ??= []).push(next.id);
   return next;
 }
@@ -670,12 +679,18 @@ export function badgesEarned(f: Franchise): Set<number> {
   return won;
 }
 
+/** A league player as their team fields and shows them: `monOf`, except on the final opponent (`difficulty.ts`). */
+export function fieldedMon(f: Franchise, t: FTeam, uid: string): Mon {
+  const m = monOf(f, uid);
+  return !t.human && t.elite ? finalMon(regionOf(f).index, t.boost ?? 0, m) : m;
+}
+
 export function teamDef(f: Franchise, id: number, human: boolean): { def: TeamDef; uidOf: Map<Mon, string> } {
   const t = f.teams[id];
   const uidOf = new Map<Mon, string>();
   const { starters, bench } = lineupOf(f, t);
   const toMon = (u: string) => {
-    const m = monOf(f, u);
+    const m = fieldedMon(f, t, u);
     uidOf.set(m, u);
     return m;
   };
@@ -714,12 +729,14 @@ export function gameConfig(f: Franchise, game: FGame, humanPlays: boolean, quart
 
 /**
  * How strong a side really plays in this game: team OVR (starting-five mean plus chemistry) plus the boost the engine
- * will get (the team's fixed boost), rounded. Difficulty is not included.
+ * will get (the team's fixed boost, and the final opponent's lineup bonus), rounded. Difficulty is not included.
  */
 export function matchStrength(f: Franchise, game: FGame, teamId: number): Strength {
   const { cfg, sides } = gameConfig(f, game, false, 1, 'pro');
   const def = sides[0] === teamId ? cfg.home : cfg.away;
-  return strengthOf(def.roster, def.boost ?? 0);
+  const t = f.teams[teamId];
+  const bonus = !def.human && t.elite ? FINAL_STRENGTH_BONUS[regionOf(f).index] : 0;
+  return strengthOf(def.roster, (def.boost ?? 0) + bonus);
 }
 
 /** Plays a CPU-controlled game with the real engine, yielding to the browser between slices. */
@@ -874,7 +891,7 @@ export function advance(f: Franchise) {
     f.history.push({ season: f.season, champion: champ.name, mvp: f.mvp ? monByDex(f.players[f.mvp].dex).name : '—', region: regionOf(f).id });
     f.news.unshift(`${champ.name} win the Season ${f.season} championship!`);
     const opened = awardRegion(f);
-    if (opened) f.news.unshift(`Every ${regionOf(f).name} badge and the title: the ${opened.name} League is unlocked!`);
+    if (opened) f.news.unshift(`${wonTitle(f) ? `${regionOf(f).name} playoff champions` : `Every ${regionOf(f).name} badge`}: the ${opened.name} League is unlocked!`);
   }
   f.news = f.news.slice(0, 8);
 }

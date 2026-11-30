@@ -257,12 +257,12 @@ describe('the Hoenn franchise pool', () => {
 });
 
 describe('unlocking Hoenn', () => {
-  it('needs all eight Johto gym badges and the user title in one Johto season', () => {
+  it('needs all eight Johto gym badges or the Johto title', () => {
     const cases: [number[] | 'all' | 'gyms', number, boolean][] = [
       [[], 1, false],
-      [[], 0, false], // Johto title alone
-      ['all', 2, false], // every Johto badge, CPU title
-      [[1, 2, 3, 4, 5, 6, 7, 9], 0, false], // title + 7/8
+      [[], 0, true], // Johto title alone
+      ['all', 2, true], // every Johto badge, CPU title
+      [[1, 2, 3, 4, 5, 6, 7, 9], 2, false], // CPU title + 7/8
       ['gyms', 0, true],
       ['all', 0, true],
     ];
@@ -393,7 +393,7 @@ describe('entering and playing Hoenn', () => {
 
   it('entering Hoenn needs Hoenn unlocked: a Johto league without it is refused', () => {
     const f = inJohto();
-    finish(f, [], 0);
+    finish(f, [], 2);
     rookieDraft(f);
     expect(regionStatus(f)).toMatchObject({ next: HOENN, unlocked: false, canEnter: false });
     expect(enterRegion(f, 'hoenn')).toBe(false);

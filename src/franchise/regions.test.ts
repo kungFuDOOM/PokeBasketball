@@ -10,6 +10,7 @@ import {
   seasonWeeks, sign, simulate, startRookieDraft, venueOf, weekGames, type Franchise,
 } from './league';
 import { shouldPlayMasterCutscene } from './moments';
+import { FINAL_STRENGTH_BONUS } from './difficulty';
 import { RANKED_PRESETS } from '../multiplayer/ranked/presets';
 import { kantoRosters, lineupWithStar } from './kantoDraft';
 import { GYM_ROSTERS } from './gymRosters';
@@ -241,12 +242,12 @@ describe('region data', () => {
 });
 
 describe('unlocking Johto', () => {
-  it('needs all eight Kanto gym badges and the user title in the same season', () => {
+  it('needs all eight Kanto gym badges or the user title', () => {
     const cases: [number[] | 'all', number, boolean][] = [
       [[], 1, false], // no badges, CPU title
-      [[], 0, false], // title, no badges
-      ['all', 1, false], // every badge, CPU title
-      [[1, 2, 3, 4, 5, 6, 7, 9], 0, false], // title + 7/8 (the Elite emblem is not a gym badge)
+      [[], 0, true], // title, no badges
+      ['all', 1, true], // every badge, CPU title
+      [[1, 2, 3, 4, 5, 6, 7, 9], 1, false], // CPU title + 7/8 (the Elite emblem is not a gym badge)
       ['all', 0, true],
     ];
     for (const [beat, champ, unlocks] of cases) {
@@ -269,7 +270,7 @@ describe('unlocking Johto', () => {
     expect(f.completedRegions).toEqual([{ regionId: 'kanto', season: 1 }]);
   });
 
-  it('an old save gets the unlock its finished season proves; an unfinished or title-only one does not', () => {
+  it('an old save gets the unlock its finished season proves; a title-only one too; an unfinished one does not', () => {
     const old = (f: Franchise) => {
       const raw = JSON.parse(JSON.stringify(f)) as Record<string, unknown>;
       for (const k of ['region', 'titles', 'completedRegions', 'unlockedRegions']) delete raw[k];
@@ -289,8 +290,8 @@ describe('unlocking Johto', () => {
     finish(titleOnly, [1, 2, 3], 0);
     const b = old(titleOnly);
     expect(b.titles).toEqual([{ regionId: 'kanto', season: 1 }]);
-    expect(b.unlockedRegions).toEqual([]);
-    expect(loadRegionProfile()).toEqual([]);
+    expect(b.unlockedRegions).toEqual(['johto']);
+    expect(loadRegionProfile()).toEqual(['johto']);
 
     // All the games but no final yet: nothing.
     const midway = kanto();
@@ -393,12 +394,11 @@ describe('titles', () => {
     saveFranchise(f);
     const g = loadFranchise()!;
     expect(regionTitles(g).map((t) => [t.region.name, t.seasons])).toEqual([['Kanto', [1]]]);
-    // A title without the badges doesn't unlock anything.
-    expect(regionStatus(g).unlocked).toBe(false);
+    // A title without the badges unlocks the next region.
+    expect(regionStatus(g).unlocked).toBe(true);
     rookieDraft(g);
     expect(g.season).toBe(2);
     expect(g.titles).toEqual([{ regionId: 'kanto', season: 1 }]);
-    g.unlockedRegions = ['johto'];
     expect(enterRegion(g, 'johto')).toBe(true);
     saveFranchise(g);
     const h = loadFranchise()!;
@@ -617,7 +617,8 @@ describe('later-region gyms play at their fixed boost', () => {
     for (const t of f.teams.slice(1)) {
       const { g, cfg } = cfgVs(f, t.id);
       expect(cfg.away.boost, t.name).toBe(t.boost);
-      expect(matchStrength(f, g, t.id).boost, t.name).toBe(t.boost);
+      // The final opponent's card total adds its lineup bonus (`difficulty.ts`).
+      expect(matchStrength(f, g, t.id).boost, t.name).toBe(t.boost! + (t.elite ? FINAL_STRENGTH_BONUS[regionOf(f).index] : 0));
     }
     expect(f.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(regionOf(f)).map((t) => t.boost));
   };

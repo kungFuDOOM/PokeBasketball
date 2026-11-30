@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { POKEMON, type Mon } from '../data/pokemon';
 import { LEAGUE, createFranchise, finishRookieDraft, loadFranchise, monOf, nextSeason, rookiePick, rookieOnClock, startRookieDraft, tradeValue, type Franchise } from './league';
 import {
-  allBadgesEarned, celebrationCast, firstGames, ovrRanking, rosterHighlights, seasonLabel, shouldPlayMasterCutscene, shouldShowChampionship, shouldShowNewSeason, spotlightOf, topContenders, userFinish,
+  celebrationCast, firstGames, ovrRanking, rosterHighlights, seasonLabel, shouldPlayMasterCutscene, shouldShowChampionship, shouldShowNewSeason, spotlightOf, topContenders, userFinish,
 } from './moments';
 
 function league(): Franchise {
@@ -223,15 +223,13 @@ describe('PokeJam Master cutscene trigger', () => {
   }
   const all = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-  it('plays when the user wins the title with all eight gym badges and the Elite Four', () => {
-    const f = season(all, 0);
-    expect(allBadgesEarned(f)).toBe(true);
-    expect(shouldPlayMasterCutscene(f)).toBe(true);
+  it('plays when the user wins the title with all eight gym badges, with or without the Elite Four emblem', () => {
+    expect(shouldPlayMasterCutscene(season(all, 0))).toBe(true);
+    expect(shouldPlayMasterCutscene(season(all.filter((x) => x !== 9), 0))).toBe(true);
   });
 
-  it('does not play with the title but a badge missing (gym or Elite Four), or after a loss to that team', () => {
+  it('does not play with the title but a gym badge missing, or after a loss to that team', () => {
     expect(shouldPlayMasterCutscene(season(all.filter((x) => x !== 5), 0))).toBe(false);
-    expect(shouldPlayMasterCutscene(season(all.filter((x) => x !== 9), 0))).toBe(false);
     const f = season(all, 0);
     f.games[4].score = [50, 60]; // lost to team 5, the only game against them
     expect(shouldPlayMasterCutscene(f)).toBe(false);
@@ -252,7 +250,6 @@ describe('PokeJam Master cutscene trigger', () => {
   it('does not play in a league with no badges at all', () => {
     const f = league();
     finish(f, [0, 1, 2, 3], 0);
-    expect(allBadgesEarned(f)).toBe(false);
     expect(shouldPlayMasterCutscene(f)).toBe(false);
   });
 
