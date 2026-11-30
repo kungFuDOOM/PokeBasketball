@@ -465,7 +465,7 @@ Passed on 2026-10-23:
 
 ## Weekly card raffle (`pokejam-raffle-draw/`, `../migrations/20261210_pokejam_weekly_raffle.sql`)
 
-A moderator draws the winner after the week ends (Monday 00:00 Pacific). The function reads whole PJAM from the linked wallet (`RAFFLE_RPC_URL`, or mainnet if unset) and calls `pokejam_raffle_commit_draw`. The seed is generated in Postgres. Nothing is paid or shipped. Details, defaults, and the apply steps are in `docs/weekly-challenges.md`. Do not schedule it; the Raffle tab on the moderation page runs it once per week.
+A moderator draws the winner after the week ends (Monday 00:00 Pacific). The function reads whole PJAM from the linked wallet (`RAFFLE_RPC_URL`, or mainnet if unset) and calls `pokejam_raffle_commit_draw`. The seed is generated in Postgres. Nothing is paid or shipped. Details, defaults, and the apply steps are in `docs/weekly-challenges.md`. Do not schedule it. The game client and the moderation page no longer call it.
 
 ## Deploy (when kungFuDOOM approves)
 

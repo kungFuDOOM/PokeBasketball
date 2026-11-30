@@ -6,7 +6,6 @@ import { isTutorialDone } from '../tutorial/store';
 import { esc, lettersName, showNameError } from '../util';
 import { logAdClick } from '../ads/clicks';
 import { adOpenUrl, liveAdsNow, onLiveAdsChange } from '../data/ads';
-import { weeklyChallengesTickerHtml } from '../raffle/challengesView';
 import { TICKER_TIP_RATIO, tickerRotation, type TickerSlot } from './tickerRotation';
 import { prefersStatic, startAttract, type Attract, type AttractState } from './attract';
 import { isIntroMode, type IntroMode } from './intro.logic';
@@ -131,8 +130,6 @@ export interface TitleOptions {
    * Guests and a missing session count as signed out.
    */
   signedIn?: boolean;
-  /** Weekly challenges and the card raffle. */
-  onChallenges?: () => void;
 }
 
 const TIPS = [
@@ -149,31 +146,23 @@ const TEASERS = [
   'Quick Play: draft five, pick a gym leader, tip off',
 ];
 // Sponsor slots for the ticker: the $PJAM ad leads the run; swap OPEN_AD for a real sponsor, it repeats every couple of items.
-const PJAM_AD = '<a href="https://pump.fun/coin/GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump" target="_blank" rel="noopener noreferrer">$PJAM, the official PokeJam token</a>';
+const PJAM_AD = '$PJAM, the official PokeJam token';
 const CA = 'GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump';
 const OPEN_AD = 'Your ad here';
 // The loop took 80s for the original 11 items; keep that pace per item as the run grows.
 const TICKER_SECONDS_PER_ITEM = 80 / 11;
 
-/** The weekly-challenges promo. A button when the panel can open; the duplicate run is not a second tab stop. */
-function challengesTickerItem(clickable: boolean, text: string, tabIndex: number | null): string {
-  if (!clickable) return `<span class="tk-item tk-challenges">${text}</span>`;
-  const tab = tabIndex === -1 ? ' tabindex="-1"' : '';
-  return `<button type="button" class="tk-item tk-challenges" data-go="ticker-challenges"${tab}>${text}</button>`;
-}
-
-/** Bottom ticker: live score, tips, mode teasers, and one weekly-challenges line. A static single line when motion is off. */
-export function tickerHtml(isStatic: boolean, clickable = false): string {
-  const promo = (tab: number | null, text: string) => challengesTickerItem(clickable, text, tab);
+/** Bottom ticker: live score, tips and mode teasers. A static single line when motion is off. */
+export function tickerHtml(isStatic: boolean): string {
   if (isStatic) {
-    return `<div class="ticker static" aria-label="Game modes and weekly challenges"><div class="tk-clip"><span class="tk-item">Season Draft</span>${promo(null, 'Weekly Challenges')}<span class="tk-item">Franchise</span><span class="tk-item">Quick Play</span></div></div>`;
+    return `<div class="ticker static" aria-label="Game modes"><div class="tk-clip"><span class="tk-item">Season Draft</span><span class="tk-item">Franchise</span><span class="tk-item">Quick Play</span></div></div>`;
   }
   const item = (cls: string, html: string) => `<span class="tk-item ${cls}">${html}</span>`;
   const ad = (html: string) => item('tk-ad', `<b class="tk-tag">AD</b>${html}`);
   const tip = (text: string) => item('', `<b class="tk-tag">TIP</b>${text}`);
   const live = item('tk-live-item', '<b class="tk-tag">LIVE</b><span class="tk-live">warming up…</span>');
-  const content = (tab: number | null) => {
-    const lines = [promo(tab, weeklyChallengesTickerHtml()), live];
+  const content = () => {
+    const lines = [live];
     TIPS.forEach((text, i) => {
       lines.push(tip(text));
       if (i < TEASERS.length) lines.push(item('', TEASERS[i]));
@@ -200,28 +189,27 @@ export function tickerHtml(isStatic: boolean, clickable = false): string {
       }
     }
   };
-  const runOf = (tab: number | null) => {
+  const runOf = () => {
     // No paid ads: today's tips, teasers, live line and house slots, so the ticker stays full.
     if (paid.length === 0) {
       const items = [ad(PJAM_AD)];
-      content(tab).forEach((c, i) => {
+      content().forEach((c, i) => {
         items.push(c);
         if (i % 2 === 1) items.push(ad(OPEN_AD));
       });
       return items;
     }
-    // House lines sit in the five-ad blocks with the paid ads. The tail keeps challenges, the live score and teasers.
+    // House lines sit in the five-ad blocks with the paid ads. The tail keeps the live score and teasers.
     const items = tickerRotation(paid, TIPS, TICKER_TIP_RATIO, [PJAM_AD, OPEN_AD]).map(slotItem);
-    const rest = [promo(tab, weeklyChallengesTickerHtml()), live, ...TEASERS.map((t) => item('', t))];
+    const rest = [live, ...TEASERS.map((t) => item('', t))];
     for (const c of rest) items.push(c);
     return items;
   };
-  const items = runOf(null);
+  const items = runOf();
   const run = items.join('');
-  const hidden = runOf(-1).join('');
   const seconds = Math.round(items.length * TICKER_SECONDS_PER_ITEM);
   // Two copies, so the loop has no seam; the second is hidden from screen readers.
-  return `<div class="ticker" role="marquee" aria-label="Live score, tips, weekly challenges and game modes"><div class="tk-clip"><div class="tk-track" style="animation-duration:${seconds}s"><div class="tk-run">${run}</div><div class="tk-run" aria-hidden="true">${hidden}</div></div></div></div>`;
+  return `<div class="ticker" role="marquee" aria-label="Live score, tips and game modes"><div class="tk-clip"><div class="tk-track" style="animation-duration:${seconds}s"><div class="tk-run">${run}</div><div class="tk-run" aria-hidden="true">${run}</div></div></div></div>`;
 }
 
 const AUTH_KEY = 'pokejam.auth';
@@ -288,7 +276,6 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
           : '<canvas class="attract-canvas"></canvas>'}
         <div class="attract-dim"></div>
       </div>
-      <a class="x-link pf-link" href="https://pump.fun/coin/GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump" target="_blank" rel="noopener noreferrer" aria-label="PJAM on pump.fun" title="PJAM on pump.fun"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g transform="rotate(45 12 12)" stroke="#0a0d1f" stroke-width="1.6" stroke-linejoin="round"><path fill="#fff" d="M7 12V6.5a5 5 0 0 1 10 0V12z"/><path fill="#86EFAC" d="M7 12v5.5a5 5 0 0 0 10 0V12z"/></g></svg></a>
       <a class="x-link tg-link" href="https://t.me/PokeJamSol" target="_blank" rel="noopener noreferrer" aria-label="PokeJam on Telegram" title="PokeJam on Telegram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.94 3.4a1 1 0 0 0-1.02-.17L2.7 10.26a1 1 0 0 0 .08 1.88l4.6 1.45 1.78 5.64a1 1 0 0 0 1.62.45l2.57-2.3 4.6 3.4a1 1 0 0 0 1.57-.6l3.2-16.1a1 1 0 0 0-.38-.98zM9.8 13.9l7.9-5.9-6.3 6.7-.3 2.9z"/></svg></a>
       <a class="x-link" href="https://x.com/pokejamsol" target="_blank" rel="noopener noreferrer" aria-label="PokeJam on X" title="PokeJam on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
       <div class="menu-in">
@@ -368,7 +355,6 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
             <a href="terms.html">Terms</a>
             <a href="contact.html">Contact</a>
             <a href="patch-notes.html">Patch notes</a>
-            ${opts.onChallenges ? '<button class="link-btn" data-go="challenges">Challenges</button>' : ''}
             <a href="https://github.com/kungFuDOOM/PokeBasketball" target="_blank" rel="noopener">GitHub</a>
             <button class="link-btn" data-go="delete">Delete saved data</button>
           </p>
@@ -379,7 +365,7 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
           <p class="foot-status" role="status"></p>
         </footer>
       </div>
-      ${tickerHtml(isStatic, !!opts.onChallenges)}
+      ${tickerHtml(isStatic)}
     </div>`;
 
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
@@ -431,15 +417,6 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
   if (opts.onMultiplayer) $('[data-go="multiplayer"]')!.addEventListener('click', leave(opts.onMultiplayer));
   if (opts.onAdvertise) $('[data-go="advertise"]')!.addEventListener('click', leave(opts.onAdvertise));
   if (opts.onProfile) $('[data-go="profile"]')!.addEventListener('click', leave(opts.onProfile));
-  const wireTicker = (open?: () => void) => {
-    // Both copies of the scrolling run carry the promo; either tap opens the panel.
-    if (open) root.querySelectorAll<HTMLButtonElement>('[data-go="ticker-challenges"]').forEach((btn) => btn.addEventListener('click', open));
-  };
-  const openChallenges = opts.onChallenges ? leave(opts.onChallenges) : undefined;
-  if (openChallenges) {
-    $('[data-go="challenges"]')!.addEventListener('click', openChallenges);
-    wireTicker(openChallenges);
-  }
   // Paid ad links: count the click without delaying the link (the ticker is redrawn when ads change, so listen on the root).
   root.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a.tk-link[data-ad-id]');
@@ -449,9 +426,8 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
   offAds = onLiveAdsChange(() => {
     const old = $('.ticker');
     if (!old || !root.isConnected) return;
-    old.outerHTML = tickerHtml(isStatic, !!opts.onChallenges);
+    old.outerHTML = tickerHtml(isStatic);
     if (scoreLine) root.querySelectorAll<HTMLElement>('.tk-live').forEach((el) => (el.textContent = scoreLine));
-    wireTicker(openChallenges);
   });
   startNew.addEventListener('click', tryNew);
   $('[data-go="continue"]')?.addEventListener('click', leave(opts.onContinue));

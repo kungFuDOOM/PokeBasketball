@@ -22,7 +22,6 @@ import { withIntro } from './intro';
 import { startingFiveEnabled } from './intro.logic';
 import { playGame } from './play';
 import { resultsScreen } from './results';
-import { notePlayedOffline, noteShared } from '../raffle/notify';
 import { offlineStats } from '../telemetry/offlineStats';
 import { claimUserTeam, finishedMode, resultTag, type GameMode } from './watch';
 
@@ -219,7 +218,6 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
     const done = (g: Game) => {
       const result = finishedMode(mode, tookOver);
       stat.finish(result);
-      notePlayedOffline('quick', result);
       // A game can end CPU-vs-CPU (Watch, Sim, or a played game left to the CPU); the results screen still treats your
       // side as the user's (headline, Share).
       claimUserTeam(g);
@@ -228,7 +226,6 @@ export function quickPlay(root: HTMLElement, settings: Settings, audio: Audio, a
       resultsScreen(root, g, {
         tag: resultTag(`Quick Play · ${court.venue}`, result),
         shareOpponent: court.venue,
-        onShare: noteShared,
         buttons: [
           { id: 'rematch', label: 'Rematch', kind: 'primary' },
           ...(drafted ? [] : [{ id: 'redraft', label: 'Redraft' }]),
