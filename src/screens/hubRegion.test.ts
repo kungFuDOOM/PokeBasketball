@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POKEMON } from '../data/pokemon';
-import { LEAGUE, awardRegion, createFranchise, enterRegion, finishRookieDraft, rookieOnClock, rookiePick, seasonWeeks, startRookieDraft, type Franchise } from '../franchise/league';
+import { LEAGUE, ROOKIE_DRAFT_ENABLED, awardRegion, createFranchise, enterRegion, seasonWeeks, rookiePick, skipRookieDraft, startRookieDraft, type Franchise } from '../franchise/league';
 import { openRegionIds, poolMons } from '../franchise/regions';
 import { autoDraft } from '../season/team';
 import { championBannerHtml, nextCard, regionCardHtml, standingsHtml } from './hub';
@@ -41,11 +41,42 @@ function finish(f: Franchise, beat: number[], champ: number) {
   awardRegion(f);
 }
 
-function rookieDraft(f: Franchise) {
-  startRookieDraft(f);
-  while (rookieOnClock(f)) rookiePick(f);
-  finishRookieDraft(f, f.teams[0].roster[f.teams[0].roster.length - 1]);
-}
+describe('hub: the offseason with the rookie draft off', () => {
+  it('offers only the next season, which starts with the same rosters', () => {
+    expect(ROOKIE_DRAFT_ENABLED).toBe(false);
+    const f = kanto();
+    finish(f, [1, 2, 3], 4);
+    const card = nextCard(f, settings);
+    expect(actions(card)).toEqual(['next-season']);
+    expect(text(card)).toContain('Start Season 2');
+    expect(text(card)).not.toMatch(/rookie/i);
+    const rosters = f.teams.map((t) => [...t.roster]);
+    skipRookieDraft(f);
+    expect([f.season, f.week, f.phase, f.rookies]).toEqual([2, 1, 'season', undefined]);
+    expect(f.teams.map((t) => t.roster)).toEqual(rosters);
+  });
+
+  it('a save part way through a draft drops the picks and advances', () => {
+    const f = kanto();
+    finish(f, [], 4);
+    const rosters = f.teams.map((t) => [...t.roster]);
+    startRookieDraft(f);
+    for (let i = 0; i < 4; i++) rookiePick(f);
+    const picks = [...f.rookies!.picks];
+    skipRookieDraft(f);
+    expect(f.season).toBe(2);
+    expect(f.rookies).toBeUndefined();
+    expect(f.draftedRookie).toBeUndefined();
+    expect(f.teams.map((t) => t.roster)).toEqual(rosters);
+    expect(picks.every((u) => f.freeAgents.includes(u))).toBe(true);
+  });
+
+  it('does nothing before the season is over', () => {
+    const f = kanto();
+    skipRookieDraft(f);
+    expect([f.season, f.week]).toEqual([1, 1]);
+  });
+});
 
 describe('hub: the next region', () => {
   it('while locked, lists the Kanto badges and the Kanto championship separately', () => {
@@ -68,9 +99,10 @@ describe('hub: the next region', () => {
     finish(f, f.teams.filter((t) => t.gym).map((t) => t.id), 0);
     const offseason = regionCardHtml(f);
     expect(text(offseason)).toContain('Johto unlocked');
-    expect(text(offseason)).toContain('after the rookie draft');
+    expect(text(offseason)).toContain('Enter it at the start of a season, before your first game.');
+    expect(text(offseason)).not.toMatch(/rookie/i);
     expect(actions(offseason)).not.toContain('enter-region');
-    rookieDraft(f);
+    skipRookieDraft(f);
     const start = regionCardHtml(f);
     expect(actions(start)).toContain('enter-region');
     expect(start).toContain('data-region="johto"');
