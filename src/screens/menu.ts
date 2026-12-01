@@ -147,6 +147,7 @@ const TEASERS = [
 ];
 // Sponsor slots for the ticker: the $PJAM ad leads the run; swap OPEN_AD for a real sponsor, it repeats every couple of items.
 const PJAM_AD = '$PJAM, the official PokeJam token';
+const CA = 'HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3';
 const OPEN_AD = 'Your ad here';
 // The loop took 80s for the original 11 items; keep that pace per item as the run grows.
 const TICKER_SECONDS_PER_ITEM = 80 / 11;
@@ -275,6 +276,7 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
           : '<canvas class="attract-canvas"></canvas>'}
         <div class="attract-dim"></div>
       </div>
+      <a class="x-link sf-link" href="https://www.stonkfun.xyz/token/HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3" target="_blank" rel="noopener noreferrer" aria-label="PJAM on StonkFun" title="PJAM on StonkFun"><img src="/stonk-mark.svg" width="18" height="18" alt="" aria-hidden="true"></a>
       <a class="x-link tg-link" href="https://t.me/PokeJamSol" target="_blank" rel="noopener noreferrer" aria-label="PokeJam on Telegram" title="PokeJam on Telegram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.94 3.4a1 1 0 0 0-1.02-.17L2.7 10.26a1 1 0 0 0 .08 1.88l4.6 1.45 1.78 5.64a1 1 0 0 0 1.62.45l2.57-2.3 4.6 3.4a1 1 0 0 0 1.57-.6l3.2-16.1a1 1 0 0 0-.38-.98zM9.8 13.9l7.9-5.9-6.3 6.7-.3 2.9z"/></svg></a>
       <a class="x-link" href="https://x.com/pokejamsol" target="_blank" rel="noopener noreferrer" aria-label="PokeJam on X" title="PokeJam on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
       <div class="menu-in">
@@ -357,6 +359,10 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
             <a href="https://github.com/kungFuDOOM/PokeBasketball" target="_blank" rel="noopener">GitHub</a>
             <button class="link-btn" data-go="delete">Delete saved data</button>
           </p>
+          <p class="foot-ca">
+            <span class="ca-label" title="${CA}" aria-label="Contract address ${CA}">CA: <span class="ca-full">${CA}</span><span class="ca-short">${CA.slice(0, 4)}…${CA.slice(-4)}</span></span>
+            <button class="link-btn ca-copy" type="button" data-go="copy-ca" aria-label="Copy contract address">Copy</button>
+          </p>
           <p class="foot-status" role="status"></p>
         </footer>
       </div>
@@ -427,6 +433,17 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
   startNew.addEventListener('click', tryNew);
   $('[data-go="continue"]')?.addEventListener('click', leave(opts.onContinue));
   $('[data-go="resume-draft"]')?.addEventListener('click', leave(opts.onResumeDraft));
+  const copy = $<HTMLButtonElement>('[data-go="copy-ca"]')!;
+  let copyTimer = 0;
+  copy.addEventListener('click', () => {
+    const done = (text: string) => {
+      copy.textContent = text;
+      clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => (copy.textContent = 'Copy'), 1500);
+    };
+    if (!navigator.clipboard) return done('Copy failed');
+    navigator.clipboard.writeText(CA).then(() => done('Copied'), () => done('Copy failed'));
+  });
   const del = $<HTMLButtonElement>('[data-go="delete"]')!;
   let delArmed = false;
   del.addEventListener('click', () => {

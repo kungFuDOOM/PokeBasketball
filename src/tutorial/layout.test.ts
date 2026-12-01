@@ -41,6 +41,17 @@ describe('tutorial prompt strip layout', () => {
     expect(rule('.x-link.tg-link')).toMatch(/right: calc\(max\(10px, env\(safe-area-inset-right, 0px\)\) \+ 40px \+ 10px \+ 40px \+ 10px\)/);
     expect(menu).toMatch(/class="x-link tg-link" href="https:\/\/t\.me\/PokeJamSol" target="_blank" rel="noopener noreferrer" aria-label="PokeJam on Telegram" title="PokeJam on Telegram"/);
   });
+  it('puts the StonkFun link left of the Telegram link on the menu', () => {
+    expect(rule('.x-link.sf-link')).toMatch(/right: calc\(max\(10px, env\(safe-area-inset-right, 0px\)\) \+ 40px \+ 10px \+ 40px \+ 10px \+ 40px \+ 10px\)/);
+    expect(menu).toContain('class="x-link sf-link" href="https://www.stonkfun.xyz/token/HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3" target="_blank" rel="noopener noreferrer" aria-label="PJAM on StonkFun" title="PJAM on StonkFun"');
+    expect(menu.indexOf('x-link sf-link')).toBeGreaterThan(-1);
+    expect(menu.indexOf('x-link sf-link')).toBeLessThan(menu.indexOf('x-link tg-link'));
+  });
+  it('shows the CA footer line as plain text with a Copy button', () => {
+    expect(menu).toMatch(/const CA = 'HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3'/);
+    expect(menu).toMatch(/<p class="foot-ca">\s*<span class="ca-label"/);
+    expect(menu).not.toMatch(/<a[^>]*>CA:/);
+  });
   it('only its buttons take pointer events', () => {
     expect(rule('.tut-strip')).toMatch(/pointer-events: none/);
     expect(rule('.tut-btn')).toMatch(/pointer-events: auto/);
