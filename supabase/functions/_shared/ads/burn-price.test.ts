@@ -69,7 +69,7 @@ describe('buy-and-burn price', () => {
 });
 
 describe('DexScreener price', () => {
-  const mint = 'GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump';
+  const mint = 'HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3';
   const body = {
     pairs: [
       { chainId: 'solana', priceUsd: '0.00004727', liquidity: { usd: 100 }, baseToken: { address: mint } },
