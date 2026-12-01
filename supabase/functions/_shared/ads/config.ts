@@ -10,7 +10,7 @@ export type Cluster = 'devnet' | 'mainnet-beta';
 export const MAINNET_APPROVAL = 'approved-by-kungfudoom';
 
 /** $PJAM, the official token (confirmed by kungFuDOOM). */
-export const PJAM_MAINNET = 'GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump';
+export const PJAM_MAINNET = 'HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3';
 
 /** Live prices (pokejam_live_ad_plans) are in whole tokens, turned into base units with this many decimals. */
 export const LIVE_PRICE_DECIMALS = 6;
