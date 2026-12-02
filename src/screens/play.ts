@@ -14,6 +14,7 @@ import { Voice, sharedVoice } from '../game/voice';
 import { controlsHtml } from './menu';
 import { playOfTheGame, rememberBest, type PlayOfTheGame } from './potg';
 import { nextSpeed, stepHeadless } from './watch';
+import { showSkipConfirm, skipConfirmFlow } from './skipConfirm';
 import { startingFive, type StartingFive } from './startingFive';
 
 const STEP = 1 / 60;
@@ -234,13 +235,20 @@ export function playGame(
     speedBtn.textContent = `${speed}x`;
   });
   const skipBtn = root.querySelector<HTMLButtonElement>('.spec-skip');
-  skipBtn?.addEventListener('click', () => {
-    if (g.phase === 'final') return;
-    skipping = true;
-    setPaused(false);
-    loading.textContent = 'Finishing the game…';
-    gameEl.appendChild(loading);
+  const skipFlow = skipConfirmFlow({
+    isFinal: () => g.phase === 'final',
+    // Only the sim is held (no pause menu); an online game keeps running.
+    hold: () => { const prev = g.paused; g.paused = !online; return prev; },
+    release: (prev) => { g.paused = prev; },
+    show: (answer) => showSkipConfirm(root, answer),
+    skip: () => {
+      skipping = true;
+      setPaused(false);
+      loading.textContent = 'Finishing the game…';
+      gameEl.appendChild(loading);
+    },
   });
+  skipBtn?.addEventListener('click', skipFlow.request);
 
   // ---- switch between playing and watching ----
   const specBar = root.querySelector<HTMLElement>('.spec-bar');
@@ -367,7 +375,7 @@ export function playGame(
       if (taking) takeOver();
       // Spectators have no player: nothing they press reaches the game.
       const intent = spectator || taking ? emptyIntent() : read.intent;
-      if (pause && g.phase !== 'final' && !skipping) setPaused(!menuOpen());
+      if (pause && g.phase !== 'final' && !skipping && !skipFlow.open()) setPaused(!menuOpen());
       // Edge-triggered buttons are held until one sim step consumes them.
       pend.shoot ||= intent.shoot;
       pend.pass ||= intent.pass;
