@@ -4,7 +4,7 @@ import { Game as RealGame, type Game } from '../game/game';
 import { autoDraft } from '../season/team';
 import { badgeSvg } from '../ui/badges';
 import {
-  LEAGUE, advance, atSeasonStart, awardRegion, canAcquire, createFranchise, enterRegion, finishRookieDraft, gameConfig, judgeTrade, loadDraft,
+  LEAGUE, advance, atSeasonStart, awardRegion, canAcquire, createFranchise, isSignableFreeAgent, enterRegion, finishRookieDraft, gameConfig, judgeTrade, loadDraft,
   lineupOf, matchStrength,
   loadFranchise, loadRegionProfile, recordGame, regionOf, regionStatus, regionTitles, rookieOnClock, rookiePick, saveDraft, saveFranchise,
   seasonWeeks, sign, simulate, startRookieDraft, venueOf, weekGames, type Franchise,
@@ -490,7 +490,11 @@ describe('the franchise Pokémon pool', () => {
     expect(Object.keys(f.players)).toHaveLength(players);
 
     const g = kanto(['johto']);
-    const gen2fa = g.freeAgents.find((u) => gen2(g.players[u].dex))!;
+    const gen2fa = g.freeAgents.find((u) => gen2(g.players[u].dex) && isSignableFreeAgent(g, u))!;
+    const gen2Evo = g.freeAgents.find((u) => gen2(g.players[u].dex) && !isSignableFreeAgent(g, u))!;
+    expect(canAcquire(g, gen2Evo)).toBe(true);
+    sign(g, g.teams[0].roster[8], gen2Evo);
+    expect(g.teams[0].roster).not.toContain(gen2Evo);
     sign(g, g.teams[0].roster[9], gen2fa);
     expect(g.teams[0].roster).toContain(gen2fa);
     finish(g, [], 1);
@@ -568,7 +572,7 @@ describe('entering Johto', () => {
     expect(venueOf(f, 1)).toMatchObject({ venue: 'Violet City Gym', logo: 'Zephyr' });
     expect(venueOf(f, 9).logo).toBe('Elite');
     // Gen 2 free agents are open to the user now.
-    const gen2fa = f.freeAgents.find((u) => gen2(f.players[u].dex))!;
+    const gen2fa = f.freeAgents.find((u) => gen2(f.players[u].dex) && isSignableFreeAgent(f, u))!;
     expect(canAcquire(f, gen2fa)).toBe(true);
     sign(f, f.teams[0].roster[0], gen2fa);
     expect(f.teams[0].roster).toContain(gen2fa);

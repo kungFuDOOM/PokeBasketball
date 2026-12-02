@@ -1,6 +1,6 @@
 import { POSITIONS, monByDex, spriteUrl, type Pos } from '../data/pokemon';
 import {
-  ROOKIE_DRAFT_ENABLED, badgesEarned, fieldedMon, canAcquire, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
+  ROOKIE_DRAFT_ENABLED, badgesEarned, fieldedMon, isSignableFreeAgent, canSign, regionOf, regionStatus, regionTitles, canTrade, finalWeek, judgeTrade, lineupOf, makeTrade, resetLineup, swapInLineup, tradeDeadline, venueOf, monOf, perGame, sign, standings, matchStrength, userGame, weekGames, weekLabel,
   xpToNext, type FGame, type FTeam, type Franchise,
 } from '../franchise/league';
 import { badgeSvg } from '../ui/badges';
@@ -345,13 +345,13 @@ function freeAgentSheet(f: Franchise, release: string, pos: Pos | 'ALL'): string
   const after = f.teams[0].roster.filter((u) => u !== release).map((u) => monOf(f, u));
   const goal = targetPer(f.teams[0].roster.length);
   const wants = new Set(POSITIONS.filter((p) => countAt(after, p) < goal));
-  const fas = [...f.freeAgents].filter((u) => canAcquire(f, u) && (pos === 'ALL' || monOf(f, u).pos === pos)).sort((a, b) => monOf(f, b).ovr - monOf(f, a).ovr);
+  const fas = [...f.freeAgents].filter((u) => isSignableFreeAgent(f, u) && (pos === 'ALL' || monOf(f, u).pos === pos)).sort((a, b) => monOf(f, b).ovr - monOf(f, a).ovr);
   return `
     <div class="sheet-bg">
       <div class="sheet" role="dialog" aria-label="Free agents">
         <button class="close" data-a="close-fa" aria-label="Close">×</button>
         <h3>Swap out ${esc(out.name)} (${out.pos}, ${out.ovr})</h3>
-        <p class="note">Pick a free agent to sign. ${esc(out.name)} goes to free agency.${wants.size ? ` You'd be short at <b>${[...wants].join(', ')}</b>.` : ''}</p>
+        <p class="note">Pick a free agent to sign (only first-stage scrubs are on the market). ${esc(out.name)} goes to free agency.${wants.size ? ` You'd be short at <b>${[...wants].join(', ')}</b>.` : ''}</p>
         <div class="filters">${(['ALL', ...POSITIONS] as const).map((p) => `<button data-fapos="${p}" class="${p === pos ? 'on' : ''} ${p !== 'ALL' && wants.has(p) ? 'need' : ''}">${p}</button>`).join('')}</div>
         <ul class="fa-list">${fas.map((u) => {
           const m = monOf(f, u);

@@ -7,6 +7,7 @@ import type { DraftState } from '../screens/draft';
 import { safeName } from '../nameFilter';
 import { fixAbbr } from '../util';
 import { USER_STYLE, contrastAway } from '../multiplayer/shared/matchSetup';
+import { isLegendary } from '../multiplayer/shared/roster';
 import { strengthOf, type Strength } from '../screens/strength';
 import { lineupWithStar, starOf } from './kantoDraft';
 import { gymRosters } from './gymRosters';
@@ -1031,7 +1032,7 @@ export function sign(f: Franchise, release: string, add: string) {
   const team = f.teams[0];
   const i = team.roster.indexOf(release);
   const j = f.freeAgents.indexOf(add);
-  if (i < 0 || j < 0 || !canSign(f) || !canAcquire(f, add)) return;
+  if (i < 0 || j < 0 || !canSign(f) || !isSignableFreeAgent(f, add)) return;
   team.roster[i] = add;
   if (team.lineup) team.lineup = team.lineup.map((u) => (u === release ? add : u));
   f.freeAgents[j] = release;
@@ -1089,11 +1090,31 @@ function draftSeed(f: Franchise): number {
   return f.seed;
 }
 
-/** Pokémon with no earlier form: the only ones that show up as rookies. */
+/** Pokémon with no earlier form: the only ones that show up as rookies, and the only ones free agency can offer. */
 const BASICS = (() => {
   const later = new Set(Object.values(EVOLUTIONS).flatMap((e) => e.to));
   return (dex: number) => !later.has(dex);
 })();
+export const isBaseForm = BASICS;
+
+/**
+ * Franchise free-agent scrub rule. A free agent is signable only if it is a base form (`isBaseForm`), is not a
+ * legendary/mythical (`isLegendary`), has a base OVR of at most `FA_SCRUB_MAX_OVR`, and its best final form
+ * (`potentialOf`) is below `FA_STAR_FINAL_OVR`. The final-form cap is what counts as a "star": it removes every
+ * starter line (lowest is Torchic -> Blaziken 84), every pseudo-legendary family (Dratini, Larvitar, Bagon, Beldum,
+ * Gible, Aron, Slakoth) and every other base form that grows into an 84+ card, however low the base card is.
+ */
+export const FA_SCRUB_MAX_OVR = 65;
+export const FA_STAR_FINAL_OVR = 84;
+
+/** Whether the Pokémon `dex` is a free-agency scrub: see `FA_SCRUB_MAX_OVR` and `FA_STAR_FINAL_OVR`. */
+export function isFaScrub(dex: number): boolean {
+  const m = monByDex(dex);
+  return !!m && isBaseForm(dex) && !isLegendary(dex) && m.ovr <= FA_SCRUB_MAX_OVR && potentialOf(dex).ovr < FA_STAR_FINAL_OVR;
+}
+
+/** Whether the user may sign free agent `uid`: from an open region (`canAcquire`) and a scrub. Shared by the Swap list and `sign`. */
+export const isSignableFreeAgent = (f: Franchise, uid: string) => canAcquire(f, uid) && !f.players[uid].king && isFaScrub(f.players[uid].dex);
 
 /**
  * Picks `n` of `cands` at random with soft quotas: each pick makes its type and position less likely
