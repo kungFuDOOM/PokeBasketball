@@ -2793,3 +2793,7 @@ body:has(.pause-btn) .music-btn:not(.docked) {
 .clip-hint[hidden] { display: none; }
 /* the replay that is being recorded sits under a "Making your clip" card (the share button), out of sight */
 .potg-clip { position: fixed; left: -200vw; top: 0; width: 100vw; height: 100vh; pointer-events: none; }
+/* Watching: "Are you sure you want to skip to end?" (over the HUD, clear of notches) */
+.skip-confirm { z-index: 90; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); overflow: auto; }
+.skip-confirm .fc-box { max-height: 100%; overflow: auto; }
+.skip-confirm .btn { min-height: 48px; }
