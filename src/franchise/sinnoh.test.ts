@@ -6,7 +6,7 @@ import { autoDraft } from '../season/team';
 import { championBannerHtml, regionCardHtml } from '../screens/hub';
 import { badgeSvg } from '../ui/badges';
 import {
-  LEAGUE, advance, awardRegion, canAcquire, createFranchise, enterRegion, finishRookieDraft, loadFranchise, loadRegionProfile, recordGame,
+  LEAGUE, advance, awardRegion, canAcquire, createFranchise, isFaScrub, isSignableFreeAgent, enterRegion, finishRookieDraft, loadFranchise, loadRegionProfile, recordGame,
   regionOf, regionStatus, regionTitles, rookieOnClock, rookiePick, saveFranchise, seasonWeeks, sign, startRookieDraft, venueOf, weekGames,
   type Franchise,
 } from './league';
@@ -217,7 +217,7 @@ describe('the Sinnoh franchise pool', () => {
     expect(f.teams[0].roster.some((u) => fresh(f.players[u].dex))).toBe(false);
     const onGyms = f.teams.slice(1).flatMap((t) => t.roster.map((u) => f.players[u].dex)).filter(fresh);
     expect(f.freeAgents.filter((u) => fresh(f.players[u].dex))).toHaveLength(92 - onGyms.length);
-    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex))!;
+    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex) && isFaScrub(f.players[u].dex))!;
     expect(canAcquire(f, newFa)).toBe(false);
     sign(f, f.teams[0].roster[9], newFa);
     expect(f.teams[0].roster).not.toContain(newFa);
@@ -287,8 +287,13 @@ describe('unlocking and entering Sinnoh', () => {
     expect(regionStatus(f).next).toBeUndefined();
     expect(regionCardHtml(f)).toBe('');
     // New Gen 4 free agents are open now.
-    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex))!;
+    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex) && isSignableFreeAgent(f, u))!;
     expect(canAcquire(f, newFa)).toBe(true);
+    // Open-region stars and evolved forms are still not for sale.
+    const star = f.freeAgents.find((u) => fresh(f.players[u].dex) && !isFaScrub(f.players[u].dex))!;
+    expect(canAcquire(f, star)).toBe(true);
+    sign(f, f.teams[0].roster[1], star);
+    expect(f.teams[0].roster).not.toContain(star);
     sign(f, f.teams[0].roster[0], newFa);
     expect(f.teams[0].roster).toContain(newFa);
   });

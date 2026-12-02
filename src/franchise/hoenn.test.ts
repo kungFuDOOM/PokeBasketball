@@ -6,7 +6,7 @@ import { autoDraft } from '../season/team';
 import { championBannerHtml, regionCardHtml, standingsHtml } from '../screens/hub';
 import { badgeSvg } from '../ui/badges';
 import {
-  LEAGUE, advance, awardRegion, canAcquire, createFranchise, enterRegion, finishRookieDraft, loadFranchise, loadRegionProfile, recordGame,
+  LEAGUE, advance, awardRegion, canAcquire, createFranchise, isFaScrub, isSignableFreeAgent, enterRegion, finishRookieDraft, loadFranchise, loadRegionProfile, recordGame,
   regionOf, regionStatus, regionTitles, rookieOnClock, rookiePick, saveFranchise, seasonWeeks, sign, startRookieDraft, venueOf, weekGames,
   type Franchise,
 } from './league';
@@ -220,8 +220,9 @@ describe('the Hoenn franchise pool', () => {
     expect(f.teams[0].roster.some((u) => fresh(f.players[u].dex))).toBe(false);
     const onGyms = f.teams.slice(1).flatMap((t) => t.roster.map((u) => f.players[u].dex)).filter(fresh);
     expect(f.freeAgents.filter((u) => fresh(f.players[u].dex))).toHaveLength(121 - onGyms.length);
-    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex))!;
+    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex) && isFaScrub(f.players[u].dex))!;
     expect(canAcquire(f, newFa)).toBe(false);
+    expect(isSignableFreeAgent(f, newFa)).toBe(false);
     sign(f, f.teams[0].roster[9], newFa);
     expect(f.teams[0].roster).not.toContain(newFa);
     const legacyFa = f.freeAgents.find((u) => LEGACY.indexOf(f.players[u].dex) >= 0);
@@ -359,8 +360,15 @@ describe('entering and playing Hoenn', () => {
     expect(regionStatus(f)).toMatchObject({ next: SINNOH, unlocked: false, canEnter: false });
     expect(text(regionCardHtml(f))).toContain('Sinnoh is locked');
     // New Gen 3 free agents are open now.
-    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex))!;
+    const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex) && isSignableFreeAgent(f, u))!;
     expect(canAcquire(f, newFa)).toBe(true);
+    // Open-region stars and evolved forms (Sceptile, Alakazam-style cards) are still not for sale.
+    const star = f.freeAgents.find((u) => fresh(f.players[u].dex) && !isFaScrub(f.players[u].dex));
+    if (star) {
+      expect(canAcquire(f, star)).toBe(true);
+      sign(f, f.teams[0].roster[1], star);
+      expect(f.teams[0].roster).not.toContain(star);
+    }
     sign(f, f.teams[0].roster[0], newFa);
     expect(f.teams[0].roster).toContain(newFa);
     expect(standingsHtml(f)).toContain('<small title="Sidney · Phoebe · Glacia · Drake · Champion Steven">');
