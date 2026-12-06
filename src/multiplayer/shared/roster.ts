@@ -31,9 +31,13 @@ export const RANKED_EXCLUDED: readonly number[] = [
   486, // Regigigas, C 93
   493, // Arceus, C 97
   491, // Darkrai, SG 92
+  643, // Reshiram, C 92
+  644, // Zekrom, C 92
+  646, // Kyurem, C 91
 ];
 
-/** Every lore legendary in the dex: the RANKED_EXCLUDED sixteen plus the birds, beasts, Celebi, the Regis, Jirachi, the lake trio, Heatran, Cresselia, Manaphy and Shaymin. None may be on a
+/** Every lore legendary in the dex: the RANKED_EXCLUDED nineteen plus the birds, beasts, Celebi, the Regis, Jirachi, the lake trio, Heatran, Cresselia, Manaphy, Shaymin,
+ * and Unova's Victini, Swords of Justice, Forces of Nature, Keldeo, Meloetta and Genesect. None may be on a
  * Ranked preset team. */
 export const RANKED_LEGENDARIES: readonly number[] = [
   ...RANKED_EXCLUDED,
@@ -55,6 +59,16 @@ export const RANKED_LEGENDARIES: readonly number[] = [
   488, // Cresselia
   490, // Manaphy
   492, // Shaymin
+  494, // Victini
+  638, // Cobalion
+  639, // Terrakion
+  640, // Virizion
+  641, // Tornadus
+  642, // Thundurus
+  645, // Landorus
+  647, // Keldeo
+  648, // Meloetta
+  649, // Genesect
 ];
 
 /** Whether `dex` is on the `RANKED_LEGENDARIES` list (legendaries and mythicals). */

@@ -27,7 +27,7 @@ describe('the Pack Battles judge', () => {
   }, 300_000);
 
   it('trusts the match row, not the upload: a doctored setup in an upload changes nothing', async () => {
-    const { row, games } = await playedBattle(89);
+    const { row, games } = await playedBattle(90);
     const [h, g] = games[0].score;
     // Swap the seed on the row: the judge replays a different game, which can't match the signed inputs' result.
     const real = await judgeBattle(row);

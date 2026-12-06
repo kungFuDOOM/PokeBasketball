@@ -113,7 +113,7 @@ src/franchise/league.ts  league state: schedule, standings, playoffs, XP, evolut
 src/screens/          title, draft, rookie draft, franchise hub, game loop, box score
 ```
 
-Gen 1-3 ratings (#1-386) are generated: `node scripts/gen-pokemon-data.mjs` reads PokeAPI's open data (base stats, height, weight, evolution chains), maps it to basketball ratings calibrated against the hand-tuned cards, picks positions from the stat profile with a small nudge for body size (Pokémon with Speed under 45 never play guard; featherweights rarely play center), and writes `src/data/generated.ts` along with every Pokémon's real height and weight. On-court size (sprite scale, reach, rebounding and shove strength) is half real body size, half inside ratings, so Steelix and Onix tower over Pichu. Court designs live in `src/data/courts.ts`.
+Gen 1-5 ratings (#1-649) are generated: `node scripts/gen-pokemon-data.mjs` reads PokeAPI's open data (base stats, height, weight, evolution chains), maps it to basketball ratings calibrated against the hand-tuned cards, picks positions from the stat profile with a small nudge for body size (Pokémon with Speed under 45 never play guard; featherweights rarely play center), and writes `src/data/generated.ts` along with every Pokémon's real height and weight. On-court size (sprite scale, reach, rebounding and shove strength) is half real body size, half inside ratings, so Steelix and Onix tower over Pichu. Court designs live in `src/data/courts.ts`. The Gen 5 Pokémon (#494-649) are in Quick Play, Social and Ranked but held out of every franchise pool (`isHeldBack` in `src/franchise/regions.ts`), so franchise drafts, free agency and the gyms are as they were; the nine hand-tuned Gen 5 Pokémon that were already in the game stay.
 
 **Franchise regions** are data in `src/franchise/regions.ts`: a `RegionDef` with its unlock `index`, generation, inclusive `dex` range, `open` (dex numbers inside the range that were already in the game and stay in every pool), eight gyms in badge order and one `finale`. Every gym and finale names a `star`, unique within its region, and the region lists its own `legendaries`; each team's ten are listed in `gymRosters.ts` (see [gym rosters](#gym-rosters)), and `boost` stays between 0 and `MAX_BOOST`. A later region's CPU players still don't evolve past its generation. `fixedGyms.test.ts` checks the seated rosters; `cpuDraft.test.ts` checks the drafter and its difficulty curve; `regions.test.ts` and `laterRegions.test.ts` check the stars and the save rebuild. Bump `GYMS_REV` after changing rosters, stars or boosts, so saves reload them. A new region is a new entry in `REGIONS`, a badge drawing per badge in `src/ui/badges.ts`, and, if its generation is new, `MAX_DEX` in the generator, a regenerated `generated.ts` and a `pokejam_mons` migration so the Social draft's server list matches. Unlocking, saves, the hub card and banners are generic.
 
@@ -123,7 +123,6 @@ Add `?speed=4` to the URL to run the simulation faster when testing.
 
 ## Saved for later
 
-- **Legendary DLC:** Reshiram, Zekrom and Kyurem.
 - **Multiplayer:** head-to-head and ranked Quick Play.
 
 ## Trailer

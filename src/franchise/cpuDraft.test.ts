@@ -60,8 +60,8 @@ describe('each region has its own legendaries', () => {
       // Every legendary in the game from the region's range is in its set.
       expect(POKEMON.filter((m) => isLegendary(m.dex) && m.dex >= r.dex[0] && m.dex <= r.dex[1]).map((m) => m.dex), r.name).toEqual(r.legendaries);
     }
-    // Between them the four sets are every legendary in the game.
-    expect(REGIONS.flatMap((r) => r.legendaries)).toEqual(POKEMON.filter((m) => isLegendary(m.dex)).map((m) => m.dex));
+    // Between them the four sets are every legendary in the game up to Gen 4. The Gen 5 ones (#494+) belong to no region yet.
+    expect(REGIONS.flatMap((r) => r.legendaries)).toEqual(POKEMON.filter((m) => isLegendary(m.dex) && m.dex <= 493).map((m) => m.dex));
     expect(RANKED_LEGENDARIES.every(isLegendary)).toBe(true);
   });
 

@@ -178,13 +178,24 @@ export const nextRegion = (r: RegionDef): RegionDef | undefined => REGIONS.find(
 export const openRegionIds = (unlocked: readonly string[] = []): string[] =>
   REGIONS.filter((r) => r.index === 0 || unlocked.indexOf(r.id) >= 0).map((r) => r.id);
 
+/** Inclusive dex range of the Gen 5 Pokémon added to the game after Sinnoh. */
+const HELD_RANGE: readonly [number, number] = [494, 649];
+/** The nine Gen 5 Pokémon that were hand-tuned and in every franchise pool before the rest of Gen 5 was added. They stay. */
+const HELD_EXCEPT: readonly number[] = [530, 534, 553, 571, 609, 612, 628, 635, 637];
+
+/**
+ * Whether `dex` is a Gen 5 Pokémon kept out of every franchise: the draft pool, free agency, rookies and trades. They are in
+ * Quick Play, Social and Ranked, but no franchise region has them yet. Nothing here changes what a franchise already had.
+ */
+export const isHeldBack = (dex: number): boolean => dex >= HELD_RANGE[0] && dex <= HELD_RANGE[1] && !HELD_EXCEPT.includes(dex);
+
 /**
  * Whether a franchise may pick up `dex`, given its open regions (`openRegionIds`). Only the dex ranges of locked
  * regions are held back, less each region's `open` list; Pokémon from outside every region range stay available
  * as they always have.
  */
 export function inPool(dex: number, open: readonly string[]): boolean {
-  return !REGIONS.some((r) => open.indexOf(r.id) < 0 && dex >= r.dex[0] && dex <= r.dex[1] && !(r.open ?? []).includes(dex));
+  return !isHeldBack(dex) && !REGIONS.some((r) => open.indexOf(r.id) < 0 && dex >= r.dex[0] && dex <= r.dex[1] && !(r.open ?? []).includes(dex));
 }
 
 /**

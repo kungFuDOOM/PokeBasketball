@@ -91,7 +91,7 @@ describe('Gen 4 data (#387-493)', () => {
     const generated = GENERATED_ROWS.filter((r) => gen4(r[0])).map((r) => r[0]);
     expect(generated.some((d) => LEGACY.indexOf(d) >= 0)).toBe(false);
     expect(generated).toHaveLength(92 - 12);
-    expect(GENERATED_ROWS.every((r) => r[0] >= 1 && r[0] <= 493)).toBe(true);
+    expect(GENERATED_ROWS.every((r) => r[0] >= 1 && r[0] <= 649)).toBe(true);
     expect(new Set(POKEMON.map((m) => m.dex)).size).toBe(POKEMON.length);
   });
 
