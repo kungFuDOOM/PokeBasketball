@@ -18,7 +18,7 @@ const uniq = (xs: readonly string[], f: (s: string) => string = (s) => s) => [..
 const byLength = (xs: string[]) => [...xs].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
 
 const SEVERE = uniq([...data.severe, ...EXTRA_SEVERE], collapse);
-const ALLOW = byLength(uniq([...data.allow, ...EXTRA_ALLOW], collapse));
+const ALLOW = byLength(uniq([...data.allow, ...data.allowAdded, ...EXTRA_ALLOW], collapse));
 
 /** A mild term as a regex: each run of a letter must be at least as long as in the term ("ass" -> ^a+s{2,}$). */
 const mildRegex = (term: string) => new RegExp(`^${[...term.matchAll(/(.)\1*/g)].map((m) => `${m[1]}{${m[0].length},}`).join('')}$`);

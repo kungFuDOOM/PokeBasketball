@@ -25,6 +25,8 @@ const EXTRA_SEVERE = ['nigga', 'hitler','wetback', 'beaner', 'rapist', 'molest']
 // Innocent words that contain a severe term (the Scunthorpe problem). Kept in addition to the dataset's own whitelist.
 const EXTRA_ALLOW = ['scunthorpe', 'penistone', 'pussycat', 'pussywillow', 'shiitake', 'negroni', 'fagin', 'fagan', 'nigeria', 'nigerian',
   'retardant', 'pissarro', 'nigam', 'dickinson', 'dickson', 'dickerson', 'dickey'];
+// Allowed after 20261114 (see 20261225): the Pokémon Cofagrigus contains "fag". Allowed as a word inside a name; the rest of the name is still checked.
+const ALLOW_ADDED = ['cofagrigus'];
 // Names nobody may take (the whole name, after normalising).
 const RESERVED = ['admin', 'administrator', 'moderator', 'mod', 'mods', 'pokejam', 'official', 'support', 'staff', 'system', 'dev', 'developer',
   'kungfudoom', 'cryptodoom', 'root', 'null', 'undefined', 'owner', 'founder', 'ceo', 'gm', 'bot', 'server', 'help', 'info', 'security',
@@ -61,6 +63,8 @@ const data = {
   mild: all.filter((t) => MILD.has(t)),
   // Innocent words that contain a severe term (the Scunthorpe problem), removed before the substring check.
   allow: [...new Set([...[...allow].filter((w) => w.length >= 5), ...EXTRA_ALLOW])].sort(),
+  // Allow words added after the 20261114 seed (which is generated from `allow` only); each has its own later migration.
+  allowAdded: ALLOW_ADDED,
   // Names nobody may take (the whole name, after normalising).
   reserved: RESERVED,
   // Names that would pass for staff: blocked anywhere in a name (after normalising), except inside an impersonationAllow word.

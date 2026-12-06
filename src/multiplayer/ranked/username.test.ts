@@ -70,12 +70,15 @@ describe('profanity filter', () => {
     }
   });
 
+  it('allows the Pokémon Cofagrigus but not the slur in it or around it', () => {
+    for (const n of ['cofagrigus', 'COFAGRIGUS', 'Cofagrigus', 'Cofagrigus_9']) expect(checkUsername(n), n).toBeNull();
+    for (const n of ['fag', 'Fag', 'faggot', 'xfagx', 'cofag', 'fagrigus', 'cofagrigusfag', 'fag_cofagrigus', 'Cofa_faggot']) expect(checkUsername(n), n).toBe('profanity');
+  });
+
   it('no Pokémon name or common trainer name trips the filter', () => {
     for (const p of POKEMON) {
       const n = p.name.replace(/[^A-Za-z0-9]/g, '');
-      // Cofagrigus (Gen 5) contains the severe term "fag". The list is seeded into 20261114 and kept in step with it, so it
-      // stays blocked as a username until the allow list gets a row there.
-      if (n.length >= 3 && n.length <= 16 && n !== 'Cofagrigus') expect(checkUsername(n), p.name).toBeNull();
+      if (n.length >= 3 && n.length <= 16) expect(checkUsername(n), p.name).toBeNull();
     }
     for (const n of ['Ash', 'Misty_99', 'BrockSolid', 'Red', 'Blue_Oak', 'Gary_Oak', 'TeamRocket', 'HoopDreams', 'Dunk_Master']) expect(checkUsername(n), n).toBeNull();
   });

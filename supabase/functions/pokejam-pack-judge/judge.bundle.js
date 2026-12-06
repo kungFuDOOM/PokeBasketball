@@ -3965,6 +3965,9 @@ var nameFilterData_default = {
     "twat",
     "wank"
   ],
+  allowAdded: [
+    "cofagrigus"
+  ],
   allow: [
     "analabos",
     "analagous",
@@ -4105,7 +4108,7 @@ var collapse = (s) => s.replace(/(.)\1+/g, "$1");
 var uniq = (xs, f = (s) => s) => [...new Set(xs.map(f))];
 var byLength = (xs) => [...xs].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
 var SEVERE = uniq([...nameFilterData_default.severe, ...EXTRA_SEVERE], collapse);
-var ALLOW = byLength(uniq([...nameFilterData_default.allow, ...EXTRA_ALLOW], collapse));
+var ALLOW = byLength(uniq([...nameFilterData_default.allow, ...nameFilterData_default.allowAdded, ...EXTRA_ALLOW], collapse));
 var mildRegex = (term) => new RegExp(`^${[...term.matchAll(/(.)\1*/g)].map((m) => `${m[1]}{${m[0].length},}`).join("")}$`);
 var MILD = uniq([...nameFilterData_default.mild, ...EXTRA_MILD]).map(mildRegex);
 var LOOKALIKE = { "0": "o", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", $: "s", "!": "i" };

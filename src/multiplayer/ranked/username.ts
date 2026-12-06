@@ -37,7 +37,8 @@ export const FILTER = {
   severe: uniq(data.severe, collapse),
   /** Stored as written: matched with `mildRegex`. */
   mild: uniq(data.mild),
-  allow: uniq(data.allow, collapse),
+  // allowAdded: allow rows added after the 20261114 seed (which is generated from data.allow only), see 20261225.
+  allow: uniq([...data.allow, ...data.allowAdded], collapse),
   reserved: uniq(data.reserved, collapse),
   impersonation: uniq(data.impersonation, collapse),
   impersonationAllow: uniq(data.impersonationAllow, collapse),

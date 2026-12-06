@@ -3,6 +3,11 @@ import { LEAGUE } from './franchise/league';
 import { isNameBlocked, safeName } from './nameFilter';
 
 describe('name filter', () => {
+  it('lets the Pokémon Cofagrigus through but still blocks the slur', () => {
+    for (const n of ['Cofagrigus', 'cofagrigus', 'COFAGRIGUS']) expect(isNameBlocked(n), n).toBe(false);
+    for (const n of ['fag', 'faggot', 'xfagx', 'cofagrigusfag']) expect(isNameBlocked(n), n).toBe(true);
+  });
+
   it('lets ordinary team names through (no Scunthorpe problem)', () => {
     const ok = ['Classic', 'Assassins', 'Grasshoppers', 'Cockatoos', 'Shiitake', 'Scunthorpe', 'Essex', 'Pushers', 'Analysts', 'Therapists',
       'Titans', 'Dickens', 'Pallet Town', 'Bass Boys', 'Sussex Sharks', 'Cumberland', 'Assist Kings', 'Night Owls', 'Navy Seals'];
