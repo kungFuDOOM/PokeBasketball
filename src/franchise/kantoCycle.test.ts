@@ -10,7 +10,7 @@ import {
 import { GYM_ROSTERS } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
 import { strengthOf } from '../screens/strength';
-import { HOENN, JOHTO, KANTO, KANTO_GYMS_REV, KANTO_RETURN_BUMP, SINNOH, openRegionIds, poolMons, regionTeams } from './regions';
+import { HOENN, JOHTO, KANTO, KANTO_GYMS_REV, KANTO_RETURN_BUMP, SINNOH, UNOVA, openRegionIds, poolMons, regionTeams } from './regions';
 
 /** What the repair should give the nine CPU teams (gyms, then the Elite): their fixed rosters. */
 const rebuilt = (_: Franchise) => GYM_ROSTERS.kanto;
@@ -100,14 +100,22 @@ function reachSinnoh(): Franchise {
   return f;
 }
 
+function reachUnova(): Franchise {
+  const f = reachSinnoh();
+  finish(f, gymIds(f), 0);
+  rookieDraft(f);
+  expect(enterRegion(f, 'unova')).toBe(true);
+  return f;
+}
+
 const cpuDex = (f: Franchise) => f.teams.slice(1).map((t) => t.roster.map((u) => f.players[u].dex));
 
-describe('Sinnoh championship cycle', () => {
-  it('a Sinnoh win returns the next season to a drafted Kanto league and keeps the user team', () => {
-    const f = reachSinnoh();
+describe('Unova championship cycle (the last region closes the cycle)', () => {
+  it('an Unova win returns the next season to a drafted Kanto league and keeps the user team', () => {
+    const f = reachUnova();
     expect(regionStatus(f).next).toBeUndefined();
     expect(enterRegion(f, 'kanto')).toBe(false);
-    expect(regionOf(f)).toBe(SINNOH);
+    expect(regionOf(f)).toBe(UNOVA);
 
     const me = f.teams[0];
     const star = me.roster[0];
@@ -119,14 +127,14 @@ describe('Sinnoh championship cycle', () => {
     const oldCpu = f.teams[3].roster[0];
     Object.assign(f.players[oldCpu], { level: 5, bonus: { def: 2 } });
     f.pokejamMaster = 1;
-    const sinnohDexes = cpuDex(f);
+    const unovaDexes = cpuDex(f);
     const owned = [...me.roster];
 
     playOut(f, () => true);
     expect(f.champion).toBe(0);
-    expect(f.history[f.history.length - 1]).toMatchObject({ season: f.season, champion: 'Pallet Town', region: 'sinnoh' });
-    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }]);
-    expect(f.completedRegions).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }]);
+    expect(f.history[f.history.length - 1]).toMatchObject({ season: f.season, champion: 'Pallet Town', region: 'unova' });
+    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }]);
+    expect(f.completedRegions).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }]);
     expect(gymBadgeCount(f)).toBe(8);
     expect(shouldReturnToKanto(f)).toBe(true);
 
@@ -153,8 +161,8 @@ describe('Sinnoh championship cycle', () => {
     expect(f.players[oldCpu]).toMatchObject({ level: 5, bonus: { def: 2 } });
     expect(f.teams[0].roster).not.toContain(oldCpu);
     expect(f.history).toEqual(history);
-    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }]);
-    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh']);
+    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }]);
+    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova']);
     expect(f.pokejamMaster).toBe(1);
     expect(f.news[0]).toContain('returns to the Kanto League');
 
@@ -162,7 +170,7 @@ describe('Sinnoh championship cycle', () => {
     expect(f.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(KANTO).map((t, i) => t.boost + KANTO_RETURN_BUMP[i]));
     expect(f.teams.slice(1).map((t) => t.badge ?? 'Elite')).toEqual(['Boulder', 'Cascade', 'Thunder', 'Rainbow', 'Soul', 'Marsh', 'Volcano', 'Earth', 'Elite']);
     const drafted = cpuDex(f);
-    expect(drafted).not.toEqual(sinnohDexes);
+    expect(drafted).not.toEqual(unovaDexes);
     const flat = drafted.flat();
     expect(flat).toHaveLength(90);
     expect(new Set(flat).size).toBe(90);
@@ -190,7 +198,7 @@ describe('Sinnoh championship cycle', () => {
     expect(loaded.teams[0].roster).toEqual(owned);
     expect(loaded.players[star]).toMatchObject({ level: 8, xp: 17, bonus: { sht: 3, spd: 1 } });
     expect(loaded.players[kept].king).toBe(true);
-    expect(loaded.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh']);
+    expect(loaded.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova']);
     expect(loaded.history).toEqual(history);
 
     playWeek(loaded, () => true);
@@ -199,16 +207,16 @@ describe('Sinnoh championship cycle', () => {
     expect(loaded.region).toBe('kanto');
   });
 
-  it('a Sinnoh title with fewer than eight badges still returns, and does not complete the region', () => {
-    const f = reachSinnoh();
+  it('an Unova title with fewer than eight badges still returns, and does not complete the region', () => {
+    const f = reachUnova();
     finish(f, gymIds(f).slice(0, 4), 0);
-    expect(f.titles?.filter((t) => t.regionId === 'sinnoh')).toEqual([{ regionId: 'sinnoh', season: f.season }]);
-    expect(f.completedRegions?.some((t) => t.regionId === 'sinnoh')).toBe(false);
+    expect(f.titles?.filter((t) => t.regionId === 'unova')).toEqual([{ regionId: 'unova', season: f.season }]);
+    expect(f.completedRegions?.some((t) => t.regionId === 'unova')).toBe(false);
     expect(shouldReturnToKanto(f)).toBe(true);
     rookieDraft(f);
     expect(f.region).toBe('kanto');
     expect(f.teams.slice(1).every((t) => t.roster.length === 10)).toBe(true);
-    expect(f.completedRegions?.some((t) => t.regionId === 'sinnoh')).toBe(false);
+    expect(f.completedRegions?.some((t) => t.regionId === 'unova')).toBe(false);
   });
 
   it('a Sinnoh loss stays in Sinnoh with the same teams and the real champion', () => {
@@ -237,8 +245,8 @@ describe('Sinnoh championship cycle', () => {
     expect(f.news.join(' ')).not.toContain('returns to the Kanto League');
   });
 
-  it('plays Kanto, then Johto, Hoenn and Sinnoh, and a second Sinnoh win returns again', () => {
-    const f = reachSinnoh();
+  it('plays Kanto, then Johto, Hoenn, Sinnoh and Unova, and a second Unova win returns again', () => {
+    const f = reachUnova();
     const star = f.teams[0].roster[0];
     f.players[star].level = 6;
     playOut(f, () => true);
@@ -271,6 +279,14 @@ describe('Sinnoh championship cycle', () => {
 
     playOut(f, () => true);
     expect(f.champion).toBe(0);
+    expect(regionOf(f)).toBe(SINNOH);
+    expect(shouldReturnToKanto(f)).toBe(false);
+    rookieDraft(f);
+    expect(regionOf(f)).toBe(SINNOH);
+    expect(enterRegion(f, 'unova')).toBe(true);
+
+    playOut(f, () => true);
+    expect(f.champion).toBe(0);
     expect(shouldReturnToKanto(f)).toBe(true);
     rookieDraft(f);
     expect(f.region).toBe('kanto');
@@ -278,15 +294,15 @@ describe('Sinnoh championship cycle', () => {
     expect(f.teams.slice(1).every((t) => t.roster.length === 10)).toBe(true);
     expect(f.teams[0].roster).toContain(star);
     expect(f.players[star].level).toBe(6);
-    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh']);
-    expect(f.titles?.filter((t) => t.regionId === 'sinnoh')).toHaveLength(2);
-    expect(f.history.filter((h) => h.region === 'sinnoh').map((h) => h.champion)).toEqual(['Pallet Town', 'Pallet Town']);
+    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova']);
+    expect(f.titles?.filter((t) => t.regionId === 'unova')).toHaveLength(2);
+    expect(f.history.filter((h) => h.region === 'unova').map((h) => h.champion)).toEqual(['Pallet Town', 'Pallet Town']);
 
     saveFranchise(f);
     const again = loadFranchise()!;
     expect(again.region).toBe('kanto');
     expect(again.players[star].level).toBe(6);
-    expect(again.titles?.filter((t) => t.regionId === 'sinnoh')).toHaveLength(2);
+    expect(again.titles?.filter((t) => t.regionId === 'unova')).toHaveLength(2);
   });
 
   it('a Hoenn win does not return to Kanto: Sinnoh unlocks and the league stays in Hoenn until the user enters it', () => {
@@ -303,6 +319,22 @@ describe('Sinnoh championship cycle', () => {
     expect(regionStatus(f)).toMatchObject({ next: SINNOH, unlocked: true, canEnter: true });
     expect(enterRegion(f, 'sinnoh')).toBe(true);
     expect(regionOf(f)).toBe(SINNOH);
+  });
+
+  it('a Sinnoh win does not return to Kanto: Unova unlocks and the league stays in Sinnoh until the user enters it', () => {
+    const f = reachSinnoh();
+    playOut(f, () => true);
+    expect(f.champion).toBe(0);
+    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova']);
+    expect(shouldReturnToKanto(f)).toBe(false);
+    const names = f.teams.slice(1).map((t) => t.name);
+    rookieDraft(f);
+    expect(regionOf(f)).toBe(SINNOH);
+    expect(f.teams.slice(1).map((t) => t.name)).toEqual(names);
+    expect(f.news.join(' ')).not.toContain('returns to the Kanto League');
+    expect(regionStatus(f)).toMatchObject({ next: UNOVA, unlocked: true, canEnter: true });
+    expect(enterRegion(f, 'unova')).toBe(true);
+    expect(regionOf(f)).toBe(UNOVA);
   });
 
   it('Kanto and Johto need eight badges or the title, and a win there does not return', () => {
@@ -363,8 +395,8 @@ describe('Sinnoh championship cycle', () => {
     }
   });
 
-  it('a Sinnoh title return seats the fixed Kanto gyms and keeps the same user roster', () => {
-    const f = reachSinnoh();
+  it('an Unova title return seats the fixed Kanto gyms and keeps the same user roster', () => {
+    const f = reachUnova();
     const me = f.teams[0];
     const held = new Set(me.roster.map((u) => f.players[u].dex));
     for (const [i, dex] of [376, 445, 384].entries()) if (!held.has(dex)) { held.delete(f.players[me.roster[i]].dex); f.players[me.roster[i]].dex = dex; held.add(dex); }

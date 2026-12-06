@@ -317,7 +317,7 @@ export function menuScreen(root: HTMLElement, settings: Settings, onChange: () =
               <strong>${esc(opts.saved)}</strong>
               <button class="btn ${opts.draft ? '' : 'primary big'}" data-go="continue">Continue franchise</button>
             </div>` : ''}
-            <p class="setup-note">Draft ten Pokémon, then play a 9-week season and the playoffs. Starters tire and the bench steps in. Earn badges, level up and evolve. Collect all eight gym badges or win the playoff championship to unlock Johto, then Hoenn, then Sinnoh. Win the Sinnoh championship and the next season returns to Kanto: your team, levels and unlocks stay, and badges reset.</p>
+            <p class="setup-note">Draft ten Pokémon, then play a 9-week season and the playoffs. Starters tire and the bench steps in. Earn badges, level up and evolve. Collect all eight gym badges or win the playoff championship to unlock Johto, then Hoenn, then Sinnoh, then Unova. Win the Unova championship and the next season returns to Kanto: your team, levels and unlocks stay, and badges reset.</p>
             <div class="field">Start with
               <div class="seg" id="source">
                 <button data-v="draft" class="on">Draft</button>

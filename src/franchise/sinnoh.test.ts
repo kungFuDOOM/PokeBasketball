@@ -11,7 +11,7 @@ import {
   type Franchise,
 } from './league';
 import { GYM_ROSTERS } from './gymRosters';
-import { HOENN, JOHTO, REGIONS, SINNOH, inPool, openRegionIds, poolMons, regionTeams } from './regions';
+import { HOENN, JOHTO, REGIONS, SINNOH, UNOVA, inPool, openRegionIds, poolMons, regionTeams } from './regions';
 import type { Game } from '../game/game';
 
 vi.stubGlobal('window', {});
@@ -283,9 +283,9 @@ describe('unlocking and entering Sinnoh', () => {
       .toEqual(['Roark', 'Gardenia', 'Maylene', 'Crasher Wake', 'Fantina', 'Byron', 'Candice', 'Volkner', 'Aaron · Bertha · Flint · Lucian · Champion Cynthia']);
     expect(venueOf(f, 1)).toMatchObject({ venue: 'Oreburgh City Gym', logo: 'Coal' });
     expect(venueOf(f, 9)).toMatchObject({ venue: 'Sinnoh League', logo: 'Elite' });
-    // Sinnoh is the last region: no card, nothing to enter.
-    expect(regionStatus(f).next).toBeUndefined();
-    expect(regionCardHtml(f)).toBe('');
+    // Unova follows Sinnoh and is not unlocked yet: the card shows it locked, nothing to enter.
+    expect(regionStatus(f)).toMatchObject({ next: UNOVA, unlocked: false, canEnter: false });
+    expect(text(regionCardHtml(f))).not.toContain('Enter Unova');
     // New Gen 4 free agents are open now.
     const newFa = f.freeAgents.find((u) => fresh(f.players[u].dex) && isSignableFreeAgent(f, u))!;
     expect(canAcquire(f, newFa)).toBe(true);
@@ -298,7 +298,7 @@ describe('unlocking and entering Sinnoh', () => {
     expect(f.teams[0].roster).toContain(newFa);
   });
 
-  it('a Sinnoh title adds a Sinnoh Champion banner and sends the next season back to Kanto', () => {
+  it('a Sinnoh title adds a Sinnoh Champion banner and unlocks Unova; the league stays in Sinnoh', () => {
     const f = sinnohStart();
     enterRegion(f, 'sinnoh');
     saveFranchise(f);
@@ -310,11 +310,12 @@ describe('unlocking and entering Sinnoh', () => {
     expect(g.completedRegions!.map((c) => c.regionId)).toEqual(['kanto', 'johto', 'hoenn', 'sinnoh']);
     expect(regionTitles(g).map((t) => `${t.region.name} Champion`)).toEqual(['Kanto Champion', 'Johto Champion', 'Hoenn Champion', 'Sinnoh Champion']);
     expect(text(championBannerHtml(g))).toBe('Kanto Champion Season 1 Johto Champion Season 2 Hoenn Champion Season 3 Sinnoh Champion Season 4');
-    expect(g.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh']);
+    expect(g.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova']);
+    // A Sinnoh title no longer sends the league back to Kanto (Unova closes the cycle): it stays in Sinnoh until Unova is entered.
     rookieDraft(g);
-    expect(g.region).toBe('kanto');
-    expect(g.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(REGIONS[0]).map((t) => t.name));
-    expect(g.news.join(' ')).toContain("The Sinnoh teams' players are now free agents.");
+    expect(g.region).toBe('sinnoh');
+    expect(g.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(SINNOH).map((t) => t.name));
+    expect(regionStatus(g)).toMatchObject({ next: UNOVA, unlocked: true, canEnter: true });
   }, 60000);
 
   it('entering Sinnoh needs Sinnoh unlocked: a Hoenn league without it is refused', () => {

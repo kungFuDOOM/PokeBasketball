@@ -2,6 +2,8 @@
 
 These are the fixed franchise rosters (`src/franchise/gymRosters.ts`), captured from the drafter.
 
+Unova's rosters are hand-set: every member matches its gym's type and nearly all are Gen 5 (Gyarados, Ice and Dragon use other gens where Unova lacks the type), rated with gym-only Gen 5 cards in `gymRatings.ts`; the Elite line shows its fielded 96-98 cards and lineup bonus (`difficulty.ts`).
+
 Held: the 91 test team (Alakazam, Lucario, Charizard, Garchomp, Snorlax; card 91, game 91).
 Each line is starting five, then bench in brackets, then card OVR + boost = game strength. ★ is the gym star. † is off-type.
 
@@ -49,3 +51,13 @@ Gym 7 Candice (Ice): ★Weavile 86 PG, Espeon† 92 SG, Arcanine† 92 SF, Dialg
 Gym 8 Volkner (Electric): Raichu 89 PG, Darkrai† 92 SG, Luxray 89 SF, ★Electivire 91 PF, Arceus† 97 C [Golduck† 88 SG, Torterra† 87 C, Salamence† 87 PF, Blaziken† 84 SF, Roserade† 80 PG] 94+12=106 · 3 on-type
 Elite Champion Cynthia (Bug/Ground/Fire/Psychic/Dragon): Starmie 92 PG, Azelf 92 SG, Palkia 94 SF, ★Garchomp 89 PF, Dragonite 92 C [Metagross 90 C, Blastoise† 88 PF, Feraligatr† 86 SF, Rapidash 83 PG, Porygon-Z† 82 SG] 94+14=108 · 5 on-type
 
+## Unova
+Gym 1 Cilan · Chili · Cress (Grass/Fire/Water): Whimsicott 85 PG, Simisage 86 SG, Heatmor 83 SF, ★Emboar 86 PF, Serperior 85 C [Virizion 85 C, Darmanitan 80 PF, Samurott 79 PF, Simipour 79 SG, Simisear 79 SG] 87+9=96 · 5 on-type
+Gym 2 Lenora (Normal): Meloetta 87 PG, Tranquill 78 SG, Watchog 80 SF, ★Braviary 88 PF, Bouffalant 83 C [Cinccino 81 PG, Unfezant 81 PF, Stoutland 80 PF, Sawsbuck 78 PF, Audino 67 PF] 85+11=96 · 5 on-type
+Gym 3 Burgh (Bug): ★Accelgor 88 PG, Karrablast 85 SG, Genesect 88 SF, Escavalier 85 PF, Crustle 85 C [Volcarona 84 SF, Leavanny 84 SF, Scolipede 82 C, Durant 80 PG, Whirlipede 60 PF] 88+9=97 · 5 on-type
+Gym 4 Elesa (Electric): Emolga 86 PG, ★Thundurus 90 SG, Zebstrika 88 SF, Eelektrik 84 PF, Eelektross 88 C [Galvantula 86 SG, Stunfisk 79 SF, Blitzle 60 SG, Joltik 58 PG, Tynamo 55 PG] 89+10=99 · 5 on-type
+Gym 5 Clay (Ground): Drilbur 86 PG, Palpitoad 85 SG, ★Landorus 90 SF, Seismitoad 86 PF, Krookodile 89 C [Excadrill 86 SF, Golurk 85 C, Krokorok 76 SG, Sandile 57 SG, Golett 56 PF] 89+12=101 · 5 on-type
+Gym 6 Skyla (Flying): Swoobat 86 PG, ★Tornadus 90 SG, Archeops 88 SF, Mandibuzz 87 PF, Gyarados 87 C [Sigilyph 85 SG, Swanna 80 SF, Archen 76 SG, Woobat 59 PG, Rufflet 58 SG] 90+13=103 · 5 on-type
+Gym 7 Brycen (Ice): Cryogonal 90 PG, Vanillish 90 SG, Vanilluxe 92 SF, Beartic 85 C, ★Kyurem 93 C [Weavile 86 PG, Mamoswine 82 C, Glaceon 76 SG, Vanillite 56 SG, Cubchoo 55 SG] 90+16=106 · 5 on-type
+Gym 8 Drayden (Dragon): Axew 88 SG, Kingdra 90 SG, ★Haxorus 93 SF, Garchomp 89 PF, Reshiram 94 C [Salamence 87 PF, Druddigon 82 C, Fraxure 70 PF, Zweilous 67 PF, Deino 54 SF] 91+16=107 · 5 on-type
+Elite Champion Iris (Ghost/Fighting/Dark/Psychic/Dragon): Victini 86 PG, Keldeo 90 SG, ★Hydreigon 90 SF, Conkeldurr 86 PF, Zekrom 93 C [Mienshao 80 SF, Bisharp 78 PF, Chandelure 74 SF, Cofagrigus 74 C, Scrafty 73 PF] 91+15 (fielded as 96-98 cards, ovr 84) +10 lineup bonus=109 · 5 on-type

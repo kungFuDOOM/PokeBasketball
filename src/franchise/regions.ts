@@ -1,4 +1,4 @@
-// Franchise regions, in the order they unlock: Kanto, then Johto, then Hoenn, then Sinnoh. Each region is plain data: its dex
+// Franchise regions, in the order they unlock: Kanto, then Johto, then Hoenn, then Sinnoh, then Unova. Each region is plain data: its dex
 // range, eight gyms in badge order and one final opponent. A later region is a new entry here, not new season code
 // (see "Franchise regions" in the README).
 import { EVOLUTIONS, POKEMON, type Mon, type PokeType } from '../data/pokemon';
@@ -49,6 +49,12 @@ export interface RegionDef {
    * locked region or not, so nobody loses a Pokémon they could already draft.
    */
   open?: number[];
+  /**
+   * The region's Pokémon do not join a franchise's free agency until the league enters the region (`enterRegion`), instead of
+   * when the franchise is created. Set where a region was added after saves and new franchises already existed without its
+   * Pokémon, so those franchises (and their seeded free agents) stay exactly as they were. Only Unova sets it.
+   */
+  lateFreeAgents?: boolean;
   /** Eight gyms in badge order (`gym` 1..8). */
   gyms: RegionTeam[];
   /** The ninth opponent, last in the schedule: one composite team (the only mode for now). */
@@ -84,9 +90,9 @@ export const KANTO: RegionDef = {
 };
 
 /**
- * Johto, Hoenn and Sinnoh, like Kanto, field fixed rosters (`gymRosters.ts`). Boosts are all the boost a team ever gets
+ * Johto, Hoenn, Sinnoh and Unova, like Kanto, field fixed rosters (`gymRosters.ts`). Boosts are all the boost a team ever gets
  * (bar `KANTO_RETURN_BUMP`). Against the 91 OVR test team each later region is harder overall, gyms 1-3 stay well under
- * gyms 6-8, and the finals play at 106 (Johto), 107 (Hoenn) and 108 (Sinnoh), each at or above its gym 8.
+ * gyms 6-8, and the finals play at 106 (Johto), 107 (Hoenn), 108 (Sinnoh) and 109 (Unova), each at or above its gym 8.
  */
 export const JOHTO: RegionDef = {
   id: 'johto',
@@ -163,8 +169,41 @@ export const SINNOH: RegionDef = {
     leader: 'Aaron · Bertha · Flint · Lucian · Champion Cynthia', types: ['Bug', 'Ground', 'Fire', 'Psychic', 'Dragon'], boost: 14, elite: true, star: 445 },
 };
 
+/**
+ * Unova (see Johto's comment). Fixed rosters of ten, mostly Gen 5 with a few older on-type stars, each team's star first.
+ * The Gen 5 cards the gyms field are rated in `gymRatings.ts` (gym-only: the draft and your team use the base cards).
+ * Against the 91 OVR test team the nine play at 96, 96, 97, 99, 101, 103, 106, 107 and 109 (the Elite): one step above Sinnoh.
+ * Striaton's three leaders share one gym, so its types are Grass, Fire and Water. Opelucid's Reshiram is the gym's
+ * legendary; Zekrom, Keldeo and Victini go to the Elite.
+ */
+export const UNOVA: RegionDef = {
+  id: 'unova',
+  index: 4,
+  name: 'Unova',
+  generation: 5,
+  dex: [494, 649],
+  lateFreeAgents: true,
+  legendaries: [494, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649],
+  // The nine Unova Pokémon hand-tuned before the region existed (Excadrill, Conkeldurr, Krookodile, Zoroark, Chandelure,
+  // Haxorus, Braviary, Hydreigon, Volcarona).
+  open: [530, 534, 553, 571, 609, 612, 628, 635, 637],
+  gyms: [
+    { name: 'Striaton Trio', abbr: 'STR', city: 'Striaton City', color: '#58b870', color2: '#12301c', leader: 'Cilan · Chili · Cress', types: ['Grass', 'Fire', 'Water'], boost: 9, gym: 1, badge: 'Trio', star: 500 },
+    { name: 'Nacrene Curators', abbr: 'NAC', city: 'Nacrene City', color: '#c7b497', color2: '#2d281e', leader: 'Lenora', types: ['Normal'], boost: 11, gym: 2, badge: 'Basic', star: 628 },
+    { name: 'Castelia Skyline', abbr: 'CAS', city: 'Castelia City', color: '#b4cf3c', color2: '#2a3310', leader: 'Burgh', types: ['Bug'], boost: 9, gym: 3, badge: 'Insect', star: 617 },
+    { name: 'Nimbasa Spotlights', abbr: 'NIM', city: 'Nimbasa City', color: '#f4b83a', color2: '#3b2a08', leader: 'Elesa', types: ['Electric'], boost: 10, gym: 4, badge: 'Bolt', star: 642 },
+    { name: 'Driftveil Dredgers', abbr: 'DRF', city: 'Driftveil City', color: '#c29a5c', color2: '#33240f', leader: 'Clay', types: ['Ground'], boost: 12, gym: 5, badge: 'Quake', star: 645 },
+    { name: 'Mistralton Jets', abbr: 'MST', city: 'Mistralton City', color: '#4f8fe0', color2: '#0e2645', leader: 'Skyla', types: ['Flying'], boost: 13, gym: 6, badge: 'Jet', star: 641 },
+    { name: 'Icirrus Floes', abbr: 'ICI', city: 'Icirrus City', color: '#c3d4ff', color2: '#1c2347', leader: 'Brycen', types: ['Ice'], boost: 16, gym: 7, badge: 'Freeze', star: 646 },
+    { name: 'Opelucid Wyrms', abbr: 'OPE', city: 'Opelucid City', color: '#8a46d6', color2: '#210f40', leader: 'Drayden', types: ['Dragon'], boost: 16, gym: 8, badge: 'Legend', star: 612 },
+  ],
+  // Hydreigon leads, with Zekrom, Keldeo and Victini as the three legendaries.
+  finale: { name: 'Unova Elite', abbr: 'UNL', city: 'Unova League', title: 'Unova Elite Four & Champion Iris', color: '#2f9aa0', color2: '#0b2a2c',
+    leader: 'Shauntal · Marshal · Grimsley · Caitlin · Champion Iris', types: ['Ghost', 'Fighting', 'Dark', 'Psychic', 'Dragon'], boost: 15, elite: true, star: 635 },
+};
+
 /** Every region, in unlock order. */
-export const REGIONS: RegionDef[] = [KANTO, JOHTO, HOENN, SINNOH];
+export const REGIONS: RegionDef[] = [KANTO, JOHTO, HOENN, SINNOH, UNOVA];
 
 export const regionById = (id: unknown): RegionDef | undefined => REGIONS.find((r) => r.id === id);
 
@@ -184,8 +223,10 @@ const HELD_RANGE: readonly [number, number] = [494, 649];
 const HELD_EXCEPT: readonly number[] = [530, 534, 553, 571, 609, 612, 628, 635, 637];
 
 /**
- * Whether `dex` is a Gen 5 Pokémon kept out of every franchise: the draft pool, free agency, rookies and trades. They are in
- * Quick Play, Social and Ranked, but no franchise region has them yet. Nothing here changes what a franchise already had.
+ * Whether `dex` is one of the 147 Gen 5 Pokémon added after Sinnoh. A new franchise leaves them out of its starting free
+ * agents (the way a locked region's Pokémon are otherwise seeded there), so a franchise whose league never reaches Unova
+ * is exactly what it was before them; `enterRegion` adds them when the league enters Unova (`RegionDef.lateFreeAgents`).
+ * Whether a franchise may draft, sign or trade for them is `inPool`: Unova's `dex` range and `open` list, like Sinnoh's.
  */
 export const isHeldBack = (dex: number): boolean => dex >= HELD_RANGE[0] && dex <= HELD_RANGE[1] && !HELD_EXCEPT.includes(dex);
 
@@ -195,7 +236,7 @@ export const isHeldBack = (dex: number): boolean => dex >= HELD_RANGE[0] && dex 
  * as they always have.
  */
 export function inPool(dex: number, open: readonly string[]): boolean {
-  return !isHeldBack(dex) && !REGIONS.some((r) => open.indexOf(r.id) < 0 && dex >= r.dex[0] && dex <= r.dex[1] && !(r.open ?? []).includes(dex));
+  return !REGIONS.some((r) => open.indexOf(r.id) < 0 && dex >= r.dex[0] && dex <= r.dex[1] && !(r.open ?? []).includes(dex));
 }
 
 /**
@@ -236,8 +277,8 @@ export const isGen1FamilyDex = (dex: number): boolean => dex > KANTO.dex[1] && (
 export const isKantoCpuMon = (m: Pick<Mon, 'dex'>): boolean => (m.dex >= KANTO.dex[0] && m.dex <= KANTO.dex[1]) || isGen1FamilyDex(m.dex);
 
 /**
- * Extra boost for the nine Kanto CPU teams (gyms in badge order, then the Elite) when the league returns to Kanto after a
- * Sinnoh title. The user's roster then holds later-gen Pokémon, so the same Kanto fives need a little more to feel the
+ * Extra boost for the nine Kanto CPU teams (gyms in badge order, then the Elite) when the league returns to Kanto after an
+ * Unova title. The user's roster then holds later-gen Pokémon, so the same Kanto fives need a little more to feel the
  * same. Fixed per slot, added in `bringBackKanto`; a new franchise does not use it.
  */
 export const KANTO_RETURN_BUMP: readonly number[] = [1, 1, 2, 2, 2, 2, 1, 2, 2];
