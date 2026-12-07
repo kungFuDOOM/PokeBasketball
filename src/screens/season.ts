@@ -37,13 +37,14 @@ export function toShared(name: string, color: string, color2: string, mons: Mon[
 /**
  * The draft is done: sim the season and only now save the team as My Drafted Team, replacing any older one.
  * Nothing before this point writes the saved team, so quitting a new draft midway keeps the old team.
+ * CPU teams borrow the gym names and colors but not their Franchise boost: here they draft their own ten.
  */
 export function finishSeasonDraft(user: Pick<DraftTeam, 'name' | 'abbr' | 'color' | 'color2'>, rosters: Mon[][], seed: number) {
   const input: SimInput = {
     seed,
     teams: [
       { name: user.name, abbr: user.abbr, color: user.color, color2: user.color2, roster: rosters[0] },
-      ...LEAGUE.map((t, i) => ({ name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, boost: t.boost, roster: rosters[i + 1] })),
+      ...LEAGUE.map((t, i) => ({ name: t.name, abbr: t.abbr, color: t.color, color2: t.color2, roster: rosters[i + 1] })),
     ],
   };
   const result = simulateSeason(input);
