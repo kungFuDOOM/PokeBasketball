@@ -5,7 +5,13 @@ import { chemistry } from '../game/game';
 import { strengthOf } from '../screens/strength';
 import { RANKED_LEGENDARIES, isLegendary } from '../multiplayer/shared/roster';
 import { MIN_ON_TYPE, NATIVE_EDGE, ON_TYPE_MARGIN, STARTER_FLOOR, STRENGTH_FIRST, cpuDraftPool, cpuNext, isOnType, legendaryCap, lineupWithStar, livePick, regionRosters } from './kantoDraft';
-import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, regionTeams, type RegionDef, type RegionTeam } from './regions';
+import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, regionTeams, type RegionDef, type RegionTeam } from './regions';
+
+/**
+ * The regions whose fixed rosters came out of the drafter, which these tests check rule by rule. Unova's rosters are
+ * hand-set (`gymRosters.ts`, with Gen 5 gym-only ratings) and its curve and rules are pinned in `unova.test.ts`.
+ */
+const DRAFTED: RegionDef[] = REGIONS.filter((r) => r !== UNOVA);
 
 /** Alakazam, Lucario, Charizard, Garchomp, Snorlax: 91. */
 const TEAM = [65, 448, 6, 445, 143];
@@ -51,6 +57,7 @@ describe('each region has its own legendaries', () => {
     expect(JOHTO.legendaries).toEqual([243, 244, 245, 249, 250, 251]);
     expect(HOENN.legendaries).toEqual([377, 378, 379, 380, 381, 382, 383, 384, 385, 386]);
     expect(SINNOH.legendaries).toEqual([480, 481, 482, 483, 484, 485, 486, 487, 488, 490, 491, 492, 493]);
+    expect(UNOVA.legendaries).toEqual([494, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649]);
     for (const r of REGIONS) {
       for (const d of r.legendaries) {
         expect(isLegendary(d), `${r.name} ${d}`).toBe(true);
@@ -60,13 +67,13 @@ describe('each region has its own legendaries', () => {
       // Every legendary in the game from the region's range is in its set.
       expect(POKEMON.filter((m) => isLegendary(m.dex) && m.dex >= r.dex[0] && m.dex <= r.dex[1]).map((m) => m.dex), r.name).toEqual(r.legendaries);
     }
-    // Between them the four sets are every legendary in the game up to Gen 4. The Gen 5 ones (#494+) belong to no region yet.
-    expect(REGIONS.flatMap((r) => r.legendaries)).toEqual(POKEMON.filter((m) => isLegendary(m.dex) && m.dex <= 493).map((m) => m.dex));
+    // Between them the five sets are every legendary in the game up to Gen 5 (Victini and the rest of #494-649 are Unova's).
+    expect(REGIONS.flatMap((r) => r.legendaries).sort((a, b) => a - b)).toEqual(POKEMON.filter((m) => isLegendary(m.dex) && m.dex <= 649).map((m) => m.dex));
     expect(RANKED_LEGENDARIES.every(isLegendary)).toBe(true);
   });
 
   it('as a pool: every non-legendary up to its generation, and only the native legendaries', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const pool = cpuDraftPool(r).map((m) => m.dex);
       expect(pool, r.name).toEqual(
         POKEMON.filter((m) => m.dex <= r.dex[1] && (!isLegendary(m.dex) || r.legendaries.includes(m.dex))).map((m) => m.dex));
@@ -74,13 +81,13 @@ describe('each region has its own legendaries', () => {
   });
 
   it('as stars: a legendary star is native', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const t of regionTeams(r)) if (isLegendary(t.star!)) expect(r.legendaries, t.name).toContain(t.star);
     }
   });
 
   it.each(HELD)('no other legendary is on any CPU roster, starter or backup (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, roster, five } of seats(r, held)) {
         for (const m of [...five, ...roster]) if (isLegendary(m.dex)) expect(r.legendaries, `${t.name}: ${m.name}`).toContain(m.dex);
       }
@@ -90,11 +97,11 @@ describe('each region has its own legendaries', () => {
 
 describe('the legendary cap', () => {
   it('is 1 for gyms 1-4, 2 for gyms 5-8 and 3 for the final opponent', () => {
-    for (const r of REGIONS) expect(regionTeams(r).map(legendaryCap), r.name).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3]);
+    for (const r of DRAFTED) expect(regionTeams(r).map(legendaryCap), r.name).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3]);
   });
 
   it.each(HELD)('holds over each whole roster, star included (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, roster } of seats(r, held)) {
         expect(roster.filter((m) => isLegendary(m.dex)).length, t.name).toBeLessThanOrEqual(legendaryCap(t));
       }
@@ -102,7 +109,7 @@ describe('the legendary cap', () => {
   });
 
   it.each(HELD)('no team holds a Pokémon twice or one of the user\'s, and no other team takes its star (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const stars = regionTeams(r).map((t) => t.star!);
       expect(new Set(stars).size, r.name).toBe(9);
       for (const { t, roster } of seats(r, held)) {
@@ -122,7 +129,7 @@ describe('the legendary cap', () => {
 
 describe('one board per region', () => {
   it.each(HELD)('no Pokémon, legendaries included, is on two CPU teams of a region (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const all = seats(r, held).flatMap((s) => s.roster.map((m) => m.dex));
       expect(all, r.name).toHaveLength(90);
       expect(all.filter((d, i) => all.indexOf(d) !== i).map((d) => monByDex(d).name), r.name).toEqual([]);
@@ -138,12 +145,12 @@ describe('one board per region', () => {
 });
 
 describe('generation limits', () => {
-  it('Kanto stops at 151, Johto at 251, Hoenn at 386 and Sinnoh at 493', () => {
-    expect(REGIONS.map((r) => r.dex[1])).toEqual([151, 251, 386, 493]);
+  it('Kanto stops at 151, Johto at 251, Hoenn at 386, Sinnoh at 493 and Unova at 649', () => {
+    expect(REGIONS.map((r) => r.dex[1])).toEqual([151, 251, 386, 493, 649]);
   });
 
   it.each(HELD)('no CPU roster, star, starter or backup, goes past its region\'s generation (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, roster } of seats(r, held)) {
         for (const m of roster) expect(m.dex, `${t.name}: ${m.name}`).toBeLessThanOrEqual(r.dex[1]);
       }
@@ -153,10 +160,10 @@ describe('generation limits', () => {
 
 describe('later regions and earlier ones', () => {
   it.each(HELD)('later gyms roster earlier-region non-legendaries, and never another region\'s legendaries (%s)', (_, held) => {
-    for (const r of REGIONS.slice(1)) {
+    for (const r of DRAFTED.slice(1)) {
       const pool = cpuDraftPool(r).map((m) => m.dex);
       const rosters = seats(r, held).flatMap((s) => s.roster);
-      for (const earlier of REGIONS.slice(0, r.index)) {
+      for (const earlier of DRAFTED.slice(0, r.index)) {
         const from = (d: number) => d >= earlier.dex[0] && d <= earlier.dex[1];
         for (const m of POKEMON) if (from(m.dex)) expect(pool.includes(m.dex), `${r.name}: ${m.name}`).toBe(!isLegendary(m.dex));
         expect(rosters.some((m) => from(m.dex) && !isLegendary(m.dex)), `${r.name} drafts ${earlier.name}`).toBe(true);
@@ -173,7 +180,7 @@ describe('type first', () => {
     expect(brock.types).toEqual(['Rock']);
     expect(isOnType(monByDex(51), brock)).toBe(true); // Dugtrio
     expect(isOnType(monByDex(51), JOHTO.gyms[0])).toBe(false);
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const t of regionTeams(r)) {
         if (t.leader === 'Brock') continue;
         for (const m of POKEMON) expect(isOnType(m, t), `${t.name}: ${m.name}`).toBe(m.types.some((ty) => t.types.includes(ty)));
@@ -183,7 +190,7 @@ describe('type first', () => {
 
   it.each(HELD)('every gym and final starts at least three on type, star included (%s)', (_, held) => {
     expect(MIN_ON_TYPE).toBe(3);
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, five } of seats(r, held)) {
         expect(five.filter((m) => isOnType(m, t)).length, `${t.name}: ${five.map((m) => m.name)}`).toBeGreaterThanOrEqual(onTypeTarget(t.leader));
         expect(five.map((m) => m.dex), t.name).toContain(t.star);
@@ -192,7 +199,7 @@ describe('type first', () => {
   });
 
   it('starts these many on type against the 91 test team', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       expect(seats(r, TEAM).map(({ t, five }) => five.filter((m) => isOnType(m, t)).length), r.name).toEqual(ON_TYPE[r.name]);
     }
   });
@@ -205,7 +212,7 @@ describe('type first', () => {
   const legendsOf = (mons: readonly Mon[]) => mons.filter((m) => isLegendary(m.dex)).length;
 
   it.each(HELD)('starts off type only when no on-type card clears the floor and the margin (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const all = seats(r, held);
       for (const { t, five } of all.filter((s) => !STRENGTH_FIRST.includes(s.t.leader))) {
         for (const off of five.filter((m) => m.dex !== t.star && !isOnType(m, t))) {
@@ -228,7 +235,7 @@ describe('type first', () => {
   it.each(HELD)('a starter under the floor means no floor card was left at the position (%s)', (_, held) => {
     expect(STARTER_FLOOR).toBe(74);
     expect(ON_TYPE_MARGIN).toBe(8);
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const all = seats(r, held);
       for (const { t, five } of all) {
         for (const s of five) {
@@ -242,7 +249,7 @@ describe('type first', () => {
   });
 
   it.each(HELD)('no non-legendary left on the bench or the board beats a starter of its kind (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const all = seats(r, held);
       const worth = (m: Mon) => m.ovr + (m.dex >= r.dex[0] && m.dex <= r.dex[1] ? NATIVE_EDGE : 0);
       for (const { t, five } of all) {
@@ -258,7 +265,7 @@ describe('type first', () => {
   });
 
   it.each(HELD)('stronger teams pick first: no weaker team or leftover card beats a starter of its kind, legendaries included (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const all = seats(r, held);
       const worth = (m: Mon) => m.ovr + (m.dex >= r.dex[0] && m.dex <= r.dex[1] ? NATIVE_EDGE : 0);
       const stars = new Set(regionTeams(r).map((t) => t.star!));
@@ -285,7 +292,7 @@ describe('type first', () => {
   });
 
   it.each(HELD)('has a natural player at every position, so every team gets the lineup bonus (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, five } of seats(r, held)) {
         expect(new Set(five.map((m) => m.pos)).size, t.name).toBe(POSITIONS.length);
         expect(chemistry(five), t.name).toBe(2);
@@ -294,7 +301,7 @@ describe('type first', () => {
   });
 
   it.each(HELD)('the coach starts the five the team drafted (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, roster, five } of seats(r, held)) {
         expect(five.map((m) => m.dex).sort(), t.name).toEqual(roster.slice(0, 5).map((m) => m.dex).sort());
       }
@@ -318,12 +325,12 @@ describe('type first', () => {
   });
 
   it('may use an off-type legendary of the region', () => {
-    const off = REGIONS.flatMap((r) => seats(r, []).flatMap(({ t, five }) => five.filter((m) => isLegendary(m.dex) && m.dex !== t.star && !isOnType(m, t))));
+    const off = DRAFTED.flatMap((r) => seats(r, []).flatMap(({ t, five }) => five.filter((m) => isLegendary(m.dex) && m.dex !== t.star && !isOnType(m, t))));
     expect(off.length).toBeGreaterThan(0);
   });
 
   it('never goes past the legendary cap, and the user just takes the best', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const { t, roster } of seats(r, [])) expect(roster.filter((m) => isLegendary(m.dex)).length, t.name).toBeLessThanOrEqual(legendaryCap(t));
     }
     expect(cpuNext([monByDex(150), monByDex(121)], [])!.name).toBe('Mewtwo');
@@ -345,13 +352,13 @@ describe('the live draft', () => {
   };
 
   it('builds the same rosters as `regionRosters` when the user takes nothing', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       expect(live(r).picks.map((p) => p.map((m) => m.dex)), r.name).toEqual(regionRosters(r).map((p) => p.map((m) => m.dex)));
     }
   }, 30000);
 
   it('never repeats a Pokémon or takes the user\'s while the user grabs the gyms\' next targets', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const stars = regionTeams(r).map((t) => t.star!);
       const { picks, mine } = live(r, (sofar, held) => {
         const taken = new Set([...held, ...sofar.flat().map((m) => m.dex)]);
@@ -397,7 +404,7 @@ describe('the difficulty curve', () => {
     [...HELD, ['its own ten best held', [...cpuDraftPool(r)].sort((x, y) => y.ovr - x.ovr).slice(0, 10).map((m) => m.dex)]];
 
   it('gym 7 <= gym 8 <= the final in every region, whatever is held, its own ten best included', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const [label, held] of scenarios(r)) {
         const s = strengths(r, held);
         expect(s[7], `${r.name}, ${label}: ${s}`).toBeGreaterThanOrEqual(s[6]);
@@ -408,22 +415,22 @@ describe('the difficulty curve', () => {
   });
 
   it('against the test team, gym 6 <= gym 7 <= gym 8 <= the final', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const s = strengths(r, TEAM);
       expect(s.slice(5), r.name).toEqual([...s.slice(5)].sort((x, y) => x - y));
     }
   });
 
   it('against the test team, each region is a clear step above the one before at gyms 6, 7, 8 and the final', () => {
-    const all = REGIONS.map((r) => strengths(r, TEAM));
+    const all = DRAFTED.map((r) => strengths(r, TEAM));
     for (let i = 1; i < all.length; i++) {
-      for (const slot of [5, 6, 7, 8]) expect(all[i][slot], `${REGIONS[i].name}, slot ${slot}`).toBeGreaterThan(all[i - 1][slot]);
+      for (const slot of [5, 6, 7, 8]) expect(all[i][slot], `${DRAFTED[i].name}, slot ${slot}`).toBeGreaterThan(all[i - 1][slot]);
     }
   });
 
   // The late gyms are strong on the card, not just on the boost.
   it('against the test team, late card OVR never drops from gym 7 on and gyms 7, 8 and the final need little boost', () => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const late = seats(r, TEAM).slice(5);
       const cards = late.map((s) => strengthOf(s.five).total);
       expect(cards.slice(1), r.name).toEqual([...cards.slice(1)].sort((x, y) => x - y));
@@ -444,14 +451,14 @@ describe('the difficulty curve', () => {
   });
 
   it.each(HELD)('gyms 1-3 are at least 3 under every one of gyms 6-8 (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const s = strengths(r, held);
       expect(Math.min(...s.slice(5, 8)) - Math.max(...s.slice(0, 3)), `${r.name}: ${s}`).toBeGreaterThanOrEqual(3);
     }
   });
 
   it.each(HELD)('gym 7, gym 8 and the final opponent are the hardest; the final tops gym 8 or is within 1 (%s)', (_, held) => {
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       const s = strengths(r, held);
       expect(Math.min(...s.slice(6)), `${r.name}: ${s}`).toBeGreaterThanOrEqual(Math.max(...s.slice(0, 6)));
       expect(s[8], `${r.name}: ${s}`).toBeGreaterThanOrEqual(s[7]);
@@ -468,10 +475,10 @@ describe('the difficulty curve', () => {
 
   // Not the rows that hold legendaries: they are native to one region each, so holding them weakens only that region.
   it.each(HELD.slice(0, 3))('each region is harder than the one before, early, late and at the final (%s)', (_, held) => {
-    const all = REGIONS.map((r) => strengths(r, held));
+    const all = DRAFTED.map((r) => strengths(r, held));
     for (let i = 1; i < all.length; i++) {
       const [prev, next] = [all[i - 1], all[i]];
-      const where = `${REGIONS[i].name}: ${prev} then ${next}`;
+      const where = `${DRAFTED[i].name}: ${prev} then ${next}`;
       expect(mean(next), where).toBeGreaterThan(mean(prev));
       // Early gyms may only draw level.
       expect(mean(next.slice(0, 3)), where).toBeGreaterThanOrEqual(mean(prev.slice(0, 3)));
@@ -483,13 +490,13 @@ describe('the difficulty curve', () => {
   });
 
   it.each(HELD)('each region is harder than the one before on average (%s)', (_, held) => {
-    const means = REGIONS.map((r) => mean(strengths(r, held)));
+    const means = DRAFTED.map((r) => mean(strengths(r, held)));
     for (let i = 1; i < means.length; i++) expect(means[i], `${means}`).toBeGreaterThan(means[i - 1]);
   });
 
   it('boosts are whole numbers from 0 to the cap', () => {
     expect(MAX_BOOST).toBe(17);
-    for (const r of REGIONS) {
+    for (const r of DRAFTED) {
       for (const t of regionTeams(r)) expect(Number.isInteger(t.boost) && t.boost >= 0 && t.boost <= MAX_BOOST, t.name).toBe(true);
     }
   });

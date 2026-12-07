@@ -1,4 +1,4 @@
-import { EVOLUTIONS, RATING_LABELS, isRetired, monByDex, positionWeights, withBonus, type Mon, type PokeType, type Ratings } from '../data/pokemon';
+import { EVOLUTIONS, POKEMON, RATING_LABELS, isRetired, monByDex, positionWeights, withBonus, type Mon, type PokeType, type Ratings } from '../data/pokemon';
 import { kingKabutoCard } from '../kabuto/king';
 import { Game } from '../game/game';
 import { courtFor, userCourt } from '../data/courts';
@@ -13,7 +13,7 @@ import { lineupWithStar, starOf } from './kantoDraft';
 import { gymRosters } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
 import { FINAL_STRENGTH_BONUS, finalMon } from './difficulty';
-import { GYMS_REV, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, inPool, nextRegion, openRegionIds, regionById, regionTeams, type LeagueTeam, type RegionDef } from './regions';
+import { GYMS_REV, KANTO, KANTO_RETURN_BUMP, REGIONS, SINNOH, UNOVA, inPool, nextRegion, openRegionIds, regionById, regionTeams, type LeagueTeam, type RegionDef } from './regions';
 
 const SAVE_KEY = 'pokejam.franchise.v1';
 /** XP needed to go from `level` to the next one; each level costs a bit more. */
@@ -384,13 +384,14 @@ function signCpuRosters(f: Franchise, old: readonly FTeam[], rosters: readonly M
 /**
  * Old saves hold CPU teams from an earlier design (Brock could be starting Mewtwo, gyms were drafted around the user). A
  * save below `GYMS_REV` reloads its current region's eight gyms and final opponent once, with their fixed rosters and
- * boosts (lowered as well as raised; Kanto adds the return bump after a Sinnoh title). The user's team is never
+ * boosts (lowered as well as raised; Kanto adds the return bump after a Sinnoh or Unova title). The user's team is never
  * touched. It runs once per revision, so later trades and rookie picks stick.
  */
 function repairCpuTeams(f: Franchise): void {
   if ((f.gymsRev ?? 0) >= GYMS_REV) return;
   const region = regionOf(f);
-  const returned = region.id === KANTO.id && (f.titles ?? []).some((t) => t.regionId === SINNOH.id);
+  // A Sinnoh title counts too: before Unova, Sinnoh was the region whose title sent the league back to Kanto.
+  const returned = region.id === KANTO.id && (f.titles ?? []).some((t) => t.regionId === SINNOH.id || t.regionId === UNOVA.id);
   const defs = regionTeams(region);
   const cpu = f.teams.flatMap((t) => {
     const i = t.human ? -1 : defs.findIndex((d) => (d.elite ? t.elite : d.gym === t.gym));
@@ -504,10 +505,10 @@ export function gymBadgeCount(f: Franchise): number {
 /** The user's team won this season's title (the final is over). */
 export const wonTitle = (f: Franchise) => f.phase === 'done' && f.champion === 0 && !!f.teams[0]?.human;
 
-/** The last region in the unlock order (Sinnoh): the one whose championship closes the cycle. */
+/** The last region in the unlock order (Unova): the one whose championship closes the cycle. */
 const LAST_REGION = REGIONS[REGIONS.length - 1];
 
-/** A championship by the user's team in the last region (Sinnoh). The next season returns to Kanto. A loss does not. */
+/** A championship by the user's team in the last region (Unova). The next season returns to Kanto. A loss does not. */
 export const shouldReturnToKanto = (f: Franchise) => regionOf(f).id === LAST_REGION.id && wonTitle(f);
 
 const addRecord = (list: RegionRecord[], regionId: string, season: number) => {
@@ -637,6 +638,22 @@ function seatRegion(f: Franchise, r: RegionDef, bump: readonly number[] = []) {
 }
 
 /**
+ * Adds the region's Pokémon that this save has never had (not on any team, not in free agency, not released into it) to
+ * free agency, by dex. This is what a region added after a franchise was created does in place of the creation-time
+ * seeding (`RegionDef.lateFreeAgents`); the region's already-open Pokémon were in the save all along.
+ */
+function addRegionFreeAgents(f: Franchise, r: RegionDef): void {
+  const have = new Set(Object.values(f.players).map((p) => p.dex));
+  let n = Object.keys(f.players).reduce((a, k) => Math.max(a, /^p\d+$/.test(k) ? Number(k.slice(1)) + 1 : a), 0);
+  for (const m of POKEMON) {
+    if (m.dex < r.dex[0] || m.dex > r.dex[1] || have.has(m.dex)) continue;
+    const uid = `p${n++}`;
+    f.players[uid] = { uid, dex: m.dex, level: 1, xp: 0, bonus: {}, stats: emptyStats(), ovrStart: m.ovr };
+    f.freeAgents.push(uid);
+  }
+}
+
+/**
  * Moves the league to an unlocked region at the start of a season. The user's team keeps everything (id, players,
  * levels, lineup, name and colors). The old CPU players join free agency and the region's teams come in with their
  * fixed rosters. Schedule and records start over; history, titles and awards stay.
@@ -646,6 +663,7 @@ export function enterRegion(f: Franchise, id: string): boolean {
   const r = st.next;
   if (!r || r.id !== id || !st.canEnter) return false;
   const from = regionOf(f);
+  if (r.lateFreeAgents) addRegionFreeAgents(f, r);
   seatRegion(f, r);
   f.week = 1;
   f.games = schedule(f.teams.length, false);
@@ -928,14 +946,14 @@ function computeAwards(f: Franchise): Award[] {
 }
 
 /**
- * The return to Kanto after a Sinnoh title: the Kanto teams take their fixed rosters like any region's
+ * The return to Kanto after an Unova title: the Kanto teams take their fixed rosters like any region's
  * (`seatRegion`), with the return bump on their boosts. Old CPU players become free agents and keep their levels.
  */
 export function bringBackKanto(f: Franchise): void {
   seatRegion(f, KANTO, KANTO_RETURN_BUMP);
 }
 
-/** Same rosters and levels, fresh schedule and records. A title in the last region (Sinnoh) first brings the league back to Kanto. */
+/** Same rosters and levels, fresh schedule and records. A title in the last region (Unova) first brings the league back to Kanto. */
 export function nextSeason(f: Franchise) {
   const cycle = shouldReturnToKanto(f);
   const leaving = regionOf(f).name;

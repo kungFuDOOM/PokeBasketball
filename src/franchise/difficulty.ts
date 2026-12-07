@@ -10,16 +10,16 @@ export const FINAL_MIN = 96;
 export const FINAL_MAX = 98;
 
 /**
- * By league index (Kanto, Johto, Hoenn, Sinnoh): the card OVR from which a final player is rated one above
+ * By league index (Kanto, Johto, Hoenn, Sinnoh, Unova): the card OVR from which a final player is rated one above
  * `FINAL_MIN`, and from which they are rated `FINAL_MAX`. Everyone else is rated `FINAL_MIN`.
  */
-export const FINAL_STEPS: readonly (readonly [number, number])[] = [[92, 94], [92, 94], [90, 93], [90, 92]];
+export const FINAL_STEPS: readonly (readonly [number, number])[] = [[92, 94], [92, 94], [90, 93], [90, 92], [88, 90]];
 
 /**
  * By league index: the final team's own lineup bonus, on top of its `boost`. It counts in Game strength and in play but not
  * on the player cards, and puts each final 1-3 above its league's strongest gym (Kanto's also covers the return to Kanto).
  */
-export const FINAL_STRENGTH_BONUS: readonly number[] = [5, 7, 8, 8];
+export const FINAL_STRENGTH_BONUS: readonly number[] = [5, 7, 8, 8, 10];
 
 export function finalRating(league: number, ovr: number): number {
   const [mid, top] = FINAL_STEPS[league];

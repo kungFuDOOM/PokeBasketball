@@ -85,6 +85,26 @@ export const GYM_ROSTERS: Readonly<Record<string, readonly (readonly number[])[]
     // Aaron · Bertha · Flint · Lucian · Champion Cynthia: Garchomp, Palkia, Starmie, Dragonite, Azelf, Metagross, Blastoise, Feraligatr, Porygon-Z, Rapidash
     [445, 484, 121, 149, 482, 376, 9, 160, 474, 78],
   ],
+  unova: [
+    // Cilan · Chili · Cress: Emboar, Serperior, Simisage, Whimsicott, Heatmor, Samurott, Darmanitan, Simipour, Simisear, Virizion
+    [500, 497, 512, 547, 631, 503, 555, 516, 514, 640],
+    // Lenora: Braviary, Meloetta, Cinccino, Bouffalant, Stoutland, Unfezant, Sawsbuck, Watchog, Audino, Tranquill
+    [628, 648, 573, 626, 508, 521, 586, 505, 531, 520],
+    // Burgh: Accelgor, Genesect, Crustle, Volcarona, Leavanny, Scolipede, Escavalier, Durant, Whirlipede, Karrablast
+    [617, 649, 558, 637, 542, 545, 589, 632, 544, 588],
+    // Elesa: Thundurus, Zebstrika, Eelektross, Galvantula, Emolga, Stunfisk, Eelektrik, Blitzle, Joltik, Tynamo
+    [642, 523, 604, 596, 587, 618, 603, 522, 595, 602],
+    // Clay: Landorus, Golurk, Krookodile, Excadrill, Seismitoad, Palpitoad, Krokorok, Drilbur, Sandile, Golett
+    [645, 623, 553, 530, 537, 536, 552, 529, 551, 622],
+    // Skyla: Tornadus, Archeops, Mandibuzz, Gyarados, Sigilyph, Swoobat, Swanna, Archen, Woobat, Rufflet
+    [641, 567, 630, 130, 561, 528, 581, 566, 527, 627],
+    // Brycen: Kyurem, Cryogonal, Vanilluxe, Beartic, Vanillish, Vanillite, Cubchoo, Glaceon, Weavile, Mamoswine
+    [646, 615, 584, 614, 583, 582, 613, 471, 461, 473],
+    // Drayden: Haxorus, Reshiram, Garchomp, Kingdra, Axew, Druddigon, Fraxure, Zweilous, Deino, Salamence
+    [612, 643, 445, 230, 610, 621, 611, 634, 633, 373],
+    // Shauntal · Marshal · Grimsley · Caitlin · Champion Iris: Hydreigon, Victini, Keldeo, Conkeldurr, Zekrom, Chandelure, Bisharp, Mienshao, Cofagrigus, Scrafty
+    [635, 494, 647, 534, 644, 609, 625, 620, 563, 560],
+  ],
 };
 
 /** `region`'s nine CPU rosters, in the order of `regionTeams`. */

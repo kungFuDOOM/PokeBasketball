@@ -1,4 +1,4 @@
-// Small inline SVG badges for the badge case. Shapes and colors nod to the Kanto, Johto, Hoenn and Sinnoh badges.
+// Small inline SVG badges for the badge case. Shapes and colors nod to the Kanto, Johto, Hoenn, Sinnoh and Unova badges.
 
 const shapes: Record<string, string> = {
   Boulder: `<polygon points="12,3 28,3 37,12 37,28 28,37 12,37 3,28 3,12" fill="#8d939c" stroke="#4b5058" stroke-width="2"/>
@@ -68,6 +68,23 @@ const shapes: Record<string, string> = {
     <path d="M12 6 L20 24 L28 6 M20 6 V30" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   Beacon: `<circle cx="20" cy="20" r="16" fill="#f2cf2f" stroke="#6a5400" stroke-width="2"/>
     <path d="M23 6 L12 22 H19 L16 34 L29 17 H21z" fill="#fff6c2" stroke="#6a5400" stroke-width="1.4" stroke-linejoin="round"/>`,
+  // Unova.
+  Trio: `<circle cx="20" cy="20" r="16" fill="#e9e4d4" stroke="#4a4535" stroke-width="2"/>
+    <circle cx="20" cy="12" r="5.5" fill="#58b870" stroke="#1a4a2a" stroke-width="1.4"/><circle cx="13" cy="25" r="5.5" fill="#e8622c" stroke="#6a2810" stroke-width="1.4"/><circle cx="27" cy="25" r="5.5" fill="#3f9bd6" stroke="#0d3a5c" stroke-width="1.4"/>`,
+  Basic: `<polygon points="20,3 35,12 35,28 20,37 5,28 5,12" fill="#c7b497" stroke="#4d4231" stroke-width="2"/>
+    <path d="M13 14 H27 M13 20 H27 M13 26 H27" stroke="#fff6e2" stroke-width="2.6" stroke-linecap="round"/>`,
+  Insect: `<circle cx="20" cy="20" r="16" fill="#b4cf3c" stroke="#3d4a10" stroke-width="2"/>
+    <ellipse cx="20" cy="22" rx="5" ry="8" fill="#3d4a10"/><path d="M20 14 L12 6 M20 14 L28 6 M15 21 L7 24 M25 21 L33 24 M16 28 L10 34 M24 28 L30 34" stroke="#3d4a10" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+  Bolt: `<rect x="4" y="4" width="32" height="32" rx="9" fill="#f4b83a" stroke="#6a4a06" stroke-width="2"/>
+    <path d="M23 6 L11 22 H19 L16 34 L30 16 H21z" fill="#fff4c6" stroke="#6a4a06" stroke-width="1.4" stroke-linejoin="round"/>`,
+  Quake: `<polygon points="3,34 12,10 18,22 24,6 37,34" fill="#c29a5c" stroke="#4d3818" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 34 L16 26 L21 30 L27 22 L32 34" fill="none" stroke="#f3ddb2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  Jet: `<circle cx="20" cy="20" r="16" fill="#4f8fe0" stroke="#0e2d5c" stroke-width="2"/>
+    <path d="M6 22 L20 8 L34 22 L26 22 L20 32 L14 22z" fill="#e4f0ff" stroke="#0e2d5c" stroke-width="1.4" stroke-linejoin="round"/>`,
+  Freeze: `<polygon points="20,3 33,10 33,30 20,37 7,30 7,10" fill="#c3d4ff" stroke="#2c3a78" stroke-width="2"/>
+    <path d="M20 8 V32 M10 14 L30 26 M30 14 L10 26" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#2c3a78"/>`,
+  Legend: `<path d="M20 3 C28 8 37 12 35 22 C33 31 26 36 20 37 C14 36 7 31 5 22 C3 12 12 8 20 3z" fill="#8a46d6" stroke="#2a1050" stroke-width="2"/>
+    <path d="M12 26 L16 14 L20 21 L24 14 L28 26z" fill="#f3e6ff" stroke="#2a1050" stroke-width="1.4" stroke-linejoin="round"/>`,
   /** Any badge without its own design: a plain medal, never mistaken for the Elite emblem. */
   Neutral: `<circle cx="20" cy="20" r="16" fill="#9aa3ad" stroke="#4d555e" stroke-width="2"/>
     <circle cx="20" cy="20" r="9" fill="none" stroke="#e3e7eb" stroke-width="2"/>`,

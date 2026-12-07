@@ -15,7 +15,7 @@ import { RANKED_PRESETS } from '../multiplayer/ranked/presets';
 import { kantoRosters, lineupWithStar } from './kantoDraft';
 import { GYM_ROSTERS } from './gymRosters';
 import { RANKED_MAX_OVR } from '../multiplayer/shared/roster';
-import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, inPool, nextRegion, openRegionIds, poolMons, regionTeams } from './regions';
+import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, inPool, nextRegion, openRegionIds, poolMons, regionTeams } from './regions';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -167,8 +167,9 @@ describe('region data', () => {
     expect(nextRegion(KANTO)).toBe(JOHTO);
     expect(nextRegion(JOHTO)).toBe(HOENN);
     expect(nextRegion(HOENN)).toBe(SINNOH);
-    expect(nextRegion(SINNOH)).toBeUndefined();
-    expect(REGIONS.map((r) => r.id)).toEqual(['kanto', 'johto', 'hoenn', 'sinnoh']);
+    expect(nextRegion(SINNOH)).toBe(UNOVA);
+    expect(nextRegion(UNOVA)).toBeUndefined();
+    expect(REGIONS.map((r) => r.id)).toEqual(['kanto', 'johto', 'hoenn', 'sinnoh', 'unova']);
   });
 
   it('Johto: Falkner to Clair with the canonical badges, then the Johto Elite Four & Champion Lance', () => {
