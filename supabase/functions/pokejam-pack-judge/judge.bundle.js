@@ -1515,7 +1515,13 @@ var ROWS = [
   // and Zekrom 92, Kyurem 91, level with Kyogre and Groudon. Positions are as generated.
   [643, "Reshiram", ["Dragon", "Fire"], "C", 77, 92, 90, 84, 82, 90, 88, 81],
   [644, "Zekrom", ["Dragon", "Electric"], "C", 77, 82, 92, 76, 84, 90, 90, 76],
-  [646, "Kyurem", ["Dragon", "Ice"], "C", 80, 88, 90, 77, 82, 86, 90, 78]
+  [646, "Kyurem", ["Dragon", "Ice"], "C", 80, 88, 90, 77, 82, 86, 90, 78],
+  // Unova starter finals, same recipe as the Sinnoh lines: pushed toward the Kanto finals but under Charizard (91) and
+  // Venusaur and Blastoise (88). Roles are unchanged: Serperior's speed stays under 92 and Samurott's inside under 88, or
+  // archetype() would relabel them. Basics and middle stages stay as generated.
+  [497, "Serperior", ["Grass"], "C", 91, 75, 80, 77, 88, 89, 76, 82],
+  [500, "Emboar", ["Fire", "Fighting"], "PF", 68, 81, 98, 69, 78, 71, 89, 69],
+  [503, "Samurott", ["Water"], "PF", 72, 84, 87, 73, 84, 77, 85, 72]
 ];
 var RETIRED_ROWS = [
   [658, "Greninja", ["Water", "Dark"], "SG", 94, 88, 78, 80, 82, 55, 58, 88],

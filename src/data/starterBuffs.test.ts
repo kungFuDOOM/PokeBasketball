@@ -137,3 +137,37 @@ describe('Johto and Hoenn starter buffs', () => {
     expect(monByDex(6).ovr).toBeGreaterThan(monByDex(257).ovr);
   });
 });
+
+describe('Unova starter finals', () => {
+  const FINALS: Record<number, Card> = {
+    497: { pos: 'C', role: 'Hustle Big', ovr: 86, r: rate(91, 75, 80, 77, 88, 89, 76, 82) },
+    500: { pos: 'PF', role: 'Post Scorer', ovr: 87, r: rate(68, 81, 98, 69, 78, 71, 89, 69) },
+    503: { pos: 'PF', role: 'Hustle Big', ovr: 86, r: rate(72, 84, 87, 73, 84, 77, 85, 72) },
+  };
+  const UNCHANGED: Record<number, Card> = {
+    495: { pos: 'PG', role: 'Role Player', ovr: 57, r: rate(62, 58, 56, 56, 64, 48, 50, 59) },
+    496: { pos: 'PG', role: 'Role Player', ovr: 67, r: rate(73, 64, 64, 64, 72, 60, 59, 67) },
+    498: { pos: 'SG', role: 'Role Player', ovr: 54, r: rate(52, 57, 64, 52, 61, 44, 57, 53) },
+    499: { pos: 'SF', role: 'Role Player', ovr: 66, r: rate(57, 66, 79, 58, 67, 54, 71, 59) },
+    501: { pos: 'SG', role: 'Role Player', ovr: 56, r: rate(52, 63, 61, 54, 60, 43, 53, 54) },
+    502: { pos: 'SG', role: 'Role Player', ovr: 66, r: rate(60, 70, 71, 61, 67, 54, 64, 62) },
+  };
+
+  it('lands the finals on the tuned ratings and leaves the earlier stages alone', () => {
+    for (const [dex, want] of Object.entries({ ...FINALS, ...UNCHANGED })) {
+      const m = monByDex(Number(dex));
+      expect(m.pos, m.name).toBe(want.pos);
+      expect(m.r, m.name).toEqual(want.r);
+      expect(m.ovr, m.name).toBe(want.ovr);
+      expect(overall(m.pos, m.r), m.name).toBe(want.ovr);
+      expect(m.archetype, m.name).toBe(want.role);
+    }
+  });
+
+  it('keeps each final above its middle stage and under Charizard', () => {
+    for (const d of [497, 500, 503]) {
+      expect(monByDex(d).ovr, String(d)).toBeGreaterThan(monByDex(d - 1).ovr);
+      expect(monByDex(d).ovr, String(d)).toBeLessThan(monByDex(6).ovr);
+    }
+  });
+});
