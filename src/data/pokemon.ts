@@ -297,6 +297,11 @@ const ROWS: Row[] = [
   // Suicune was generated too. It stays a center and a rim protector, leaning on defense and passing, level
   // with Raikou and Entei.
   [245, 'Suicune', ['Water'], 'C', 80, 74, 78, 82, 84, 92, 85, 74],
+  // Unova legendary dragons, held under the Sinnoh ladder (generated ratings had Zekrom at 99 and Kyurem at 97): Reshiram
+  // and Zekrom 92, Kyurem 91, level with Kyogre and Groudon. Positions are as generated.
+  [643, 'Reshiram', ['Dragon', 'Fire'], 'C', 77, 92, 90, 84, 82, 90, 88, 81],
+  [644, 'Zekrom', ['Dragon', 'Electric'], 'C', 77, 82, 92, 76, 84, 90, 90, 76],
+  [646, 'Kyurem', ['Dragon', 'Ice'], 'C', 80, 88, 90, 77, 82, 86, 90, 78],
 ];
 
 /**
@@ -365,8 +370,8 @@ function buildMon([dex, name, types, pos, spd, sht, ins, pas, def, blk, reb, hnd
 const HAND = new Set(ROWS.map((r) => r[0]));
 
 /**
- * The draft pool: every Gen 1-4 Pokémon plus favorites from Gen 5 and a few requested later picks (Tyrantrum,
- * Tinkaton). Franchises hold back locked regions (`franchise/regions.ts`). Hand-tuned rows win over generated ones.
+ * The draft pool: every Gen 1-5 Pokémon plus a few requested later picks (Tyrantrum, Tinkaton). Franchises hold back
+ * locked regions and the Gen 5 Pokémon added after them (`franchise/regions.ts`). Hand-tuned rows win over generated ones.
  */
 export const POKEMON: Mon[] = [...ROWS, ...GENERATED_ROWS.filter((r) => !HAND.has(r[0]))]
   .sort((a, b) => a[0] - b[0])

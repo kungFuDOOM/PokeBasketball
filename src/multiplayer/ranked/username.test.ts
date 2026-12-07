@@ -70,6 +70,11 @@ describe('profanity filter', () => {
     }
   });
 
+  it('allows the Pokémon Cofagrigus but not the slur in it or around it', () => {
+    for (const n of ['cofagrigus', 'COFAGRIGUS', 'Cofagrigus', 'Cofagrigus_9']) expect(checkUsername(n), n).toBeNull();
+    for (const n of ['fag', 'Fag', 'faggot', 'xfagx', 'cofag', 'fagrigus', 'cofagrigusfag', 'fag_cofagrigus', 'Cofa_faggot']) expect(checkUsername(n), n).toBe('profanity');
+  });
+
   it('no Pokémon name or common trainer name trips the filter', () => {
     for (const p of POKEMON) {
       const n = p.name.replace(/[^A-Za-z0-9]/g, '');

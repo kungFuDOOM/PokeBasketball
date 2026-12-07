@@ -168,6 +168,12 @@ describe('client and server filters agree', () => {
     expect(by('impersonation_allow')).toEqual(FILTER.impersonationAllow);
   });
 
+  it('the server lets Cofagrigus through and still blocks the slur around it', async () => {
+    const t = await testDb();
+    for (const n of ['Cofagrigus', 'cofagrigus', 'COFAGRIGUS']) expect((await t.sql('select public.pokejam_name_check($1) as r', [n]))[0].r ?? null, n).toBeNull();
+    for (const n of ['fag', 'faggot', 'xfagx', 'cofagrigusfag']) expect((await t.sql('select public.pokejam_name_check($1) as r', [n]))[0].r, n).toBe('profanity');
+  });
+
   it('the mild regex matches on both sides', async () => {
     const t = await testDb();
     for (const term of FILTER.mild) {
