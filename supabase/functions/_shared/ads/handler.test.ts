@@ -18,7 +18,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const DIR = new URL('../../../migrations/', import.meta.url);
 const MIGRATIONS = readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(new URL(f, DIR), 'utf8'));
-const MINT = 'GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump';
+const MINT = 'HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3';
 const OTHER_MINT = 'So11111111111111111111111111111111111111112';
 const FRIEND_ACCOUNT = 'BSmgKqfYR6ChrxHn7HkkYbZwbDq5E8ZfUJxcwGCNTP4w';
 const MY_ACCOUNT = '6PsAwuinQkKqTXwSSzJ8rV7efJRMkz3zweDgirpaA8QR';

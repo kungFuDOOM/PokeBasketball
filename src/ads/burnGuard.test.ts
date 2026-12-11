@@ -4,7 +4,7 @@ import { base64Encode } from '../../supabase/functions/_shared/pack/bytes.ts';
 import { exactTokens, tokens } from './api';
 import { BurnGuardError, burnNeeded, checkBurnTransaction } from './burnGuard';
 
-const MINT = 'GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump';
+const MINT = 'HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3';
 const OWNER = 'DfKMpBEoYMWnkzGvfVQnHVQhQ2uuLvpwqUDzy45BfUBf';
 const ACCOUNT = '6PsAwuinQkKqTXwSSzJ8rV7efJRMkz3zweDgirpaA8QR';
 const OTHER = 'A4ahkivAG4NoZAE8Sy4qv8nn2DU9yoXRQcttuCeGtTJv';
