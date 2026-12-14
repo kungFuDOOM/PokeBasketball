@@ -4,6 +4,7 @@ import { badgeSvg } from '../ui/badges';
 import { IDEAL_RELEASE, type Game } from './game';
 import { drawLedBoard } from './ledBoard';
 import { SPOT_R, laneArrow, laneDashOffset, markerPulse, zonePoly, type CourtPt } from './markers';
+import { SpecialFx, type FxView } from './specialFx';
 import { getSprite } from './sprites';
 import { BALL_R, COURT_L, COURT_W, HOOP_Y, RIM_R, RIM_Z, clamp, rand, type GameEvent, type Marker, type Player, type ShotZone } from './types';
 
@@ -50,6 +51,9 @@ export class Renderer {
   ads: () => BoardAd[] = boardAds;
   private crowd: HTMLCanvasElement[] = [];
   private particles: Particle[] = [];
+  /** Special move effects (src/game/specialFx.ts), and the camera they're drawn through. */
+  private fx = new SpecialFx();
+  private fxView: FxView = { projectInto: (out, x, y, z) => this.projectInto(out, x, y, z), floorTop: Y_FAR, depthPx: DEPTH_PX };
   private flash = 0;
   private hype = 0;
   private meterGhost = { v: 0, w: 0, t: 0, p: null as Player | null };
@@ -83,9 +87,16 @@ export class Renderer {
   }
 
   private proj(x: number, y: number, z = 0): Pt {
+    return this.projectInto({ x: 0, y: 0, s: 0 }, x, y, z);
+  }
+
+  private projectInto(out: Pt, x: number, y: number, z: number): Pt {
     const d = y / COURT_W;
     const s = S_FAR + (S_NEAR - S_FAR) * d;
-    return { x: VW / 2 + (x - this.camX) * s, y: Y_FAR + (Y_NEAR - Y_FAR) * d - z * s * 0.95, s };
+    out.x = VW / 2 + (x - this.camX) * s;
+    out.y = Y_FAR + (Y_NEAR - Y_FAR) * d - z * s * 0.95;
+    out.s = s;
+    return out;
   }
 
   private buildCrowd(frame: number, home: string[]): HTMLCanvasElement {
@@ -154,11 +165,9 @@ export class Renderer {
       } else if (e.kind === 'block' || e.kind === 'steal') {
         this.burst(g.ball.x, g.ball.y, g.ball.z, 10, ['#ffffff', '#ffcb05'], 6);
       } else if (e.kind === 'special') {
-        const p = e.player;
         this.flash = 0.12;
-        const k = p.mon.special;
-        const col = k === 'freeze' ? ['#96d9d6', '#ffffff'] : k === 'quake' ? ['#e2bf65', '#8a6a3a'] : k === 'phase' ? ['#735797', '#c9b6ff'] : ['#ffcb05', '#ffffff'];
-        this.burst(p.x, p.y, 3, 30, col, 12);
+        this.fx.calm = this.calm;
+        this.fx.cast(e.player, e.hits);
       } else if (e.kind === 'shove' && e.ok) {
         this.burst(e.victim.x, e.victim.y, 4, 10, ['#ffffff', '#ff6b6b'], 7);
       }
@@ -187,8 +196,12 @@ export class Renderer {
     const target = this.camTarget ?? clamp(g.focusX(), 21, COURT_L - 21);
     this.camX += (target - this.camX) * Math.min(1, dt * 3.5);
 
+    this.fx.calm = this.calm;
+    this.fx.update(g.paused ? 0 : dt, g.players);
+
     ctx.save();
     if (g.shake > 0) ctx.translate(Math.round(rand(-1, 1) * g.shake * 3), Math.round(rand(-1, 1) * g.shake * 3));
+    else ctx.translate(this.fx.shakeX, this.fx.shakeY);
 
     if (!this.court) this.useCourt(g.cfg.court ?? courtFor(g.teams[0]));
     this.drawArena(ctx);
@@ -200,6 +213,8 @@ export class Renderer {
     for (const p of g.players) this.shadow(ctx, p.x, p.y, p.z, 1.1 * p.size);
     const b = g.ball;
     this.shadow(ctx, b.x, b.y, b.z, 0.6);
+    // Special move splashes are floor paint too: everyone stands on top of them.
+    this.fx.drawGround(ctx, this.fxView);
 
     const items: { y: number; draw: () => void }[] = [];
     for (const p of g.players) items.push({ y: p.y, draw: () => this.drawPlayer(ctx, g, p) });
@@ -210,6 +225,7 @@ export class Renderer {
     for (const it of items) it.draw();
 
     this.updateParticles(ctx, g, dt);
+    this.fx.drawAir(ctx, this.fxView);
     this.drawMeter(ctx, g, dt);
     this.drawJumpMeter(ctx, g, dt);
     this.drawUserMarker(ctx, g);
@@ -669,7 +685,9 @@ export class Renderer {
       ctx.fillRect(Math.round(p.x), Math.round(p.y), s, s);
     }
     ctx.globalAlpha = 1;
-    this.particles = live.length > 400 ? live.slice(-400) : live;
+    // One 400-particle budget, shared with the special move bursts.
+    const cap = 400 - this.fx.liveParticles;
+    this.particles = live.length > cap ? live.slice(-cap) : live;
   }
 
   private drawMeter(ctx: CanvasRenderingContext2D, g: Game, dt: number) {
