@@ -689,8 +689,13 @@ export class Renderer {
     ctx.fillRect(x - 1, y - 1, 7, h + 2);
     const lo = clamp(IDEAL_RELEASE - m.w, 0, 1);
     const hi = clamp(IDEAL_RELEASE + m.w, 0, 1);
-    ctx.fillStyle = '#2f3560';
+    // Timing zones, matching releaseShot's grades: red (early/late), yellow (good), green (perfect).
+    ctx.fillStyle = '#e8352b';
     ctx.fillRect(x, y, 5, h);
+    const goodTop = Math.round(y + h - clamp(IDEAL_RELEASE + m.w * 2.3, 0, 1) * h);
+    const goodBottom = Math.round(y + h - clamp(IDEAL_RELEASE - m.w * 2.3, 0, 1) * h);
+    ctx.fillStyle = '#ffd21f';
+    ctx.fillRect(x, goodTop, 5, goodBottom - goodTop);
     ctx.fillStyle = '#21d07a';
     ctx.fillRect(x, Math.round(y + h - hi * h), 5, Math.max(1, Math.round((hi - lo) * h)));
     const v = clamp(m.v, 0, 1.1);
