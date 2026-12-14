@@ -110,7 +110,7 @@ Prices and the number of spots (`ad_spots`, default 3) change with one `update p
 6. **Vercel `pokejam-test`:** `VITE_MODE_ADS=true`. This adds Courtside Ads to the title screen, the page at `#advertise`, and booked ads on every court.
 
 **Mainnet, only on kungFuDOOM's OK:** (this is the devnet function's own switch. The live site doesn't use it: it uses `pokejam-ads-live`, below.)
-- Set `ADS_CLUSTER=mainnet-beta` and `ADS_ALLOW_MAINNET=approved-by-kungfudoom`. The mint is then always the official $PJAM, `GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump` (Token-2022), and the faucet is off whatever is set.
+- Set `ADS_CLUSTER=mainnet-beta` and `ADS_ALLOW_MAINNET=approved-by-kungfudoom`. The mint is then always the official $PJAM, `HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3` (Token-2022), and the faucet is off whatever is set.
 - Use a paid RPC (`ADS_RPC_URL`): the public mainnet RPC rate-limits the history lookups.
 - Set prices for the token's market at the time.
 
@@ -137,7 +137,7 @@ More detail, including the open questions, is in `docs/ads-live.md`.
 | --- | --- | --- |
 | `ADS_ALLOW_MAINNET` | required on mainnet | Must be exactly `true`. Anything else, such as `TRUE`, ` true`, `1` or the devnet function's approval phrase, and the function refuses to start. |
 | `ADS_LIVE_CLUSTER` | optional | `devnet` runs this function against devnet (for a staging copy). Anything else, or unset, means `mainnet-beta`. This is the live counterpart of `ADS_CLUSTER`, which stays the devnet function's own and doesn't affect this one. |
-| `ADS_PJAM_MINT` | optional on mainnet | The token burned. It defaults to the official $PJAM, `GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump`. It must be a valid address, and the mint must have 6 decimals. It's required on a devnet staging copy, which has no default. |
+| `ADS_PJAM_MINT` | optional on mainnet | The token burned. It defaults to the official $PJAM, `HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3`. It must be a valid address, and the mint must have 6 decimals. It's required on a devnet staging copy, which has no default. |
 | `ADS_USDC_RECEIVER` | optional | The wallet paid in USDC. It defaults to kungfudoom.sns, `FPwoDYkHTFef4Fg45o1wzReXiVoYGP6KXEgRyfqqBpyk`. Changing it also needs a client rebuild, because the page refuses to sign a transfer to any other receiver than `USDC_RECEIVER` in `_shared/ads/usdc-chain.ts`. The payment must land in that wallet's USDC associated token account. The USDC mint is never configurable: on mainnet it is Circle's `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`. |
 | `ADS_LIVE_RPC_URL` | strongly advised | A paid mainnet RPC. The public one rate-limits history lookups. All chain reads happen here; the browser never calls an RPC. |
 | `ADS_LIVE_ALLOWED_ORIGINS` | advised | `https://pokejam.xyz` (comma-separated exact origins). If it's empty, any origin may call. |

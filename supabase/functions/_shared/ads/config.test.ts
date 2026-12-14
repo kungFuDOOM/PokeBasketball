@@ -13,7 +13,7 @@ describe('ads config', () => {
     expect(() => from({ ADS_CLUSTER: 'mainnet-beta' })).toThrow(/devnet-only/);
     const c = from({ ADS_CLUSTER: 'mainnet-beta', ADS_ALLOW_MAINNET: 'approved-by-kungfudoom', AD_FAUCET_SECRET: '[1,2,3]', AD_MINT: 'SomeOtherMint' });
     expect(c).toMatchObject({ cluster: 'mainnet-beta', mint: PJAM_MAINNET, faucetSecret: undefined, priorityMicroLamports: 20_000 });
-    expect(PJAM_MAINNET).toBe('GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump');
+    expect(PJAM_MAINNET).toBe('HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3');
   });
 });
 
@@ -32,7 +32,7 @@ describe('ads config: live function (pokejam-ads-live)', () => {
   it('reads the burn strictly on the live board: its wallet, 6 decimals, finalized on mainnet', () => {
     const live = adsConfigLive((k) => ({ ADS_ALLOW_MAINNET: 'true' } as Record<string, string>)[k]);
     expect(live.strictBurn).toEqual({ decimals: 6, commitment: 'finalized' });
-    expect(live.mint).toBe('GQe9QiBBV4G6bRUCxx2JgKrzT7G7RD17FJquBWgVpump');
+    expect(live.mint).toBe('HdU2t48zj5ddwDocGwK4SAvbRRSmoAq6ZrG68ZMjGPp3');
     expect(live.usdc).toMatchObject({ mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', receiver: 'FPwoDYkHTFef4Fg45o1wzReXiVoYGP6KXEgRyfqqBpyk', commitment: 'finalized' });
     const staging = adsConfigLive((k) => ({ ADS_PJAM_MINT: 'So11111111111111111111111111111111111111112' } as Record<string, string>)[k], { cluster: 'devnet' });
     expect(staging.strictBurn).toEqual({ decimals: 6, commitment: 'confirmed' });
