@@ -1,14 +1,31 @@
 /* Classic script, first in <head>: Poké Jam must not run inside another site's frame. A same-origin top window is
-   fine. Otherwise try to break out; if that is blocked (sandbox without allow-top-navigation, or the browser's
+   fine, and so is the KungFuDOOM portfolio at https://kungfudoom.github.io (KungFuGames embeds the real game).
+   Otherwise try to break out; if that is blocked (sandbox without allow-top-navigation, or the browser's
    no-user-gesture rule), hide the page and show a link to pokejam.xyz. window.__framed tells the boot script and
    the entry modules to stand down. External file because the CSP blocks inline scripts. */
 (function () {
+  var ALLOWED_EMBEDDER = 'https://kungfudoom.github.io';
+
+  // The embedding site's origin: location.ancestorOrigins (Chromium, Safari) is authoritative when present;
+  // otherwise fall back to the origin of document.referrer. Anything unknown stays blocked.
+  function embedderOrigin() {
+    try {
+      var ao = location.ancestorOrigins;
+      if (ao && ao.length > 0) return String(ao[0]);
+    } catch (e) {}
+    try {
+      if (document.referrer) return new URL(document.referrer).origin;
+    } catch (e) {}
+    return '';
+  }
+
   var framed;
   try {
     framed = window.top !== window.self && window.top.location.origin !== location.origin;
   } catch (e) {
     framed = true; // reading a cross-origin top throws
   }
+  if (framed && embedderOrigin() === ALLOWED_EMBEDDER) framed = false;
   if (!framed || window.__framed) return;
   window.__framed = true;
   try {

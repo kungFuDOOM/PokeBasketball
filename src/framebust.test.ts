@@ -16,9 +16,13 @@ function el(tag: string): El {
 const HREF = 'https://pokejam.xyz/';
 const ORIGIN = 'https://pokejam.xyz';
 
-function run(top: 'self' | 'cross' | 'same', opts: { redirectThrows?: boolean } = {}) {
-  const doc = { documentElement: el('html'), createElement: el };
-  const location = { href: HREF, origin: ORIGIN };
+function run(
+  top: 'self' | 'cross' | 'same',
+  opts: { redirectThrows?: boolean; ancestorOrigins?: string[]; referrer?: string } = {},
+) {
+  const doc = { documentElement: el('html'), createElement: el, referrer: opts.referrer ?? '' };
+  const location: { href: string; origin: string; ancestorOrigins?: string[] } = { href: HREF, origin: ORIGIN };
+  if (opts.ancestorOrigins) location.ancestorOrigins = opts.ancestorOrigins;
   const win: any = {};
   win.self = win;
   const topLoc = { origin: ORIGIN };
@@ -58,6 +62,33 @@ describe('framebust guard', () => {
     expect(r.win.__framed).toBe(true);
     expect(r.redirectedTo).toBe(HREF);
     expect(r.overlay).toBeDefined();
+  });
+
+  it('allows embedding from the KungFuDOOM portfolio (ancestorOrigins)', () => {
+    const r = run('cross', { ancestorOrigins: ['https://kungfudoom.github.io'] });
+    expect(r.win.__framed).toBeUndefined();
+    expect(r.overlay).toBeUndefined();
+    expect(r.redirectedTo).toBeUndefined();
+  });
+
+  it('allows embedding from the KungFuDOOM portfolio (referrer fallback)', () => {
+    const r = run('cross', { referrer: 'https://kungfudoom.github.io/kungfugames/' });
+    expect(r.win.__framed).toBeUndefined();
+    expect(r.overlay).toBeUndefined();
+  });
+
+  it('still blocks other sites, lookalike origins, and a spoofed referrer behind a real ancestor', () => {
+    for (const opts of [
+      { ancestorOrigins: ['https://example.com'] },
+      { ancestorOrigins: ['https://kungfudoom.github.io.evil.com'] },
+      { ancestorOrigins: ['http://kungfudoom.github.io'] },
+      { referrer: 'https://example.com/' },
+      { ancestorOrigins: ['https://example.com'], referrer: 'https://kungfudoom.github.io/kungfugames/' },
+    ]) {
+      const r = run('cross', opts);
+      expect(r.win.__framed).toBe(true);
+      expect(r.overlay).toBeDefined();
+    }
   });
 
   it('survives a blocked redirect and shows the overlay', () => {
