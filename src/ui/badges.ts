@@ -1,4 +1,4 @@
-// Small inline SVG badges for the badge case. Shapes and colors nod to the Kanto, Johto, Hoenn, Sinnoh and Unova badges.
+// Small inline SVG badges for the badge case. Shapes and colors nod to the Kanto, Johto, Hoenn, Sinnoh, Unova and Kalos badges.
 
 const shapes: Record<string, string> = {
   Boulder: `<polygon points="12,3 28,3 37,12 37,28 28,37 12,37 3,28 3,12" fill="#8d939c" stroke="#4b5058" stroke-width="2"/>
@@ -85,6 +85,23 @@ const shapes: Record<string, string> = {
     <path d="M20 8 V32 M10 14 L30 26 M30 14 L10 26" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#2c3a78"/>`,
   Legend: `<path d="M20 3 C28 8 37 12 35 22 C33 31 26 36 20 37 C14 36 7 31 5 22 C3 12 12 8 20 3z" fill="#8a46d6" stroke="#2a1050" stroke-width="2"/>
     <path d="M12 26 L16 14 L20 21 L24 14 L28 26z" fill="#f3e6ff" stroke="#2a1050" stroke-width="1.4" stroke-linejoin="round"/>`,
+  // Kalos.
+  Bug: `<polygon points="20,3 36,20 20,37 4,20" fill="#9ac43c" stroke="#36480c" stroke-width="2"/>
+    <ellipse cx="14" cy="17" rx="6" ry="8" fill="#eaf6c4" stroke="#36480c" stroke-width="1.4"/><ellipse cx="26" cy="17" rx="6" ry="8" fill="#eaf6c4" stroke="#36480c" stroke-width="1.4"/><path d="M20 10 V31" stroke="#36480c" stroke-width="2.6" stroke-linecap="round"/>`,
+  Cliff: `<polygon points="6,34 6,16 15,16 15,6 34,6 34,34" fill="#b5765a" stroke="#43251a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 24 H30 M19 12 H30 M10 29 H22" stroke="#f2d9c6" stroke-width="2.2" stroke-linecap="round"/>`,
+  Rumble: `<circle cx="20" cy="20" r="16" fill="#e0653a" stroke="#5a2008" stroke-width="2"/>
+    <path d="M11 17 h4.5 v-5 h4.5 v5 h4.5 v-5 h4.5 v12 l-5 6 h-9 l-4 -5z" fill="#ffe2d2" stroke="#5a2008" stroke-width="1.4" stroke-linejoin="round"/>`,
+  Plant: `<circle cx="20" cy="20" r="16" fill="#e6f2d8" stroke="#1d4a2c" stroke-width="2"/>
+    <path d="M20 33 V19 M20 22 C9 22 8 12 9 9 C18 9 21 15 20 22z M20 19 C20 11 26 7 32 8 C32 17 27 21 20 19z" fill="#3fae6a" stroke="#1d4a2c" stroke-width="1.6" stroke-linejoin="round"/>`,
+  Voltage: `<polygon points="12,3 28,3 37,12 37,28 28,37 12,37 3,28 3,12" fill="#ffd23e" stroke="#5c4800" stroke-width="2"/>
+    <path d="M18 8 L10 23 H17 L14 32 L24 17 H18 L23 8z M28 14 L24 22 H28 L26 29 L33 19 H29 L32 14z" fill="#3b4a9c" stroke="#1a2250" stroke-width="1" stroke-linejoin="round"/>`,
+  Fairy: `<circle cx="20" cy="20" r="16" fill="#ef8fc4" stroke="#6a1c48" stroke-width="2"/>
+    <path d="M20 6 C22 16 24 18 34 20 C24 22 22 24 20 34 C18 24 16 22 6 20 C16 18 18 16 20 6z" fill="#fff0f8" stroke="#6a1c48" stroke-width="1.4" stroke-linejoin="round"/>`,
+  Psychic: `<polygon points="20,3 37,32 3,32" fill="#9b6fe0" stroke="#2c1258" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 24 Q20 14 30 24 Q20 32 10 24z" fill="#f1e8ff" stroke="#2c1258" stroke-width="1.4"/><circle cx="20" cy="23.5" r="3" fill="#2c1258"/>`,
+  Iceberg: `<polygon points="3,28 13,12 18,18 24,5 37,28" fill="#e4f8fc" stroke="#1c5663" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M3 28 H37 L29 36 H11z" fill="#5fb8d0" stroke="#1c5663" stroke-width="2" stroke-linejoin="round"/>`,
   /** Any badge without its own design: a plain medal, never mistaken for the Elite emblem. */
   Neutral: `<circle cx="20" cy="20" r="16" fill="#9aa3ad" stroke="#4d555e" stroke-width="2"/>
     <circle cx="20" cy="20" r="9" fill="none" stroke="#e3e7eb" stroke-width="2"/>`,

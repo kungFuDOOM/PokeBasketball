@@ -14,7 +14,7 @@ import {
   fieldedMon, lineupOf, LEAGUE, advance, awardRegion, canAcquire, createFranchise, enterRegion, finishRookieDraft, isSignableFreeAgent, loadFranchise, matchStrength,
   recordGame, regionOf, regionStatus, regionTitles, rookieOnClock, rookiePick, saveFranchise, seasonWeeks, sign, startRookieDraft, venueOf, weekGames, type Franchise,
 } from './league';
-import { GYMS_REV, HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, inPool, isHeldBack, nextRegion, openRegionIds, poolMons, regionTeams } from './regions';
+import { GYMS_REV, HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, KALOS, inPool, isHeldBack, nextRegion, openRegionIds, poolMons, regionTeams } from './regions';
 import { legendaryCap } from './kantoDraft';
 import type { Game } from '../game/game';
 
@@ -75,7 +75,7 @@ describe('Unova region data', () => {
     expect(UNOVA).toMatchObject({ id: 'unova', index: 4, name: 'Unova', generation: 5, dex: [494, 649], lateFreeAgents: true });
     expect(REGIONS.indexOf(UNOVA)).toBe(4);
     expect(nextRegion(SINNOH)).toBe(UNOVA);
-    expect(nextRegion(UNOVA)).toBeUndefined();
+    expect(nextRegion(UNOVA)).toBe(KALOS);
     expect(UNOVA.open).toEqual(ALREADY_IN);
     expect(UNOVA.legendaries).toEqual(LEGENDARY);
     expect(UNOVA.gyms.map((g) => [g.city, g.leader, g.name, g.types.join('/'), g.badge])).toEqual([
@@ -341,9 +341,8 @@ describe('unlocking and entering Unova', () => {
       const fielded = lineupOf(f, t).starters.map((u) => fieldedMon(f, t, u));
       expect(matchStrength(f, g, t.id).total, t.name).toBe(strengthOf(fielded, t.boost! + (t.elite ? FINAL_STRENGTH_BONUS[UNOVA.index] : 0)).total);
     }
-    // Unova is the last region: no card, nothing to enter.
-    expect(regionStatus(f).next).toBeUndefined();
-    expect(regionCardHtml(f)).toBe('');
+    // Kalos follows Unova and is not unlocked yet.
+    expect(regionStatus(f)).toMatchObject({ next: KALOS, unlocked: false, canEnter: false });
     // Free agents from Unova are open now; stars and evolved forms are still not for sale.
     const newFa = f.freeAgents.find((u) => gen5(f.players[u].dex) && isSignableFreeAgent(f, u))!;
     expect(canAcquire(f, newFa)).toBe(true);
@@ -351,7 +350,7 @@ describe('unlocking and entering Unova', () => {
     expect(f.teams[0].roster).toContain(newFa);
   });
 
-  it('an Unova title adds an Unova Champion banner and sends the next season back to Kanto', () => {
+  it('an Unova title adds an Unova Champion banner and unlocks Kalos; the league stays in Unova', () => {
     const f = unovaStart();
     enterRegion(f, 'unova');
     saveFranchise(f);
@@ -366,9 +365,10 @@ describe('unlocking and entering Unova', () => {
     expect(regionTitles(g).map((t) => `${t.region.name} Champion`)).toEqual(['Kanto Champion', 'Johto Champion', 'Hoenn Champion', 'Sinnoh Champion', 'Unova Champion']);
     expect(text(championBannerHtml(g))).toBe('Kanto Champion Season 1 Johto Champion Season 2 Hoenn Champion Season 3 Sinnoh Champion Season 4 Unova Champion Season 5');
     rookieDraft(g);
-    expect(g.region).toBe('kanto');
-    expect(g.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(KANTO).map((t) => t.name));
-    expect(g.news.join(' ')).toContain("The Unova teams' players are now free agents.");
+    expect(g.region).toBe('unova');
+    expect(g.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(UNOVA).map((t) => t.name));
+    expect(g.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos']);
+    expect(regionStatus(g)).toMatchObject({ next: KALOS, unlocked: true, canEnter: true });
   }, 60000);
 
   it('entering Unova needs Unova unlocked: a Sinnoh league without it is refused', () => {
@@ -505,8 +505,10 @@ const EARLIER_DIGESTS: Record<string, string> = {
   fa: '7421f9e6',
   players: '23d54c35',
   teams: '4bf4ec35',
-  rookies: 'cfe73dc3',
-  league: '4ea9df57',
+  // `rookies` and `league` moved with Gen 6: Tyrunt now evolves into Tyrantrum, so Tyrantrum is no longer a base form and
+  // drops out of rookie classes (the rookie draft is off), and the seeded league walk below runs one between regions.
+  rookies: '279d8a42',
+  league: '0624c123',
   leagueFa: '5c471e2c',
   leaguePlayers: '874f3e56',
   news: '28d4dfc4',

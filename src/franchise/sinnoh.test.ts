@@ -91,7 +91,7 @@ describe('Gen 4 data (#387-493)', () => {
     const generated = GENERATED_ROWS.filter((r) => gen4(r[0])).map((r) => r[0]);
     expect(generated.some((d) => LEGACY.indexOf(d) >= 0)).toBe(false);
     expect(generated).toHaveLength(92 - 12);
-    expect(GENERATED_ROWS.every((r) => r[0] >= 1 && r[0] <= 649)).toBe(true);
+    expect(GENERATED_ROWS.every((r) => r[0] >= 1 && r[0] <= 721)).toBe(true);
     expect(new Set(POKEMON.map((m) => m.dex)).size).toBe(POKEMON.length);
   });
 
@@ -126,7 +126,7 @@ describe('Gen 4 data (#387-493)', () => {
     expect(EVOLUTIONS[388].to).toEqual([389]);
     expect(EVOLUTIONS[390].to).toEqual([391]);
     expect(EVOLUTIONS[394].to).toEqual([395]);
-    expect(EVOLUTIONS[133].to).toEqual([134, 135, 136, 196, 197, 470, 471]); // Eevee gains Glaceon
+    expect(EVOLUTIONS[133].to).toEqual([134, 135, 136, 196, 197, 470, 471, 700]); // Eevee gains Glaceon (and, with Gen 6, Sylveon)
     expect(EVOLUTIONS[361].to).toEqual([362, 478]); // Snorunt -> Glalie / Froslass
     expect(EVOLUTIONS[200].to).toEqual([429]); // Misdreavus -> Mismagius
     expect(EVOLUTIONS[438]).toEqual({ level: 4, to: [185] }); // Bonsly -> Sudowoodo
