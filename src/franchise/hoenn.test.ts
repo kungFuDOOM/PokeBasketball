@@ -31,6 +31,8 @@ const newGen4 = (dex: number) => dex >= 387 && dex <= 493 && SINNOH_LEGACY.index
 /** The 147 Gen 5 Pokémon added after Sinnoh (#494-649), apart from the nine that were hand-tuned before. */
 const GEN5_LEGACY = [530, 534, 553, 571, 609, 612, 628, 635, 637];
 const newGen5 = (dex: number) => dex >= 494 && dex <= 649 && GEN5_LEGACY.indexOf(dex) < 0;
+/** The 71 Gen 6 Pokémon added after Unova (#650-721); Tyrantrum (#697) was already in. */
+const newGen6 = (dex: number) => dex >= 650 && dex <= 721 && dex !== 697;
 /** The fourteen Hoenn Pokémon hand-tuned before Hoenn was added. */
 const LEGACY = [254, 257, 260, 282, 303, 310, 350, 373, 376, 380, 381, 382, 383, 384];
 const fresh = (dex: number) => gen3(dex) && LEGACY.indexOf(dex) < 0;
@@ -93,26 +95,26 @@ function playWeek(f: Franchise, userWins: (opp: number) => boolean) {
 
 describe('Gen 3 data (#252-386)', () => {
   it('adds exactly 121 generated Pokémon: 135 in Hoenn = the 14 hand-tuned + 121 new', () => {
-    expect(POKEMON).toHaveLength(291 + 121 + 92 + 147); // plus Sinnoh's 92 and Gen 5's 147 new Pokémon, added later
+    expect(POKEMON).toHaveLength(291 + 121 + 92 + 147 + 71); // plus Sinnoh's 92, Gen 5's 147 and Gen 6's 71 new Pokémon, added later
     const hoenn = POKEMON.filter((m) => gen3(m.dex));
     expect(hoenn.map((m) => m.dex)).toEqual(Array.from({ length: 135 }, (_, i) => 252 + i));
     const generated = GENERATED_ROWS.filter((r) => gen3(r[0])).map((r) => r[0]);
     expect(generated).toHaveLength(121);
     expect(generated.some((d) => LEGACY.indexOf(d) >= 0)).toBe(false);
     expect(HOENN.open).toEqual(LEGACY);
-    // Every generated row is #1-649; later generations stay hand-tuned only.
-    expect(GENERATED_ROWS.every((r) => r[0] >= 1 && r[0] <= 649)).toBe(true);
+    // Every generated row is #1-721; later generations stay hand-tuned only.
+    expect(GENERATED_ROWS.every((r) => r[0] >= 1 && r[0] <= 721)).toBe(true);
     expect(new Set(POKEMON.map((m) => m.dex)).size).toBe(POKEMON.length);
   });
 
   it('leaves every other Pokémon exactly as it was (digests pinned from the Johto branch)', () => {
-    const others = POKEMON.filter((m) => !gen3(m.dex) && !newGen4(m.dex) && !newGen5(m.dex));
+    const others = POKEMON.filter((m) => !gen3(m.dex) && !newGen4(m.dex) && !newGen5(m.dex) && !newGen6(m.dex));
     expect(others).toHaveLength(277);
     // Digest moved when the legendary ladder retuned the Gen 1-2 cards in this set, and again for the Suicune buff.
     expect(fnv(JSON.stringify(others))).toBe('6a219a35');
     // Evolutions of the Pokémon that were in the game before Sinnoh, leaving out the new Sinnoh forms they gained (Eevee -> Glaceon).
-    const before = Object.entries(EVOLUTIONS).filter(([k]) => !gen3(Number(k)) && !newGen4(Number(k)) && !newGen5(Number(k)))
-      .map(([k, e]) => [k, { level: e.level, to: e.to.filter((d) => !newGen4(d) && !newGen5(d)) }]).filter(([, e]) => (e as { to: number[] }).to.length);
+    const before = Object.entries(EVOLUTIONS).filter(([k]) => !gen3(Number(k)) && !newGen4(Number(k)) && !newGen5(Number(k)) && !newGen6(Number(k)))
+      .map(([k, e]) => [k, { level: e.level, to: e.to.filter((d) => !newGen4(d) && !newGen5(d) && !newGen6(d)) }]).filter(([, e]) => (e as { to: number[] }).to.length);
     expect(fnv(JSON.stringify(before))).toBe('922c9a81');
     // Hoenn hand-tuned cards. Sceptile, Blaziken and Swampert were buffed with the other Gen 3 starters.
     // Latios and Rayquaza sit in this fourteen; the legendary ladder retuned both.

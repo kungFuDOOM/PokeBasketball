@@ -1,4 +1,4 @@
-// Franchise regions, in the order they unlock: Kanto, then Johto, then Hoenn, then Sinnoh, then Unova. Each region is plain data: its dex
+// Franchise regions, in the order they unlock: Kanto, then Johto, then Hoenn, then Sinnoh, then Unova, then Kalos. Each region is plain data: its dex
 // range, eight gyms in badge order and one final opponent. A later region is a new entry here, not new season code
 // (see "Franchise regions" in the README).
 import { EVOLUTIONS, POKEMON, type Mon, type PokeType } from '../data/pokemon';
@@ -52,7 +52,7 @@ export interface RegionDef {
   /**
    * The region's Pokémon do not join a franchise's free agency until the league enters the region (`enterRegion`), instead of
    * when the franchise is created. Set where a region was added after saves and new franchises already existed without its
-   * Pokémon, so those franchises (and their seeded free agents) stay exactly as they were. Only Unova sets it.
+   * Pokémon, so those franchises (and their seeded free agents) stay exactly as they were. Unova and Kalos set it.
    */
   lateFreeAgents?: boolean;
   /** Eight gyms in badge order (`gym` 1..8). */
@@ -90,9 +90,9 @@ export const KANTO: RegionDef = {
 };
 
 /**
- * Johto, Hoenn, Sinnoh and Unova, like Kanto, field fixed rosters (`gymRosters.ts`). Boosts are all the boost a team ever gets
+ * Johto, Hoenn, Sinnoh, Unova and Kalos, like Kanto, field fixed rosters (`gymRosters.ts`). Boosts are all the boost a team ever gets
  * (bar `KANTO_RETURN_BUMP`). Against the 91 OVR test team each later region is harder overall, gyms 1-3 stay well under
- * gyms 6-8, and the finals play at 106 (Johto), 107 (Hoenn), 108 (Sinnoh) and 109 (Unova), each at or above its gym 8.
+ * gyms 6-8, and the finals play at 106 (Johto), 107 (Hoenn), 108 (Sinnoh), 109 (Unova) and 110 (Kalos), each at or above its gym 8.
  */
 export const JOHTO: RegionDef = {
   id: 'johto',
@@ -202,8 +202,40 @@ export const UNOVA: RegionDef = {
     leader: 'Shauntal · Marshal · Grimsley · Caitlin · Champion Iris', types: ['Ghost', 'Fighting', 'Dark', 'Psychic', 'Dragon'], boost: 15, elite: true, star: 635 },
 };
 
+/**
+ * Kalos (see Johto's comment). Fixed rosters of ten, each team's star first, mostly Gen 6 with older on-type Pokémon where
+ * Kalos is thin (it has only three Bug types, for one). The Gen 6 cards the gyms field are rated in `gymRatings.ts`
+ * (gym-only: the draft and your team use the base cards). Against the 91 OVR test team the nine play at 97, 97, 98, 100,
+ * 102, 104, 107, 108 and 110 (the Elite): one step above Unova. Diancie is Grant's, Xerneas Valerie's, Hoopa Olympia's,
+ * and Zygarde and Volcanion go to the Elite. Yveltal is on no team (no Kalos gym or Elite type matches it).
+ */
+export const KALOS: RegionDef = {
+  id: 'kalos',
+  index: 5,
+  name: 'Kalos',
+  generation: 6,
+  dex: [650, 721],
+  lateFreeAgents: true,
+  legendaries: [716, 717, 718, 719, 720, 721],
+  // Tyrantrum was in the game before the region existed.
+  open: [697],
+  gyms: [
+    { name: 'Santalune Flutter', abbr: 'SNT', city: 'Santalune City', color: '#9ac43c', color2: '#22300c', leader: 'Viola', types: ['Bug'], boost: 10, gym: 1, badge: 'Bug', star: 666 },
+    { name: 'Cyllage Cliffs', abbr: 'CYL', city: 'Cyllage City', color: '#b5765a', color2: '#2f1a12', leader: 'Grant', types: ['Rock'], boost: 11, gym: 2, badge: 'Cliff', star: 697 },
+    { name: 'Shalour Rumblers', abbr: 'SHA', city: 'Shalour City', color: '#e0653a', color2: '#38160a', leader: 'Korrina', types: ['Fighting'], boost: 12, gym: 3, badge: 'Rumble', star: 448 },
+    { name: 'Coumarine Groves', abbr: 'COU', city: 'Coumarine City', color: '#3fae6a', color2: '#0d2e1b', leader: 'Ramos', types: ['Grass'], boost: 10, gym: 4, badge: 'Plant', star: 652 },
+    { name: 'Lumiose Circuit', abbr: 'LUM', city: 'Lumiose City', color: '#ffd23e', color2: '#3b2f04', leader: 'Clemont', types: ['Electric'], boost: 11, gym: 5, badge: 'Voltage', star: 695 },
+    { name: 'Laverre Charms', abbr: 'LVR', city: 'Laverre City', color: '#ef8fc4', color2: '#3d142c', leader: 'Valerie', types: ['Fairy'], boost: 12, gym: 6, badge: 'Fairy', star: 700 },
+    { name: 'Anistar Oracles', abbr: 'ANI', city: 'Anistar City', color: '#9b6fe0', color2: '#21123d', leader: 'Olympia', types: ['Psychic'], boost: 15, gym: 7, badge: 'Psychic', star: 678 },
+    { name: 'Snowbelle Glaciers', abbr: 'SNB', city: 'Snowbelle City', color: '#a8e6f0', color2: '#11343b', leader: 'Wulfric', types: ['Ice'], boost: 15, gym: 8, badge: 'Iceberg', star: 713 },
+  ],
+  // Diantha's Gardevoir leads.
+  finale: { name: 'Kalos Elite', abbr: 'KAL', city: 'Kalos League', title: 'Kalos Elite Four & Champion Diantha', color: '#3552c8', color2: '#0c1439',
+    leader: 'Malva · Siebold · Wikstrom · Drasna · Champion Diantha', types: ['Fire', 'Water', 'Steel', 'Dragon', 'Fairy'], boost: 15, elite: true, star: 282 },
+};
+
 /** Every region, in unlock order. */
-export const REGIONS: RegionDef[] = [KANTO, JOHTO, HOENN, SINNOH, UNOVA];
+export const REGIONS: RegionDef[] = [KANTO, JOHTO, HOENN, SINNOH, UNOVA, KALOS];
 
 export const regionById = (id: unknown): RegionDef | undefined => REGIONS.find((r) => r.id === id);
 
@@ -217,18 +249,23 @@ export const nextRegion = (r: RegionDef): RegionDef | undefined => REGIONS.find(
 export const openRegionIds = (unlocked: readonly string[] = []): string[] =>
   REGIONS.filter((r) => r.index === 0 || unlocked.indexOf(r.id) >= 0).map((r) => r.id);
 
-/** Inclusive dex range of the Gen 5 Pokémon added to the game after Sinnoh. */
-const HELD_RANGE: readonly [number, number] = [494, 649];
-/** The nine Gen 5 Pokémon that were hand-tuned and in every franchise pool before the rest of Gen 5 was added. They stay. */
-const HELD_EXCEPT: readonly number[] = [530, 534, 553, 571, 609, 612, 628, 635, 637];
+/** The Gen 5 and Gen 6 Pokémon added to the game after Sinnoh: each inclusive dex range, less the ones already in it. */
+const HELD: readonly { range: readonly [number, number]; except: readonly number[] }[] = [
+  // The nine Gen 5 Pokémon that were hand-tuned and in every franchise pool before the rest of Gen 5 was added.
+  { range: [494, 649], except: [530, 534, 553, 571, 609, 612, 628, 635, 637] },
+  // Tyrantrum, likewise.
+  { range: [650, 721], except: [697] },
+];
 
 /**
- * Whether `dex` is one of the 147 Gen 5 Pokémon added after Sinnoh. A new franchise leaves them out of its starting free
- * agents (the way a locked region's Pokémon are otherwise seeded there), so a franchise whose league never reaches Unova
- * is exactly what it was before them; `enterRegion` adds them when the league enters Unova (`RegionDef.lateFreeAgents`).
- * Whether a franchise may draft, sign or trade for them is `inPool`: Unova's `dex` range and `open` list, like Sinnoh's.
+ * Whether `dex` is one of the Gen 5 or Gen 6 Pokémon added after Sinnoh. A new franchise leaves them out of its starting
+ * free agents (the way a locked region's Pokémon are otherwise seeded there), so a franchise whose league never reaches
+ * Unova or Kalos is exactly what it was before them; `enterRegion` adds them when the league enters their region
+ * (`RegionDef.lateFreeAgents`). Whether a franchise may draft, sign or trade for them is `inPool`: the region's `dex`
+ * range and `open` list, like Sinnoh's.
  */
-export const isHeldBack = (dex: number): boolean => dex >= HELD_RANGE[0] && dex <= HELD_RANGE[1] && !HELD_EXCEPT.includes(dex);
+export const isHeldBack = (dex: number): boolean =>
+  HELD.some(({ range, except }) => dex >= range[0] && dex <= range[1] && !except.includes(dex));
 
 /**
  * Whether a franchise may pick up `dex`, given its open regions (`openRegionIds`). Only the dex ranges of locked
@@ -277,8 +314,8 @@ export const isGen1FamilyDex = (dex: number): boolean => dex > KANTO.dex[1] && (
 export const isKantoCpuMon = (m: Pick<Mon, 'dex'>): boolean => (m.dex >= KANTO.dex[0] && m.dex <= KANTO.dex[1]) || isGen1FamilyDex(m.dex);
 
 /**
- * Extra boost for the nine Kanto CPU teams (gyms in badge order, then the Elite) when the league returns to Kanto after an
- * Unova title. The user's roster then holds later-gen Pokémon, so the same Kanto fives need a little more to feel the
+ * Extra boost for the nine Kanto CPU teams (gyms in badge order, then the Elite) when the league returns to Kanto after a
+ * Kalos title. The user's roster then holds later-gen Pokémon, so the same Kanto fives need a little more to feel the
  * same. Fixed per slot, added in `bringBackKanto`; a new franchise does not use it.
  */
 export const KANTO_RETURN_BUMP: readonly number[] = [1, 1, 2, 2, 2, 2, 1, 2, 2];

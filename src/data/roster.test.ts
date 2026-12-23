@@ -22,7 +22,7 @@ describe('requested roster additions', () => {
   }
 
   it('still resolves a retired dex for old saves', () => {
-    expect(isRetired(658)).toBe(true);
-    expect(monByDex(658).name).toBe('Greninja');
+    expect(isRetired(887)).toBe(true);
+    expect(monByDex(887).name).toBe('Dragapult');
   });
 });

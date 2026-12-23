@@ -105,6 +105,26 @@ export const GYM_ROSTERS: Readonly<Record<string, readonly (readonly number[])[]
     // Shauntal · Marshal · Grimsley · Caitlin · Champion Iris: Hydreigon, Victini, Keldeo, Conkeldurr, Zekrom, Chandelure, Bisharp, Mienshao, Cofagrigus, Scrafty
     [635, 494, 647, 534, 644, 609, 625, 620, 563, 560],
   ],
+  kalos: [
+    // Viola: Vivillon, Scizor, Accelgor, Pinsir, Crustle, Volcarona, Yanmega, Masquerain, Spewpa, Scatterbug
+    [666, 212, 617, 127, 558, 637, 469, 284, 665, 664],
+    // Grant: Tyrantrum, Aurorus, Diancie, Barbaracle, Amaura, Tyrunt, Binacle, Carbink, Aerodactyl, Tyranitar
+    [697, 699, 719, 689, 698, 696, 688, 703, 142, 248],
+    // Korrina: Lucario, Hawlucha, Pangoro, Pancham, Machamp, Heracross, Mienshao, Infernape, Sawk, Throh
+    [448, 701, 675, 674, 68, 214, 620, 392, 539, 538],
+    // Ramos: Chesnaught, Gogoat, Trevenant, Gourgeist, Quilladin, Skiddo, Chespin, Phantump, Pumpkaboo, Whimsicott
+    [652, 673, 709, 711, 651, 672, 650, 708, 710, 547],
+    // Clemont: Heliolisk, Dedenne, Helioptile, Emolga, Magnezone, Galvantula, Luxray, Electivire, Eelektross, Ampharos
+    [695, 702, 694, 587, 462, 596, 405, 466, 604, 181],
+    // Valerie: Sylveon, Xerneas, Florges, Aromatisse, Slurpuff, Klefki, Floette, Spritzee, Swirlix, Flabébé
+    [700, 716, 671, 683, 685, 707, 670, 682, 684, 669],
+    // Olympia: Meowstic, Hoopa, Malamar, Espurr, Inkay, Metagross, Alakazam, Gallade, Sigilyph, Espeon
+    [678, 720, 687, 677, 686, 376, 65, 475, 561, 196],
+    // Wulfric: Avalugg, Bergmite, Abomasnow, Cryogonal, Mamoswine, Weavile, Glaceon, Vanillish, Vanilluxe, Lapras
+    [713, 712, 460, 615, 473, 461, 471, 583, 584, 131],
+    // Malva · Siebold · Wikstrom · Drasna · Champion Diantha: Gardevoir, Zygarde, Volcanion, Aegislash, Greninja, Goodra, Noivern, Delphox, Pyroar, Clawitzer
+    [282, 718, 721, 681, 658, 706, 715, 655, 668, 693],
+  ],
 };
 
 /** `region`'s nine CPU rosters, in the order of `regionTeams`. */

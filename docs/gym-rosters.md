@@ -4,6 +4,8 @@ These are the fixed franchise rosters (`src/franchise/gymRosters.ts`), captured 
 
 Unova's rosters are hand-set: every member matches its gym's type and nearly all are Gen 5 (Gyarados, Ice and Dragon use other gens where Unova lacks the type), rated with gym-only Gen 5 cards in `gymRatings.ts`; the Elite line shows its fielded 96-98 cards and lineup bonus (`difficulty.ts`).
 
+Kalos's rosters are hand-set the same way: every member matches its gym's type, with Gen 6 where Kalos has the type and older on-type Pokémon where it is thin (only three Kalos Bug types, for one). Gym-only ratings are on Gen 6 cards only. Fighting has no point guard, so Korrina's five gets no lineup bonus.
+
 Held: the 91 test team (Alakazam, Lucario, Charizard, Garchomp, Snorlax; card 91, game 91).
 Each line is starting five, then bench in brackets, then card OVR + boost = game strength. ★ is the gym star. † is off-type.
 
@@ -61,3 +63,14 @@ Gym 6 Skyla (Flying): Swoobat 86 PG, ★Tornadus 90 SG, Archeops 88 SF, Mandibuz
 Gym 7 Brycen (Ice): Cryogonal 90 PG, Vanillish 90 SG, Vanilluxe 92 SF, Beartic 85 C, ★Kyurem 93 C [Weavile 86 PG, Mamoswine 82 C, Glaceon 76 SG, Vanillite 56 SG, Cubchoo 55 SG] 90+16=106 · 5 on-type
 Gym 8 Drayden (Dragon): Axew 88 SG, Kingdra 90 SG, ★Haxorus 93 SF, Garchomp 89 PF, Reshiram 94 C [Salamence 87 PF, Druddigon 82 C, Fraxure 70 PF, Zweilous 67 PF, Deino 54 SF] 91+16=107 · 5 on-type
 Elite Champion Iris (Ghost/Fighting/Dark/Psychic/Dragon): Victini 86 PG, Keldeo 90 SG, ★Hydreigon 90 SF, Conkeldurr 86 PF, Zekrom 93 C [Mienshao 80 SF, Bisharp 78 PF, Chandelure 74 SF, Cofagrigus 74 C, Scrafty 73 PF] 91+15 (fielded as 96-98 cards, ovr 84) +10 lineup bonus=109 · 5 on-type
+
+## Kalos
+Gym 1 Viola (Bug): Accelgor 88 PG, ★Vivillon 85 SG, Scizor 86 SF, Pinsir 83 PF, Crustle 85 C [Volcarona 84 SF, Yanmega 79 SF, Masquerain 72 SG, Spewpa 62 SF, Scatterbug 62 SG] 87+10=97 · 5 on-type
+Gym 2 Grant (Rock): Carbink 84 PG, Aerodactyl 81 SG, Diancie 84 SF, Amaura 83 PF, ★Tyrantrum 87 C [Tyranitar 89 C, Aurorus 83 C, Barbaracle 82 C, Tyrunt 68 SF, Binacle 66 PG] 86+11=97 · 5 on-type
+Gym 3 Korrina (Fighting): Hawlucha 87 SG, ★Lucario 87 SG, Mienshao 80 SF, Machamp 91 PF, Pangoro 86 C [Heracross 90 PF, Infernape 87 SG, Sawk 76 PF, Throh 75 PF, Pancham 69 SG] 86+12=98 · 5 on-type
+Gym 4 Ramos (Grass): Whimsicott 85 PG, Skiddo 87 SG, Gourgeist 88 SF, Gogoat 90 PF, ★Chesnaught 91 C [Trevenant 87 PF, Quilladin 78 SF, Chespin 66 SG, Phantump 66 SG, Pumpkaboo 66 SG] 90+10=100 · 5 on-type
+Gym 5 Clemont (Electric): ★Heliolisk 92 PG, Galvantula 86 SG, Luxray 89 SF, Magnezone 91 PF, Eelektross 88 C [Electivire 91 PF, Emolga 86 PG, Ampharos 83 PF, Dedenne 81 PG, Helioptile 70 PG] 91+11=102 · 5 on-type
+Gym 6 Valerie (Fairy): Florges 91 PG, Swirlix 87 SG, ★Sylveon 92 SF, Aromatisse 89 PF, Xerneas 92 C [Slurpuff 88 SF, Klefki 86 PG, Floette 76 PG, Spritzee 74 SF, Flabébé 66 PG] 92+12=104 · 5 on-type
+Gym 7 Olympia (Psychic): ★Meowstic 92 PG, Hoopa 93 SG, Gallade 82 SF, Malamar 91 PF, Metagross 90 C [Espeon 92 SG, Alakazam 88 PG, Sigilyph 85 SG, Espurr 74 PG, Inkay 70 SG] 92+15=107 · 5 on-type
+Gym 8 Wulfric (Ice): Cryogonal 90 PG, Vanillish 90 SG, Vanilluxe 92 SF, Bergmite 89 PF, ★Avalugg 95 C [Lapras 88 C, Weavile 86 PG, Mamoswine 82 C, Abomasnow 76 C, Glaceon 76 SG] 93+15=108 · 5 on-type
+Elite Champion Diantha (Fire/Water/Steel/Dragon/Fairy): ★Gardevoir 89 PG, Greninja 93 SG, Clawitzer 90 SF, Aegislash 91 PF, Zygarde 93 C [Delphox 92 SG, Volcanion 91 C, Goodra 91 C, Noivern 90 SG, Pyroar 89 SG] 93+15 (fielded as 96-98 cards, ovr 85) +10 lineup bonus=110 · 5 on-type

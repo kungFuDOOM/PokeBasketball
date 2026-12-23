@@ -29,8 +29,8 @@ describe('franchise free-agent scrub rule', () => {
     }
   });
   it('leaves signable options at every position for each unlock set', () => {
-    const sets: string[][] = [[], ['johto'], ['johto', 'hoenn'], ['johto', 'hoenn', 'sinnoh'], ['johto', 'hoenn', 'sinnoh', 'unova']];
-    expect(REGIONS.map((r) => r.id)).toEqual(['kanto', 'johto', 'hoenn', 'sinnoh', 'unova']);
+    const sets: string[][] = [[], ['johto'], ['johto', 'hoenn'], ['johto', 'hoenn', 'sinnoh'], ['johto', 'hoenn', 'sinnoh', 'unova'], ['johto', 'hoenn', 'sinnoh', 'unova', 'kalos']];
+    expect(REGIONS.map((r) => r.id)).toEqual(['kanto', 'johto', 'hoenn', 'sinnoh', 'unova', 'kalos']);
     for (const set of sets) for (const p of POS) expect(scrubsFor(set).filter((m) => m.pos === p).length, `${set.join('+')} ${p}`).toBeGreaterThan(0);
   });
   it('region-locked scrubs are still out of the pool', () => {
