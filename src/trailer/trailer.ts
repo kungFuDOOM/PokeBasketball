@@ -6,7 +6,7 @@
 // dev server to preview it in real time.
 import '../framed';
 import '../fonts.css';
-import { COURTS, type CourtStyle } from '../data/courts';
+import { COURTS, courtFor, type CourtStyle } from '../data/courts';
 import { LEAGUE } from '../franchise/league';
 import { HOENN, JOHTO, type RegionDef } from '../franchise/regions';
 import { POKEMON, monByDex, TYPE_COLORS, type Mon } from '../data/pokemon';
@@ -34,8 +34,8 @@ export const FPS = 30;
  * (an 18-second spot for the Training drills and the new Alley-Oop drill, filmed on real practice games with
  * their floor markers) or 'ranked' (a 20-second Season 1 launch spot: placements, the real tier badges up to Zenith).
  */
-type Cut = 'main' | 'vertical' | 'franchise' | 'top5' | 'online' | 'watch' | 'training' | 'ranked' | 'challenges' | 'packs' | 'regions' | 'regionslive' | 'threept' | 'ads' | 'holders' | 'hype';
-const CUT: Cut = (['vertical', 'franchise', 'top5', 'online', 'watch', 'training', 'ranked', 'challenges', 'packs', 'regions', 'regionslive', 'threept', 'ads', 'holders', 'hype'] as const).find((c) => c === new URLSearchParams(location.search).get('cut')) ?? 'main';
+type Cut = 'main' | 'vertical' | 'franchise' | 'top5' | 'online' | 'watch' | 'training' | 'ranked' | 'challenges' | 'packs' | 'regions' | 'regionslive' | 'threept' | 'ads' | 'holders' | 'hype' | 'gen';
+const CUT: Cut = (['vertical', 'franchise', 'top5', 'online', 'watch', 'training', 'ranked', 'challenges', 'packs', 'regions', 'regionslive', 'threept', 'ads', 'holders', 'hype', 'gen'] as const).find((c) => c === new URLSearchParams(location.search).get('cut')) ?? 'main';
 const VERTICAL = CUT === 'vertical';
 /** The top 5 cut is dressed as a 90s sports highlight show ("POKé CENTER"). */
 const RETRO = CUT === 'top5';
@@ -97,6 +97,25 @@ const gym = (name: string, dexes: number[]): TeamDef => {
 const pallet = (dexes: number[]): TeamDef => ({ name: 'Pallet Town', abbr: 'PAL', color: '#3b6fd8', color2: '#16224a', human: false, roster: mons(dexes) });
 /** The online cut's head-to-head draft, in each side's pick order. */
 const ONLINE_PICKS = { you: [6, 445, 25, 448, 143], rival: [150, 149, 254, 196, 9] };
+/** The update being launched. Change this block for the next generation. */
+const GEN = {
+  gen: 6,
+  region: 'KALOS',
+  dex: [650, 721] as [number, number],
+  /** Already in the game before the update (the region's `open` list): never featured. */
+  old: new Set([697]),
+  /** Two all-new fives, PG to C. */
+  home: [671, 658, 663, 681, 716],
+  away: [695, 715, 700, 673, 717],
+  /** The title card's two legends, and the end card's five. */
+  art: [716, 717] as [number, number],
+  row: [658, 717, 716, 718, 700],
+  when: 'OUT NOW',
+  wallLine: 'EVERY GEN 6 POKéMON · VIOLA TO CHAMPION DIANTHA',
+  court: { name: 'Kalos Elite', color: '#3552c8', color2: '#0c1439', venue: 'Kalos League', floor: 'KALOS' },
+};
+const genNew = () => POKEMON.filter((m) => m.dex >= GEN.dex[0] && m.dex <= GEN.dex[1] && !GEN.old.has(m.dex));
+
 /** Each cut has its own matchup and floor. */
 const MATCHUPS: Record<Cut, { home: TeamDef; away: TeamDef; court: CourtStyle }> = {
   main: { home: pallet([25, 381, 6, 445, 382]), away: gym('Indigo Elite', [151, 94, 150, 383, 149]), court: COURTS['Indigo Elite'] },
@@ -115,6 +134,16 @@ const MATCHUPS: Record<Cut, { home: TeamDef; away: TeamDef; court: CourtStyle }>
     home: { name: 'You', abbr: 'YOU', color: '#3b6fd8', color2: '#16224a', human: false, roster: mons(ONLINE_PICKS.you) },
     away: { name: 'Rival', abbr: 'RVL', color: '#e3350d', color2: '#4a0d04', human: false, roster: mons(ONLINE_PICKS.rival) },
     court: COURTS['Indigo Elite'],
+  },
+  // Generation launch: two all-new fives on the new region's league floor (see GEN).
+  gen: {
+    home: { name: `${GEN.court.floor[0]}${GEN.court.floor.slice(1).toLowerCase()} Legends`, abbr: 'LEG', color: GEN.court.color, color2: GEN.court.color2, human: false, roster: mons(GEN.home) },
+    away: { name: `${GEN.court.floor[0]}${GEN.court.floor.slice(1).toLowerCase()} Storm`, abbr: 'STM', color: '#e3350d', color2: '#3a0c06', human: false, roster: mons(GEN.away) },
+    court: {
+      ...courtFor({ name: GEN.court.name, color: GEN.court.color, color2: GEN.court.color2 }),
+      venue: GEN.court.venue, logo: 'Elite', floorText: GEN.court.floor,
+      board: `GEN ${GEN.gen} ★ ${GEN.region} ★ NEW POKéMON ★ PLAY FREE AT POKEJAM.XYZ`,
+    },
   },
   hype: { home: pallet([25, 6, 445, 448, 143]), away: gym('Indigo Elite', [151, 94, 150, 384, 149]), court: COURTS['Indigo Elite'] },
   holders: { home: pallet([25, 6, 9, 3, 143]), away: gym('Indigo Elite', [151, 94, 150, 383, 149]), court: COURTS['Pallet Town'] },
@@ -214,12 +243,13 @@ type Scene = 'tipoff' | 'logo' | 'wall' | 'clock' | 'legends' | 'badges' | 'evol
   | 'tp-hook' | 'tp-rules' | 'tp-score'
   | 'ad-hook' | 'ad-board' | 'ad-tiers' | 'ad-burn' | 'ad-steps'
   | 'h-hook' | 'h-signin' | 'h-hold' | 'h-free'
-  | 'hy-hook' | 'hy-modes';
+  | 'hy-hook' | 'hy-modes'
+  | 'gen-hook' | 'gen-wall' | 'gen-outro';
 type Segment =
   | { kind: Scene; t0: number; t1: number }
   | { kind: 'tp-clip'; t0: number; t1: number; from: number; label?: string }
   | { kind: 'tr-drill'; t0: number; t1: number; drill: TrainingDrill; seed: number; start: number; events: number[] }
-  | { kind: 'clip'; t0: number; t1: number; plan: ClipPlan; style: 'hero' | 'montage'; rank?: number; lower?: string };
+  | { kind: 'clip'; t0: number; t1: number; plan: ClipPlan; style: 'hero' | 'montage'; rank?: number; lower?: string; dex?: number };
 
 /** Builds the per-frame step schedule so the highlight lands on `eventAt` seconds into the slot. */
 function plan(h: Highlight, scan: Scan, seconds: number, eventAt: number, slow: boolean): ClipPlan | null {
@@ -681,7 +711,7 @@ function renderClip(seg: Segment & { kind: 'clip' }, t: number, first: boolean) 
     ticker(t);
   }
   if (slow) replayTag(t);
-  if (seg.lower) lowerThird(seg, c.f);
+  if (seg.lower) (CUT === 'gen' ? genLower : lowerThird)(seg, c.f);
   c.f++;
 }
 
@@ -3352,8 +3382,165 @@ function renderSegment(seg: Segment, t: number, first: boolean) {
     case 'h-free': renderHFree(seg, t, a); break;
     case 'hy-hook': renderHyHook(seg, t, a); break;
     case 'hy-modes': renderHyModes(seg, t, a); break;
+    case 'gen-hook': renderGenHook(seg, t, a); break;
+    case 'gen-wall': renderGenWall(seg, t, a); break;
+    case 'gen-outro': renderGenOutro(seg, t, a); break;
     case 'clip': renderClip(seg, t, first); break;
   }
+}
+
+// ---------- cut: gen (a generation launch: only the Pokémon new in the update) ----------
+
+/** Navy sunburst, slowly turning, behind the title cards. */
+function genBurst(t: number) {
+  ctx.fillStyle = '#0b1640';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(t * 0.12);
+  ctx.fillStyle = '#16245e';
+  for (let i = 0; i < 24; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, W, (i / 24) * Math.PI * 2, ((i + 0.5) / 24) * Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, W * 0.7);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function genPill(text: string, x: number, y: number, size: number, bg: string, fg: string, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `800 ${size}px ${SPORT}`;
+  const w = ctx.measureText(text).width + size * 1.2;
+  const h = size * 1.35;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x - w / 2 + 6, y - h / 2 + 6, w, h);
+  ctx.fillStyle = bg;
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.strokeStyle = '#ffcb05';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 2);
+  ctx.restore();
+}
+
+/** GEN N · REGION slams in with the two legends sliding in from the sides. */
+function renderGenHook(seg: Segment, t: number, a: number) {
+  genBurst(t);
+  const slide = easeOutBack(clamp01(a / 0.45));
+  sprite(GEN.art[0], -260 + slide * 560, H - 60, 620, { white: clamp01(1 - a / 0.3) });
+  sprite(GEN.art[1], W + 260 - slide * 560, H - 60, 620, { flip: true, white: clamp01(1 - a / 0.3) });
+  once('gen-hook-hit', t, seg.t0 + 0.2, () => { flash = 0.25; cue(t, 'slam'); });
+  if (a > 0.2) jamText(`GEN ${GEN.gen}`, W / 2, H / 2 - 150, 220, { scale: 2.2 - 1.2 * easeOutBack(clamp01((a - 0.2) / 0.2)) });
+  if (a > 0.5) plainText(GEN.region, W / 2, H / 2 + 40, 150, '#f2f0e6', SPORT, 900);
+  if (a > 0.9) genPill(`${genNew().length} NEW POKéMON · NEW LEGENDS`, W / 2, H / 2 + 175, 50, '#c8102e', '#fff', clamp01((a - 0.9) / 0.15));
+}
+
+/** Lower third: red GEN tag, gold name bar, the Pokémon's types and a NEW chip. */
+function genLower(seg: Segment & { kind: 'clip' }, f: number) {
+  const k = clamp01((f - 4) / 7);
+  if (k <= 0 || !seg.dex) return;
+  const m = monByDex(seg.dex);
+  const x = 50 - (1 - k) * 1100;
+  const y = H - 200;
+  ctx.save();
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x + 8, y + 8, 790, 120);
+  ctx.fillStyle = '#c8102e';
+  ctx.fillRect(x, y, 150, 120);
+  ctx.font = `30px ${PIXEL}`;
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GEN', x + 75, y + 40);
+  ctx.fillText(String(GEN.gen), x + 75, y + 84);
+  const g = ctx.createLinearGradient(0, y, 0, y + 120);
+  g.addColorStop(0, '#ffe066');
+  g.addColorStop(1, '#ffb300');
+  ctx.fillStyle = g;
+  ctx.fillRect(x + 150, y, 640, 120);
+  ctx.textAlign = 'left';
+  ctx.font = `italic 900 72px ${SPORT}`;
+  ctx.fillStyle = '#1a1300';
+  ctx.fillText(m.name.toUpperCase(), x + 180, y + 48);
+  ctx.font = `800 30px ${SPORT}`;
+  let tx = x + 182;
+  for (const ty of m.types) {
+    const w = ctx.measureText(ty.toUpperCase()).width + 24;
+    ctx.fillStyle = TYPE_COLORS[ty] ?? '#555';
+    ctx.fillRect(tx, y + 84, w, 30);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(ty.toUpperCase(), tx + 12, y + 100);
+    tx += w + 10;
+  }
+  ctx.fillStyle = '#c8102e';
+  ctx.fillRect(x + 690, y + 84, 84, 30);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('NEW', x + 704, y + 100);
+  if (k < 1) {
+    ctx.globalAlpha = 1 - k;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x, y, 790, 120);
+  }
+  ctx.restore();
+}
+
+/** Every new Pokémon scrolling past, a counter running to the total. */
+function renderGenWall(seg: Segment, t: number, a: number) {
+  const fresh = genNew();
+  ctx.fillStyle = '#070a1c';
+  ctx.fillRect(0, 0, W, H);
+  const cell = 150;
+  const cols = Math.ceil(W / cell) + 2;
+  const rows = Math.ceil(H / cell) + 1;
+  const speed = 700;
+  const off = (a * speed) % cell;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const m = fresh[(r * 13 + c * 7 + Math.floor((a * speed) / cell) * 3) % fresh.length];
+      const x = c * cell - off + (r % 2 ? cell / 2 : 0) - cell;
+      const y = r * cell + 30;
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = TIER_COLORS[tier(m.ovr)][0] + '33';
+      ctx.fillRect(x + 6, y + 6, cell - 12, cell - 12);
+      ctx.globalAlpha = 0.75;
+      sprite(m.dex, x + cell / 2, y + cell - 18, 120);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(5,6,15,0.5)';
+  ctx.fillRect(0, 0, W, H);
+  const n = Math.round(fresh.length * clamp01(a / 1.3) ** 0.7);
+  once('gen-wall-n', t, seg.t0 + 1.3, () => { flash = 0.2; cue(t, 'slam'); cue(t, 'crowd'); });
+  jamText(`${n} NEW POKéMON`, W / 2, H / 2 - 50, 140, { scale: a < 0.2 ? easeOutBack(a / 0.2) : a > 1.3 && a < 1.5 ? 1.12 - (a - 1.3) * 0.6 : 1 });
+  if (a > 0.5) plainText(GEN.wallLine, W / 2, H / 2 + 90, 56, '#ffcb05');
+}
+
+/** End card: logo, GEN N · REGION, the launch line, the URL and five new faces. */
+function renderGenOutro(seg: Segment, t: number, a: number) {
+  genBurst(t);
+  const k = clamp01(a / 0.25);
+  once('gen-outro-hit', t, seg.t0 + 0.02, () => { flash = 0.35; cue(t, 'slam'); cue(t, 'crowd_big'); });
+  logo(W / 2, 150, 110, a < 0.25 ? 2.4 - 1.4 * k * k : 1);
+  if (a > 0.15) plainText(`GEN ${GEN.gen} · ${GEN.region}`, W / 2, 290, 64, '#ffcb05', PIXEL, 400);
+  if (a > 0.3) jamText(GEN.when, W / 2, 470, 190, { scale: 2 - easeOutBack(clamp01((a - 0.3) / 0.2)), fill: '#f8f8f0' });
+  if (a > 0.55) genPill('pokejam.xyz', W / 2, 640, 64, '#c8102e', '#fff', clamp01((a - 0.55) / 0.15));
+  GEN.row.forEach((d, i) => {
+    const appear = clamp01((a - 0.7 - i * 0.07) / 0.2);
+    if (appear <= 0) return;
+    sprite(d, W / 2 + (i - 2) * 300, H - 40 + Math.sin(t * 4 + i) * 6 + (1 - easeOutBack(appear)) * 200, 240);
+  });
+  fadeOut(seg, t, 0.35);
 }
 
 // ---------- public API ----------
@@ -3489,6 +3676,37 @@ export async function prepare(): Promise<{ frames: number; fps: number }> {
     for (let i = 0; i < 2; i++) clip([['dunk']], 0.9, 0.6, false, 'montage');
     add({ kind: 'outro', t0: t, t1: t + 4.2 });
     musicEnd = s[s.length - 1].t0 + 1.6;
+  } else if (CUT === 'gen') {
+    // On the score's grid: one 4/4 bar at 93.5 BPM per cut, the drop at 1.7 s (17.1 s in all).
+    const BAR = 2.56667;
+    const dexCache = new Map<number, SeededGame>();
+    const dexOf = (h: Highlight) => {
+      if (!dexCache.has(h.seed)) dexCache.set(h.seed, new SeededGame(h.seed));
+      const g = dexCache.get(h.seed)!.g;
+      return g.players.concat(g.bench).find((x) => x.id === h.player)?.mon.dex ?? 0;
+    };
+    const featured = new Set<number>();
+    const fresh = (h: Highlight) => {
+      const d = dexOf(h);
+      return !featured.has(d) && !GEN.old.has(d) && d >= GEN.dex[0] && d <= GEN.dex[1];
+    };
+    const genClip = (kinds: Highlight['kind'][][], seconds: number, eventAt: number, slow: boolean, style: 'hero' | 'montage') => {
+      const p = pickAny(kinds, seconds, eventAt, slow, fresh);
+      const dex = dexOf(p.h);
+      featured.add(dex);
+      add({ kind: 'clip', t0: t, t1: t + seconds, plan: p, style, lower: monByDex(dex).name.toUpperCase(), dex });
+    };
+    add({ kind: 'gen-hook', t0: t, t1: t + 1.7 });
+    musicStart = 0;
+    genClip([['dunk']], BAR, 1.55, true, 'hero');
+    genClip([['block'], ['three'], ['dunk']], BAR, 1.55, true, 'hero');
+    genClip([['three'], ['fire'], ['dunk']], 1.6667, 1.1, false, 'hero');
+    genClip([['dunk']], BAR - 1.6667, 0.6, false, 'montage');
+    add({ kind: 'gen-wall', t0: t, t1: t + BAR });
+    genClip([['dunk'], ['buzzer']], 1.6667, 1.1, false, 'hero');
+    genClip([['dunk'], ['block']], BAR - 1.6667, 0.6, false, 'montage');
+    add({ kind: 'gen-outro', t0: t, t1: t + BAR });
+    musicEnd = t;
   } else if (CUT === 'hype') {
     tpScan();
     const money = tpResults.find((x) => x.ball.rack === TP_MONEY_RACK) ?? tpResults[tpResults.length - 1];
