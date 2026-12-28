@@ -10,7 +10,7 @@ import {
 import { GYM_ROSTERS } from './gymRosters';
 import { gymMonByDex } from './gymRatings';
 import { strengthOf } from '../screens/strength';
-import { HOENN, JOHTO, KANTO, KANTO_GYMS_REV, KANTO_RETURN_BUMP, SINNOH, UNOVA, KALOS, openRegionIds, poolMons, regionTeams } from './regions';
+import { HOENN, JOHTO, KANTO, KANTO_GYMS_REV, KANTO_RETURN_BUMP, SINNOH, UNOVA, KALOS, ALOLA, openRegionIds, poolMons, regionTeams } from './regions';
 
 /** What the repair should give the nine CPU teams (gyms, then the Elite): their fixed rosters. */
 const rebuilt = (_: Franchise) => GYM_ROSTERS.kanto;
@@ -116,14 +116,22 @@ function reachKalos(): Franchise {
   return f;
 }
 
+function reachAlola(): Franchise {
+  const f = reachKalos();
+  finish(f, gymIds(f), 0);
+  rookieDraft(f);
+  expect(enterRegion(f, 'alola')).toBe(true);
+  return f;
+}
+
 const cpuDex = (f: Franchise) => f.teams.slice(1).map((t) => t.roster.map((u) => f.players[u].dex));
 
-describe('Kalos championship cycle (the last region closes the cycle)', () => {
-  it('a Kalos win returns the next season to a drafted Kanto league and keeps the user team', () => {
-    const f = reachKalos();
+describe('Alola championship cycle (the last region closes the cycle)', () => {
+  it('an Alola win returns the next season to a drafted Kanto league and keeps the user team', () => {
+    const f = reachAlola();
     expect(regionStatus(f).next).toBeUndefined();
     expect(enterRegion(f, 'kanto')).toBe(false);
-    expect(regionOf(f)).toBe(KALOS);
+    expect(regionOf(f)).toBe(ALOLA);
 
     const me = f.teams[0];
     const star = me.roster[0];
@@ -135,14 +143,14 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     const oldCpu = f.teams[3].roster[0];
     Object.assign(f.players[oldCpu], { level: 5, bonus: { def: 2 } });
     f.pokejamMaster = 1;
-    const kalosDexes = cpuDex(f);
+    const alolaDexes = cpuDex(f);
     const owned = [...me.roster];
 
     playOut(f, () => true);
     expect(f.champion).toBe(0);
-    expect(f.history[f.history.length - 1]).toMatchObject({ season: f.season, champion: 'Pallet Town', region: 'kalos' });
-    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }, { regionId: 'kalos', season: 6 }]);
-    expect(f.completedRegions).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }, { regionId: 'kalos', season: 6 }]);
+    expect(f.history[f.history.length - 1]).toMatchObject({ season: f.season, champion: 'Pallet Town', region: 'alola' });
+    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }, { regionId: 'kalos', season: 6 }, { regionId: 'alola', season: 7 }]);
+    expect(f.completedRegions).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }, { regionId: 'kalos', season: 6 }, { regionId: 'alola', season: 7 }]);
     expect(gymBadgeCount(f)).toBe(8);
     expect(shouldReturnToKanto(f)).toBe(true);
 
@@ -169,8 +177,8 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(f.players[oldCpu]).toMatchObject({ level: 5, bonus: { def: 2 } });
     expect(f.teams[0].roster).not.toContain(oldCpu);
     expect(f.history).toEqual(history);
-    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }, { regionId: 'kalos', season: 6 }]);
-    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos']);
+    expect(f.titles).toEqual([{ regionId: 'kanto', season: 1 }, { regionId: 'johto', season: 2 }, { regionId: 'hoenn', season: 3 }, { regionId: 'sinnoh', season: 4 }, { regionId: 'unova', season: 5 }, { regionId: 'kalos', season: 6 }, { regionId: 'alola', season: 7 }]);
+    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola']);
     expect(f.pokejamMaster).toBe(1);
     expect(f.news[0]).toContain('returns to the Kanto League');
 
@@ -178,7 +186,7 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(f.teams.slice(1).map((t) => t.boost)).toEqual(regionTeams(KANTO).map((t, i) => t.boost + KANTO_RETURN_BUMP[i]));
     expect(f.teams.slice(1).map((t) => t.badge ?? 'Elite')).toEqual(['Boulder', 'Cascade', 'Thunder', 'Rainbow', 'Soul', 'Marsh', 'Volcano', 'Earth', 'Elite']);
     const drafted = cpuDex(f);
-    expect(drafted).not.toEqual(kalosDexes);
+    expect(drafted).not.toEqual(alolaDexes);
     const flat = drafted.flat();
     expect(flat).toHaveLength(90);
     expect(new Set(flat).size).toBe(90);
@@ -206,7 +214,7 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(loaded.teams[0].roster).toEqual(owned);
     expect(loaded.players[star]).toMatchObject({ level: 8, xp: 17, bonus: { sht: 3, spd: 1 } });
     expect(loaded.players[kept].king).toBe(true);
-    expect(loaded.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos']);
+    expect(loaded.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola']);
     expect(loaded.history).toEqual(history);
 
     playWeek(loaded, () => true);
@@ -215,16 +223,16 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(loaded.region).toBe('kanto');
   });
 
-  it('a Kalos title with fewer than eight badges still returns, and does not complete the region', () => {
-    const f = reachKalos();
+  it('an Alola title with fewer than eight badges still returns, and does not complete the region', () => {
+    const f = reachAlola();
     finish(f, gymIds(f).slice(0, 4), 0);
-    expect(f.titles?.filter((t) => t.regionId === 'kalos')).toEqual([{ regionId: 'kalos', season: f.season }]);
-    expect(f.completedRegions?.some((t) => t.regionId === 'kalos')).toBe(false);
+    expect(f.titles?.filter((t) => t.regionId === 'alola')).toEqual([{ regionId: 'alola', season: f.season }]);
+    expect(f.completedRegions?.some((t) => t.regionId === 'alola')).toBe(false);
     expect(shouldReturnToKanto(f)).toBe(true);
     rookieDraft(f);
     expect(f.region).toBe('kanto');
     expect(f.teams.slice(1).every((t) => t.roster.length === 10)).toBe(true);
-    expect(f.completedRegions?.some((t) => t.regionId === 'kalos')).toBe(false);
+    expect(f.completedRegions?.some((t) => t.regionId === 'alola')).toBe(false);
   });
 
   it('a Sinnoh loss stays in Sinnoh with the same teams and the real champion', () => {
@@ -253,8 +261,8 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(f.news.join(' ')).not.toContain('returns to the Kanto League');
   });
 
-  it('plays Kanto, then Johto, Hoenn, Sinnoh, Unova and Kalos, and a second Kalos win returns again', () => {
-    const f = reachKalos();
+  it('plays Kanto, then Johto, Hoenn, Sinnoh, Unova, Kalos and Alola, and a second Alola win returns again', () => {
+    const f = reachAlola();
     const star = f.teams[0].roster[0];
     f.players[star].level = 6;
     playOut(f, () => true);
@@ -303,6 +311,14 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
 
     playOut(f, () => true);
     expect(f.champion).toBe(0);
+    expect(regionOf(f)).toBe(KALOS);
+    expect(shouldReturnToKanto(f)).toBe(false);
+    rookieDraft(f);
+    expect(regionOf(f)).toBe(KALOS);
+    expect(enterRegion(f, 'alola')).toBe(true);
+
+    playOut(f, () => true);
+    expect(f.champion).toBe(0);
     expect(shouldReturnToKanto(f)).toBe(true);
     rookieDraft(f);
     expect(f.region).toBe('kanto');
@@ -310,15 +326,15 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(f.teams.slice(1).every((t) => t.roster.length === 10)).toBe(true);
     expect(f.teams[0].roster).toContain(star);
     expect(f.players[star].level).toBe(6);
-    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos']);
-    expect(f.titles?.filter((t) => t.regionId === 'kalos')).toHaveLength(2);
-    expect(f.history.filter((h) => h.region === 'kalos').map((h) => h.champion)).toEqual(['Pallet Town', 'Pallet Town']);
+    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola']);
+    expect(f.titles?.filter((t) => t.regionId === 'alola')).toHaveLength(2);
+    expect(f.history.filter((h) => h.region === 'alola').map((h) => h.champion)).toEqual(['Pallet Town', 'Pallet Town']);
 
     saveFranchise(f);
     const again = loadFranchise()!;
     expect(again.region).toBe('kanto');
     expect(again.players[star].level).toBe(6);
-    expect(again.titles?.filter((t) => t.regionId === 'kalos')).toHaveLength(2);
+    expect(again.titles?.filter((t) => t.regionId === 'alola')).toHaveLength(2);
   });
 
   it('a Hoenn win does not return to Kanto: Sinnoh unlocks and the league stays in Hoenn until the user enters it', () => {
@@ -364,6 +380,19 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     expect(regionStatus(f)).toMatchObject({ next: KALOS, unlocked: true, canEnter: true });
     expect(enterRegion(f, 'kalos')).toBe(true);
     expect(regionOf(f)).toBe(KALOS);
+  });
+
+  it('a Kalos win does not return to Kanto: Alola unlocks and the league stays in Kalos until the user enters it', () => {
+    const f = reachKalos();
+    playOut(f, () => true);
+    expect(f.champion).toBe(0);
+    expect(f.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola']);
+    expect(shouldReturnToKanto(f)).toBe(false);
+    rookieDraft(f);
+    expect(regionOf(f)).toBe(KALOS);
+    expect(regionStatus(f)).toMatchObject({ next: ALOLA, unlocked: true, canEnter: true });
+    expect(enterRegion(f, 'alola')).toBe(true);
+    expect(regionOf(f)).toBe(ALOLA);
   });
 
   it('Kanto and Johto need eight badges or the title, and a win there does not return', () => {
@@ -424,8 +453,8 @@ describe('Kalos championship cycle (the last region closes the cycle)', () => {
     }
   });
 
-  it('a Kalos title return seats the fixed Kanto gyms and keeps the same user roster', () => {
-    const f = reachKalos();
+  it('an Alola title return seats the fixed Kanto gyms and keeps the same user roster', () => {
+    const f = reachAlola();
     const me = f.teams[0];
     const held = new Set(me.roster.map((u) => f.players[u].dex));
     for (const [i, dex] of [376, 445, 384].entries()) if (!held.has(dex)) { held.delete(f.players[me.roster[i]].dex); f.players[me.roster[i]].dex = dex; held.add(dex); }

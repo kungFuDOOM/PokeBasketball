@@ -1,4 +1,4 @@
-// Franchise regions, in the order they unlock: Kanto, then Johto, then Hoenn, then Sinnoh, then Unova, then Kalos. Each region is plain data: its dex
+// Franchise regions, in the order they unlock: Kanto, then Johto, then Hoenn, then Sinnoh, then Unova, then Kalos, then Alola. Each region is plain data: its dex
 // range, eight gyms in badge order and one final opponent. A later region is a new entry here, not new season code
 // (see "Franchise regions" in the README).
 import { EVOLUTIONS, POKEMON, type Mon, type PokeType } from '../data/pokemon';
@@ -52,7 +52,7 @@ export interface RegionDef {
   /**
    * The region's Pokémon do not join a franchise's free agency until the league enters the region (`enterRegion`), instead of
    * when the franchise is created. Set where a region was added after saves and new franchises already existed without its
-   * Pokémon, so those franchises (and their seeded free agents) stay exactly as they were. Unova and Kalos set it.
+   * Pokémon, so those franchises (and their seeded free agents) stay exactly as they were. Unova, Kalos and Alola set it.
    */
   lateFreeAgents?: boolean;
   /** Eight gyms in badge order (`gym` 1..8). */
@@ -90,9 +90,9 @@ export const KANTO: RegionDef = {
 };
 
 /**
- * Johto, Hoenn, Sinnoh, Unova and Kalos, like Kanto, field fixed rosters (`gymRosters.ts`). Boosts are all the boost a team ever gets
+ * Johto, Hoenn, Sinnoh, Unova, Kalos and Alola, like Kanto, field fixed rosters (`gymRosters.ts`). Boosts are all the boost a team ever gets
  * (bar `KANTO_RETURN_BUMP`). Against the 91 OVR test team each later region is harder overall, gyms 1-3 stay well under
- * gyms 6-8, and the finals play at 106 (Johto), 107 (Hoenn), 108 (Sinnoh), 109 (Unova) and 110 (Kalos), each at or above its gym 8.
+ * gyms 6-8, and the finals play at 106 (Johto), 107 (Hoenn), 108 (Sinnoh), 109 (Unova), 110 (Kalos) and 111 (Alola), each at or above its gym 8.
  */
 export const JOHTO: RegionDef = {
   id: 'johto',
@@ -234,8 +234,38 @@ export const KALOS: RegionDef = {
     leader: 'Malva · Siebold · Wikstrom · Drasna · Champion Diantha', types: ['Fire', 'Water', 'Steel', 'Dragon', 'Fairy'], boost: 15, elite: true, star: 282 },
 };
 
+/**
+ * Alola (see Johto's comment). Fixed rosters of ten, each team's star first, mostly Gen 7 with older on-type Pokémon where
+ * Alola is thin (Dark and Ground, for one). The Gen 7 cards the gyms field are rated in `gymRatings.ts`
+ * (gym-only: the draft and your team use the base cards). Against the 91 OVR test team the nine play at 98, 98, 99, 101,
+ * 103, 105, 108, 109 and 111 (the Elite): one step above Kalos. Tapu Fini is Lana's, Tapu Bulu Mallow's, Tapu Koko
+ * Sophocles's, Lunala Acerola's, and Solgaleo goes to the Elite. Tapu Lele and Necrozma are on no team.
+ */
+export const ALOLA: RegionDef = {
+  id: 'alola',
+  index: 6,
+  name: 'Alola',
+  generation: 7,
+  dex: [722, 809],
+  lateFreeAgents: true,
+  legendaries: [785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809],
+  gyms: [
+    { name: 'Iki Normals', abbr: 'IKI', city: 'Iki Town', color: '#c8c0a8', color2: '#2c281c', leader: 'Ilima', types: ['Normal'], boost: 11, gym: 1, badge: 'Normalium', star: 773 },
+    { name: 'Brooklet Tides', abbr: 'BRK', city: 'Brooklet Hill', color: '#3d8fd6', color2: '#0c2740', leader: 'Lana', types: ['Water'], boost: 10, gym: 2, badge: 'Waterium', star: 730 },
+    { name: 'Wela Flames', abbr: 'WEL', city: 'Wela Volcano Park', color: '#e2582c', color2: '#3a1208', leader: 'Kiawe', types: ['Fire'], boost: 10, gym: 3, badge: 'Firium', star: 776 },
+    { name: 'Lush Blooms', abbr: 'LSH', city: 'Lush Jungle', color: '#3fae6a', color2: '#0d2e1b', leader: 'Mallow', types: ['Grass'], boost: 11, gym: 4, badge: 'Grassium', star: 787 },
+    { name: 'Hokulani Sparks', abbr: 'HOK', city: 'Mount Hokulani', color: '#f0c830', color2: '#3a3006', leader: 'Sophocles', types: ['Electric'], boost: 12, gym: 5, badge: 'Electrium', star: 785 },
+    { name: 'Aether Phantoms', abbr: 'AET', city: 'Aether House', color: '#7a5cb8', color2: '#1c1233', leader: 'Acerola', types: ['Ghost'], boost: 13, gym: 6, badge: 'Ghostium', star: 778 },
+    { name: 'Malie Shadows', abbr: 'MAL', city: 'Malie City', color: '#4a4458', color2: '#14121a', leader: 'Nanu', types: ['Dark'], boost: 17, gym: 7, badge: 'Darkinium', star: 799 },
+    { name: 'Poni Quakes', abbr: 'PON', city: 'Vast Poni Canyon', color: '#c29a5c', color2: '#33240f', leader: 'Hapu', types: ['Ground'], boost: 17, gym: 8, badge: 'Groundium', star: 750 },
+  ],
+  // Kukui's Incineroar leads.
+  finale: { name: 'Alola Elite', abbr: 'ALO', city: 'Alola League', title: 'Alola Elite Four & Champion Kukui', color: '#e07a2f', color2: '#3a1c08',
+    leader: 'Hala · Olivia · Kahili · Molayne · Champion Kukui', types: ['Fighting', 'Rock', 'Flying', 'Steel', 'Fire'], boost: 16, elite: true, star: 727 },
+};
+
 /** Every region, in unlock order. */
-export const REGIONS: RegionDef[] = [KANTO, JOHTO, HOENN, SINNOH, UNOVA, KALOS];
+export const REGIONS: RegionDef[] = [KANTO, JOHTO, HOENN, SINNOH, UNOVA, KALOS, ALOLA];
 
 export const regionById = (id: unknown): RegionDef | undefined => REGIONS.find((r) => r.id === id);
 
@@ -249,18 +279,20 @@ export const nextRegion = (r: RegionDef): RegionDef | undefined => REGIONS.find(
 export const openRegionIds = (unlocked: readonly string[] = []): string[] =>
   REGIONS.filter((r) => r.index === 0 || unlocked.indexOf(r.id) >= 0).map((r) => r.id);
 
-/** The Gen 5 and Gen 6 Pokémon added to the game after Sinnoh: each inclusive dex range, less the ones already in it. */
+/** The Gen 5, Gen 6 and Gen 7 Pokémon added to the game after Sinnoh: each inclusive dex range, less the ones already in it. */
 const HELD: readonly { range: readonly [number, number]; except: readonly number[] }[] = [
   // The nine Gen 5 Pokémon that were hand-tuned and in every franchise pool before the rest of Gen 5 was added.
   { range: [494, 649], except: [530, 534, 553, 571, 609, 612, 628, 635, 637] },
   // Tyrantrum, likewise.
   { range: [650, 721], except: [697] },
+  // No Gen 7 Pokémon was in the franchise pool before Alola.
+  { range: [722, 809], except: [] },
 ];
 
 /**
- * Whether `dex` is one of the Gen 5 or Gen 6 Pokémon added after Sinnoh. A new franchise leaves them out of its starting
+ * Whether `dex` is one of the Gen 5, Gen 6 or Gen 7 Pokémon added after Sinnoh. A new franchise leaves them out of its starting
  * free agents (the way a locked region's Pokémon are otherwise seeded there), so a franchise whose league never reaches
- * Unova or Kalos is exactly what it was before them; `enterRegion` adds them when the league enters their region
+ * Unova, Kalos or Alola is exactly what it was before them; `enterRegion` adds them when the league enters their region
  * (`RegionDef.lateFreeAgents`). Whether a franchise may draft, sign or trade for them is `inPool`: the region's `dex`
  * range and `open` list, like Sinnoh's.
  */
@@ -315,7 +347,7 @@ export const isKantoCpuMon = (m: Pick<Mon, 'dex'>): boolean => (m.dex >= KANTO.d
 
 /**
  * Extra boost for the nine Kanto CPU teams (gyms in badge order, then the Elite) when the league returns to Kanto after a
- * Kalos title. The user's roster then holds later-gen Pokémon, so the same Kanto fives need a little more to feel the
+ * Alola title. The user's roster then holds later-gen Pokémon, so the same Kanto fives need a little more to feel the
  * same. Fixed per slot, added in `bringBackKanto`; a new franchise does not use it.
  */
 export const KANTO_RETURN_BUMP: readonly number[] = [1, 1, 2, 2, 2, 2, 1, 2, 2];

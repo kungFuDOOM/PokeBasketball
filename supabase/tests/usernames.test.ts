@@ -182,6 +182,13 @@ describe('client and server filters agree', () => {
     for (const n of names) expect((await t.sql('select public.pokejam_name_check($1) as r', [n]))[0].r ?? null, n).toBeNull();
   }, 60000);
 
+  it('no Alola Pokémon name (#722-809) trips the server filter', async () => {
+    const t = await testDb();
+    const names = POKEMON.filter((m) => m.dex >= 722 && m.dex <= 809).map((m) => m.name.replace(/[^A-Za-z0-9]/g, ''));
+    expect(names).toHaveLength(88);
+    for (const n of names) expect((await t.sql('select public.pokejam_name_check($1) as r', [n]))[0].r ?? null, n).toBeNull();
+  }, 60000);
+
   it('the mild regex matches on both sides', async () => {
     const t = await testDb();
     for (const term of FILTER.mild) {

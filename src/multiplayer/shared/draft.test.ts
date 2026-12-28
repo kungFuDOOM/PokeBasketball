@@ -13,6 +13,7 @@ import monsSinnoh from '../../../supabase/migrations/20261222_pokejam_mons_sinno
 import monsPositions from '../../../supabase/migrations/20261223_pokejam_mons_positions.sql?raw';
 import monsUnova from '../../../supabase/migrations/20261224_pokejam_mons_unova.sql?raw';
 import monsKalos from '../../../supabase/migrations/20261227_pokejam_mons_kalos.sql?raw';
+import monsAlola from '../../../supabase/migrations/20261228_pokejam_mons_alola.sql?raw';
 
 const view = (over: Partial<DraftView> = {}): DraftView => ({
   pool: [{ dex: 25, pos: 'PG' }, { dex: 26, pos: 'PG' }, { dex: 6, pos: 'SF' }, { dex: 9, pos: 'PF' }],
@@ -61,10 +62,10 @@ describe('the Social draft, client side (#28)', () => {
     expect(games[0].players.filter((p) => p.team === 0).map((p) => p.mon.dex).sort()).toEqual([...rosters[0]].sort());
   });
 
-  it("the server's Pokémon list (migrations 20261101, 20261102, 20261211, 20261222, 20261223, 20261224, then 20261227) matches the game's, dex and position", () => {
+  it("the server's Pokémon list (migrations 20261101, 20261102, 20261211, 20261222, 20261223, 20261224, 20261227, then 20261228) matches the game's, dex and position", () => {
     // Later migrations upsert over earlier ones.
     const byDex = new Map<number, string>();
-    for (const m of (migration + monsSync + monsHoenn + monsSinnoh + monsPositions + monsUnova + monsKalos).matchAll(/\((\d+),'(PG|SG|SF|PF|C)'\)/g)) byDex.set(Number(m[1]), m[2]);
+    for (const m of (migration + monsSync + monsHoenn + monsSinnoh + monsPositions + monsUnova + monsKalos + monsAlola).matchAll(/\((\d+),'(PG|SG|SF|PF|C)'\)/g)) byDex.set(Number(m[1]), m[2]);
     const rows = [...byDex].sort((a, b) => a[0] - b[0]);
     const game = [...POKEMON].sort((a, b) => a.dex - b.dex).map((m) => [m.dex, m.pos]);
     expect(rows).toEqual(game);

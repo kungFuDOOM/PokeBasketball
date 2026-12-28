@@ -207,3 +207,39 @@ describe('Kalos starter finals', () => {
     }
   });
 });
+
+describe('Alola starter finals', () => {
+  const FINALS: Record<number, Card> = {
+    724: { pos: 'SG', role: '3-and-D Wing', ovr: 86, r: rate(82, 93, 72, 73, 81, 56, 58, 81) },
+    727: { pos: 'C', role: 'Post Scorer', ovr: 87, r: rate(61, 71, 96, 69, 79, 83, 87, 65) },
+    730: { pos: 'SG', role: 'Sharpshooter', ovr: 86, r: rate(76, 92, 74, 90, 74, 74, 70, 82) },
+  };
+  const UNCHANGED: Record<number, Card> = {
+    722: { pos: 'SG', role: 'Role Player', ovr: 54, r: rate(50, 58, 61, 53, 62, 47, 58, 53) },
+    723: { pos: 'SF', role: 'Role Player', ovr: 65, r: rate(56, 66, 71, 61, 69, 60, 66, 59) },
+    725: { pos: 'PG', role: 'Role Player', ovr: 60, r: rate(66, 63, 63, 55, 64, 39, 50, 60) },
+    726: { pos: 'SG', role: 'Role Player', ovr: 71, r: rate(77, 71, 73, 61, 71, 48, 61, 68) },
+    728: { pos: 'SG', role: 'Role Player', ovr: 56, r: rate(49, 64, 59, 57, 61, 47, 52, 54) },
+    729: { pos: 'SG', role: 'Role Player', ovr: 65, r: rate(55, 72, 66, 66, 67, 57, 59, 61) },
+  };
+
+  it('lands the finals on the tuned ratings and leaves the earlier stages alone', () => {
+    for (const [dex, want] of Object.entries({ ...FINALS, ...UNCHANGED })) {
+      const m = monByDex(Number(dex));
+      expect(m.pos, m.name).toBe(want.pos);
+      expect(m.r, m.name).toEqual(want.r);
+      expect(m.ovr, m.name).toBe(want.ovr);
+      expect(overall(m.pos, m.r), m.name).toBe(want.ovr);
+      expect(m.archetype, m.name).toBe(want.role);
+    }
+  });
+
+  it('keeps each final in the 85-88 band, above its middle stage and under Charizard', () => {
+    for (const d of [724, 727, 730]) {
+      expect(monByDex(d).ovr, String(d)).toBeGreaterThanOrEqual(85);
+      expect(monByDex(d).ovr, String(d)).toBeLessThanOrEqual(88);
+      expect(monByDex(d).ovr, String(d)).toBeGreaterThan(monByDex(d - 1).ovr);
+      expect(monByDex(d).ovr, String(d)).toBeLessThan(monByDex(6).ovr);
+    }
+  });
+});
