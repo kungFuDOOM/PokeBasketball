@@ -325,6 +325,22 @@ const ROWS: Row[] = [
   [700, 'Sylveon', ['Fairy'], 'SF', 70, 86, 66, 84, 72, 70, 68, 76],
   [701, 'Hawlucha', ['Fighting', 'Flying'], 'SG', 90, 70, 90, 66, 76, 60, 58, 82],
   [706, 'Goodra', ['Dragon'], 'C', 52, 66, 84, 72, 80, 90, 90, 56],
+  // Alola legendaries and Ultra Beasts, held to the Kalos ladder (generated: Solgaleo 98, Lunala 96, Buzzwole 95,
+  // Pheromosa 95, Melmetal 95). Solgaleo and Lunala are 92 like Xerneas and Yveltal. Positions are as generated.
+  [791, 'Solgaleo', ['Psychic', 'Steel'], 'C', 76, 77, 94, 70, 82, 89, 94, 72],
+  [792, 'Lunala', ['Psychic', 'Ghost'], 'C', 78, 87, 91, 79, 78, 88, 92, 78],
+  [794, 'Buzzwole', ['Bug', 'Fighting'], 'C', 69, 60, 97, 56, 88, 92, 97, 61],
+  [795, 'Pheromosa', ['Bug', 'Fighting'], 'SG', 96, 90, 93, 68, 78, 47, 64, 86],
+  [809, 'Melmetal', ['Steel'], 'C', 44, 66, 97, 58, 83, 97, 97, 53],
+  // Alola starter finals, same recipe as the Kalos ones: under Charizard (91), with roles kept. Decidueye and
+  // Primarina come back from retirement here. Basics and middle stages stay generated.
+  [724, 'Decidueye', ['Grass', 'Ghost'], 'SG', 82, 93, 72, 73, 81, 56, 58, 81],
+  [727, 'Incineroar', ['Fire', 'Dark'], 'C', 61, 71, 96, 69, 79, 83, 87, 65],
+  [730, 'Primarina', ['Water', 'Fairy'], 'SG', 76, 92, 74, 90, 74, 74, 70, 82],
+  // Alola Pokémon that were retired for a while and are back with the cards they had.
+  [745, 'Lycanroc', ['Rock'], 'SG', 92, 82, 82, 66, 78, 54, 56, 84],
+  [778, 'Mimikyu', ['Ghost', 'Fairy'], 'PG', 84, 82, 70, 84, 90, 52, 52, 86],
+  [807, 'Zeraora', ['Electric'], 'SG', 98, 76, 86, 70, 80, 50, 55, 87],
 ];
 
 /**
@@ -333,13 +349,8 @@ const ROWS: Row[] = [
  */
 const RETIRED_ROWS: Row[] = [
   [887, 'Dragapult', ['Dragon', 'Ghost'], 'SG', 98, 90, 80, 76, 80, 60, 56, 86],
-  [807, 'Zeraora', ['Electric'], 'SG', 98, 76, 86, 70, 80, 50, 55, 87],
   [815, 'Cinderace', ['Fire'], 'SG', 93, 86, 84, 74, 72, 52, 56, 89],
-  [745, 'Lycanroc', ['Rock'], 'SG', 92, 82, 82, 66, 78, 54, 56, 84],
-  [730, 'Primarina', ['Water', 'Fairy'], 'SG', 72, 88, 70, 86, 70, 70, 66, 78],
-  [724, 'Decidueye', ['Grass', 'Ghost'], 'SG', 80, 92, 70, 72, 80, 56, 58, 80],
   [812, 'Rillaboom', ['Grass'], 'PF', 66, 62, 92, 66, 80, 80, 84, 62],
-  [778, 'Mimikyu', ['Ghost', 'Fairy'], 'PG', 84, 82, 70, 84, 90, 52, 52, 86],
 ];
 
 /** True for the retired Pokémon in RETIRED_ROWS: still loadable from old saves, not in the draft pool. */
@@ -388,8 +399,8 @@ function buildMon([dex, name, types, pos, spd, sht, ins, pas, def, blk, reb, hnd
 const HAND = new Set(ROWS.map((r) => r[0]));
 
 /**
- * The draft pool: every Gen 1-6 Pokémon plus a later pick that was asked for (Tinkaton). Franchises hold back
- * locked regions and the Gen 5 and 6 Pokémon added after them (`franchise/regions.ts`). Hand-tuned rows win over generated ones.
+ * The draft pool: every Gen 1-7 Pokémon plus a later pick that was asked for (Tinkaton). Franchises hold back
+ * locked regions and the Gen 5, 6 and 7 Pokémon added after them (`franchise/regions.ts`). Hand-tuned rows win over generated ones.
  */
 export const POKEMON: Mon[] = [...ROWS, ...GENERATED_ROWS.filter((r) => !HAND.has(r[0]))]
   .sort((a, b) => a[0] - b[0])

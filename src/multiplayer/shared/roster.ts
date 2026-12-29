@@ -37,11 +37,19 @@ export const RANKED_EXCLUDED: readonly number[] = [
   716, // Xerneas, C 92
   717, // Yveltal, C 92
   718, // Zygarde, C 91
+  791, // Solgaleo, C 92
+  792, // Lunala, C 92
+  794, // Buzzwole, C 92
+  795, // Pheromosa, SG 91
+  805, // Stakataka, C 92
+  806, // Blacephalon, SG 92
+  809, // Melmetal, C 92
 ];
 
 /** Every lore legendary in the dex: the RANKED_EXCLUDED twenty-two plus the birds, beasts, Celebi, the Regis, Jirachi, the lake trio, Heatran, Cresselia, Manaphy, Shaymin,
  * and Unova's Victini, Swords of Justice, Forces of Nature, Keldeo, Meloetta and Genesect,
- * and Kalos's Diancie, Hoopa and Volcanion. None may be on a Ranked preset team. */
+ * and Kalos's Diancie, Hoopa and Volcanion, and Alola's tapus, Cosmog line, Ultra Beasts, Necrozma, Magearna, Marshadow,
+ * Zeraora, Meltan and Melmetal. None may be on a Ranked preset team. */
 export const RANKED_LEGENDARIES: readonly number[] = [
   ...RANKED_EXCLUDED,
   144, // Articuno
@@ -75,6 +83,24 @@ export const RANKED_LEGENDARIES: readonly number[] = [
   719, // Diancie
   720, // Hoopa
   721, // Volcanion
+  785, // Tapu Koko
+  786, // Tapu Lele
+  787, // Tapu Bulu
+  788, // Tapu Fini
+  789, // Cosmog
+  790, // Cosmoem
+  793, // Nihilego
+  796, // Xurkitree
+  797, // Celesteela
+  798, // Kartana
+  799, // Guzzlord
+  800, // Necrozma
+  801, // Magearna
+  802, // Marshadow
+  803, // Poipole
+  804, // Naganadel
+  807, // Zeraora
+  808, // Meltan
 ];
 
 /** Whether `dex` is on the `RANKED_LEGENDARIES` list (legendaries and mythicals). */

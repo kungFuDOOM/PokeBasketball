@@ -5,14 +5,14 @@ import { chemistry } from '../game/game';
 import { strengthOf } from '../screens/strength';
 import { RANKED_LEGENDARIES, isLegendary } from '../multiplayer/shared/roster';
 import { MIN_ON_TYPE, NATIVE_EDGE, ON_TYPE_MARGIN, STARTER_FLOOR, STRENGTH_FIRST, cpuDraftPool, cpuNext, isOnType, legendaryCap, lineupWithStar, livePick, regionRosters } from './kantoDraft';
-import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, KALOS, regionTeams, type RegionDef, type RegionTeam } from './regions';
+import { HOENN, JOHTO, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, KALOS, ALOLA, regionTeams, type RegionDef, type RegionTeam } from './regions';
 
 /**
- * The regions whose fixed rosters came out of the drafter, which these tests check rule by rule. Unova's and Kalos's rosters
- * are hand-set (`gymRosters.ts`, with gym-only ratings) and their curves and rules are pinned in `unova.test.ts` and
- * `kalos.test.ts`.
+ * The regions whose fixed rosters came out of the drafter, which these tests check rule by rule. Unova's, Kalos's and Alola's
+ * rosters are hand-set (`gymRosters.ts`, with gym-only ratings) and their curves and rules are pinned in `unova.test.ts`,
+ * `kalos.test.ts` and `alola.test.ts`.
  */
-const DRAFTED: RegionDef[] = REGIONS.filter((r) => r !== UNOVA && r !== KALOS);
+const DRAFTED: RegionDef[] = REGIONS.filter((r) => r !== UNOVA && r !== KALOS && r !== ALOLA);
 
 /** Alakazam, Lucario, Charizard, Garchomp, Snorlax: 91. */
 const TEAM = [65, 448, 6, 445, 143];
@@ -60,6 +60,7 @@ describe('each region has its own legendaries', () => {
     expect(SINNOH.legendaries).toEqual([480, 481, 482, 483, 484, 485, 486, 487, 488, 490, 491, 492, 493]);
     expect(UNOVA.legendaries).toEqual([494, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649]);
     expect(KALOS.legendaries).toEqual([716, 717, 718, 719, 720, 721]);
+    expect(ALOLA.legendaries).toEqual([785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809]);
     for (const r of REGIONS) {
       for (const d of r.legendaries) {
         expect(isLegendary(d), `${r.name} ${d}`).toBe(true);
@@ -69,8 +70,8 @@ describe('each region has its own legendaries', () => {
       // Every legendary in the game from the region's range is in its set.
       expect(POKEMON.filter((m) => isLegendary(m.dex) && m.dex >= r.dex[0] && m.dex <= r.dex[1]).map((m) => m.dex), r.name).toEqual(r.legendaries);
     }
-    // Between them the six sets are every legendary in the game (all up to Gen 6).
-    expect(REGIONS.flatMap((r) => r.legendaries).sort((a, b) => a - b)).toEqual(POKEMON.filter((m) => isLegendary(m.dex) && m.dex <= 721).map((m) => m.dex));
+    // Between them the seven sets are every legendary in the game (all up to Gen 7).
+    expect(REGIONS.flatMap((r) => r.legendaries).sort((a, b) => a - b)).toEqual(POKEMON.filter((m) => isLegendary(m.dex) && m.dex <= 809).map((m) => m.dex));
     expect(RANKED_LEGENDARIES.every(isLegendary)).toBe(true);
   });
 
@@ -147,8 +148,8 @@ describe('one board per region', () => {
 });
 
 describe('generation limits', () => {
-  it('Kanto stops at 151, Johto at 251, Hoenn at 386, Sinnoh at 493, Unova at 649 and Kalos at 721', () => {
-    expect(REGIONS.map((r) => r.dex[1])).toEqual([151, 251, 386, 493, 649, 721]);
+  it('Kanto stops at 151, Johto at 251, Hoenn at 386, Sinnoh at 493, Unova at 649, Kalos at 721 and Alola at 809', () => {
+    expect(REGIONS.map((r) => r.dex[1])).toEqual([151, 251, 386, 493, 649, 721, 809]);
   });
 
   it.each(HELD)('no CPU roster, star, starter or backup, goes past its region\'s generation (%s)', (_, held) => {

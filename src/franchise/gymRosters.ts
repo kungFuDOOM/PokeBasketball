@@ -125,6 +125,26 @@ export const GYM_ROSTERS: Readonly<Record<string, readonly (readonly number[])[]
     // Malva · Siebold · Wikstrom · Drasna · Champion Diantha: Gardevoir, Zygarde, Volcanion, Aegislash, Greninja, Goodra, Noivern, Delphox, Pyroar, Clawitzer
     [282, 718, 721, 681, 658, 706, 715, 655, 668, 693],
   ],
+  alola: [
+    // Ilima: Silvally, Cinccino, Komala, Gumshoos, Toucannon, Tauros, Bewear, Oranguru, Porygon-Z, Braviary
+    [773, 573, 775, 735, 733, 128, 760, 765, 474, 628],
+    // Lana: Primarina, Starmie, Tapu Fini, Poliwrath, Araquanid, Golisopod, Toxapex, Bruxish, Brionne, Wishiwashi
+    [730, 121, 788, 62, 752, 768, 748, 779, 729, 746],
+    // Kiawe: Turtonator, Ninetales, Salazzle, Arcanine, Darmanitan, Blacephalon, Oricorio, Torracat, Magmortar, Litten
+    [776, 38, 758, 59, 555, 806, 741, 726, 467, 725],
+    // Mallow: Tapu Bulu, Roserade, Decidueye, Dartrix, Dhelmise, Tsareena, Lurantis, Steenee, Rowlet, Fomantis
+    [787, 407, 724, 723, 781, 763, 754, 762, 722, 753],
+    // Sophocles: Tapu Koko, Jolteon, Zeraora, Electivire, Eelektross, Magnezone, Togedemaru, Charjabug, Ampharos, Luxray
+    [785, 135, 807, 466, 604, 462, 777, 737, 181, 405],
+    // Acerola: Mimikyu, Haunter, Gengar, Aegislash, Lunala, Palossand, Sandygast, Gourgeist, Mismagius, Dusknoir
+    [778, 93, 94, 681, 792, 770, 769, 711, 429, 477],
+    // Nanu: Guzzlord, Zoroark, Greninja, Hydreigon, Bisharp, Weavile, Tyranitar, Krookodile, Umbreon, Absol
+    [799, 571, 658, 635, 625, 461, 248, 553, 197, 359],
+    // Hapu: Mudsdale, Dugtrio, Marowak, Excadrill, Mudbray, Garchomp, Hippowdon, Swampert, Gliscor, Donphan
+    [750, 51, 105, 530, 749, 445, 450, 260, 472, 232],
+    // Hala · Olivia · Kahili · Molayne · Champion Kukui: Incineroar, Mawile, Lycanroc, Archeops, Machamp, Solgaleo, Melmetal, Celesteela, Lucario, Scizor
+    [727, 303, 745, 567, 68, 791, 809, 797, 448, 212],
+  ],
 };
 
 /** `region`'s nine CPU rosters, in the order of `regionTeams`. */

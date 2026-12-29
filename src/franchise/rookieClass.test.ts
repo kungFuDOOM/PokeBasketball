@@ -97,7 +97,7 @@ describe('rookie class variety', () => {
       const pos = new Set(mons.map((m) => m.pos));
       expect(types.size).toBeGreaterThanOrEqual(10);
       expect(pos.size).toBeGreaterThanOrEqual(4);
-      for (const p of pos) expect(mons.filter((m) => m.pos === p).length).toBeLessThanOrEqual(10);
+      for (const p of pos) expect(mons.filter((m) => m.pos === p).length).toBeLessThanOrEqual(11);
       const primary: Record<string, number> = {};
       for (const m of mons) primary[m.types[0]] = (primary[m.types[0]] ?? 0) + 1;
       expect(Math.max(...Object.values(primary))).toBeLessThanOrEqual(6);

@@ -15,7 +15,7 @@ import {
   loadFranchise, matchStrength, recordGame, regionOf, regionStatus, regionTitles, rookieOnClock, rookiePick, saveFranchise, seasonWeeks, sign,
   startRookieDraft, venueOf, weekGames, type Franchise,
 } from './league';
-import { GYMS_REV, HOENN, JOHTO, KALOS, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, inPool, isHeldBack, nextRegion, openRegionIds, poolMons, regionTeams } from './regions';
+import { GYMS_REV, HOENN, JOHTO, KALOS, ALOLA, KANTO, MAX_BOOST, REGIONS, SINNOH, UNOVA, inPool, isHeldBack, nextRegion, openRegionIds, poolMons, regionTeams } from './regions';
 import kalosSql from '../../supabase/migrations/20261227_pokejam_mons_kalos.sql?raw';
 import type { Game } from '../game/game';
 
@@ -142,7 +142,7 @@ describe('Kalos region data', () => {
   it('Viola to Wulfric with the Kalos badges, then the Kalos Elite Four & Champion Diantha', () => {
     expect(KALOS).toMatchObject({ id: 'kalos', index: 5, name: 'Kalos', generation: 6, dex: [650, 721], lateFreeAgents: true, open: [697], legendaries: LEGENDARY });
     expect(nextRegion(UNOVA)).toBe(KALOS);
-    expect(nextRegion(KALOS)).toBeUndefined();
+    expect(nextRegion(KALOS)).toBe(ALOLA);
     expect(KALOS.gyms.map((g) => [g.leader, g.city, g.types.join('/'), g.badge])).toEqual([
       ['Viola', 'Santalune City', 'Bug', 'Bug'],
       ['Grant', 'Cyllage City', 'Rock', 'Cliff'],
@@ -325,15 +325,14 @@ describe('unlocking and entering Kalos', () => {
       const fielded = lineupOf(f, t).starters.map((u) => fieldedMon(f, t, u));
       expect(matchStrength(f, g, t.id).total, t.name).toBe(strengthOf(fielded, t.boost! + (t.elite ? FINAL_STRENGTH_BONUS[KALOS.index] : 0)).total);
     }
-    expect(regionStatus(f).next).toBeUndefined();
-    expect(regionCardHtml(f)).toBe('');
+    expect(regionStatus(f)).toMatchObject({ next: ALOLA, unlocked: false, canEnter: false });
     const fa = f.freeAgents.find((u) => gen6(f.players[u].dex) && isSignableFreeAgent(f, u))!;
     expect(canAcquire(f, fa)).toBe(true);
     sign(f, f.teams[0].roster[0], fa);
     expect(f.teams[0].roster).toContain(fa);
   });
 
-  it('a Kalos title adds a Kalos Champion banner and sends the next season back to Kanto', () => {
+  it('a Kalos title adds a Kalos Champion banner and unlocks Alola; the league stays in Kalos', () => {
     const f = kalosStart();
     enterRegion(f, 'kalos');
     saveFranchise(f);
@@ -345,9 +344,10 @@ describe('unlocking and entering Kalos', () => {
     expect(regionTitles(g).map((t) => t.region.name)).toEqual(['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos']);
     expect(text(championBannerHtml(g))).toContain('Kalos Champion Season 6');
     rookieDraft(g);
-    expect(g.region).toBe('kanto');
-    expect(g.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(KANTO).map((t) => t.name));
-    expect(g.news.join(' ')).toContain("The Kalos teams' players are now free agents.");
+    expect(g.region).toBe('kalos');
+    expect(g.teams.slice(1).map((t) => t.name)).toEqual(regionTeams(KALOS).map((t) => t.name));
+    expect(g.unlockedRegions).toEqual(['johto', 'hoenn', 'sinnoh', 'unova', 'kalos', 'alola']);
+    expect(regionStatus(g)).toMatchObject({ next: ALOLA, unlocked: true, canEnter: true });
   }, 60000);
 });
 
@@ -385,7 +385,7 @@ function earlierRegionsSnapshot(): Record<string, unknown[]> {
     put('defs', 'regions', EXISTING.map((r) => JSON.stringify(r)));
     put('defs', 'rosters', Object.fromEntries(EXISTING.map((r) => [r.id, GYM_ROSTERS[r.id]])));
     put('defs', 'final', [FINAL_STEPS.slice(0, 5), FINAL_STRENGTH_BONUS.slice(0, 5)]);
-    put('cards', 'cards', JSON.stringify(POKEMON.filter((m) => m.dex <= 649 || m.dex === 697 || m.dex > 721)));
+    put('cards', 'cards', JSON.stringify(POKEMON.filter((m) => m.dex <= 649 || m.dex === 697 || m.dex > 809)));
     for (const r of EXISTING) {
       put('gymMons', r.id, gymRosters(r).map((t) => t.map((m) => `${m.dex}:${m.ovr}:${m.pos}`)));
       put('cpuPool', r.id, dexes(cpuDraftPool(r)).join(',') + '|' + cpuDraftPool(r).map((m) => m.ovr).join(','));
@@ -398,7 +398,7 @@ function earlierRegionsSnapshot(): Record<string, unknown[]> {
       const k = ids.join('+');
       const pool = poolMons(ids);
       put('pool', k, dexes(pool).join(','));
-      put('inPool', k, POKEMON.filter((m) => m.dex <= 649 || m.dex === 697 || m.dex > 721).map((m) => (inPool(m.dex, ids) ? 1 : 0)).join(''));
+      put('inPool', k, POKEMON.filter((m) => m.dex <= 649 || m.dex === 697 || m.dex > 809).map((m) => (inPool(m.dex, ids) ? 1 : 0)).join(''));
       for (let s = 1; s <= 25; s++) {
         Math.random = seeded(s);
         const { rosters, leftovers } = autoDraft(mkTeams(), 10, undefined, pool);
