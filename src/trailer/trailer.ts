@@ -99,20 +99,20 @@ const pallet = (dexes: number[]): TeamDef => ({ name: 'Pallet Town', abbr: 'PAL'
 const ONLINE_PICKS = { you: [6, 445, 25, 448, 143], rival: [150, 149, 254, 196, 9] };
 /** The update being launched. Change this block for the next generation. */
 const GEN = {
-  gen: 6,
-  region: 'KALOS',
-  dex: [650, 721] as [number, number],
-  /** Already in the game before the update (the region's `open` list): never featured. */
-  old: new Set([697]),
+  gen: 7,
+  region: 'ALOLA',
+  dex: [722, 809] as [number, number],
+  /** Already in the game before the update (hand-tuned favorites): never featured. */
+  old: new Set([724, 730, 745, 778, 807]),
   /** Two all-new fives, PG to C. */
-  home: [671, 658, 663, 681, 716],
-  away: [695, 715, 700, 673, 717],
+  home: [743, 795, 785, 787, 791],
+  away: [802, 786, 798, 763, 792],
   /** The title card's two legends, and the end card's five. */
-  art: [716, 717] as [number, number],
-  row: [658, 717, 716, 718, 700],
+  art: [791, 792] as [number, number],
+  row: [727, 792, 791, 800, 785],
   when: 'OUT NOW',
-  wallLine: 'EVERY GEN 6 POKéMON · VIOLA TO CHAMPION DIANTHA',
-  court: { name: 'Kalos Elite', color: '#3552c8', color2: '#0c1439', venue: 'Kalos League', floor: 'KALOS' },
+  wallLine: 'EVERY GEN 7 POKéMON · ILIMA TO CHAMPION KUKUI',
+  court: { name: 'Alola Elite', color: '#e07a2f', color2: '#3a1c08', venue: 'Alola League', floor: 'ALOLA' },
 };
 const genNew = () => POKEMON.filter((m) => m.dex >= GEN.dex[0] && m.dex <= GEN.dex[1] && !GEN.old.has(m.dex));
 
