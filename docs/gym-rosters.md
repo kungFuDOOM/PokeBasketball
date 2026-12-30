@@ -6,6 +6,8 @@ Unova's rosters are hand-set: every member matches its gym's type and nearly all
 
 Kalos's rosters are hand-set the same way: every member matches its gym's type, with Gen 6 where Kalos has the type and older on-type Pokémon where it is thin (only three Kalos Bug types, for one). Gym-only ratings are on Gen 6 cards only. Fighting has no point guard, so Korrina's five gets no lineup bonus.
 
+Alola's rosters are hand-set the same way: every member matches its gym's type, with Gen 7 where Alola has the type and older on-type Pokémon where it is thin (Dark and Ground, for one). Gym-only ratings are on Gen 7 cards only. Ground has no point guard at 77, so Hapu starts Dugtrio.
+
 Held: the 91 test team (Alakazam, Lucario, Charizard, Garchomp, Snorlax; card 91, game 91).
 Each line is starting five, then bench in brackets, then card OVR + boost = game strength. ★ is the gym star. † is off-type.
 
@@ -74,3 +76,14 @@ Gym 6 Valerie (Fairy): Florges 91 PG, Swirlix 87 SG, ★Sylveon 92 SF, Aromatiss
 Gym 7 Olympia (Psychic): ★Meowstic 92 PG, Hoopa 93 SG, Gallade 82 SF, Malamar 91 PF, Metagross 90 C [Espeon 92 SG, Alakazam 88 PG, Sigilyph 85 SG, Espurr 74 PG, Inkay 70 SG] 92+15=107 · 5 on-type
 Gym 8 Wulfric (Ice): Cryogonal 90 PG, Vanillish 90 SG, Vanilluxe 92 SF, Bergmite 89 PF, ★Avalugg 95 C [Lapras 88 C, Weavile 86 PG, Mamoswine 82 C, Abomasnow 76 C, Glaceon 76 SG] 93+15=108 · 5 on-type
 Elite Champion Diantha (Fire/Water/Steel/Dragon/Fairy): ★Gardevoir 89 PG, Greninja 93 SG, Clawitzer 90 SF, Aegislash 91 PF, Zygarde 93 C [Delphox 92 SG, Volcanion 91 C, Goodra 91 C, Noivern 90 SG, Pyroar 89 SG] 93+15 (fielded as 96-98 cards, ovr 85) +10 lineup bonus=110 · 5 on-type
+
+## Alola
+Gym 1 Ilima (Normal): Cinccino 81 PG, Porygon-Z 82 SG, Gumshoos 81 SF, Braviary 88 PF, ★Silvally 92 C 98 · 5 on-type
+Gym 2 Lana (Water): Starmie 92 PG, ★Primarina 86 SG, Tapu Fini 83 SF, Poliwrath 81 PF, Golisopod 89 C 98 · 5 on-type
+Gym 3 Kiawe (Fire): Ninetales 85 PG, Blacephalon 94 SG, Arcanine 92 SF, Darmanitan 80 PF, ★Turtonator 86 C 99 · 5 on-type
+Gym 4 Mallow (Grass): Roserade 80 PG, Decidueye 86 SG, Dartrix 87 SF, ★Tapu Bulu 94 PF, Dhelmise 95 C 101 · 5 on-type
+Gym 5 Sophocles (Electric): Jolteon 87 PG, Zeraora 90 SG, ★Tapu Koko 90 SF, Electivire 91 PF, Eelektross 88 C 103 · 5 on-type
+Gym 6 Acerola (Ghost): ★Mimikyu 92 PG, Haunter 82 SG, Gourgeist 88 SF, Aegislash 91 PF, Lunala 95 C 105 · 5 on-type
+Gym 7 Nanu (Dark): Zoroark 87 PG, Greninja 93 SG, Hydreigon 90 SF, Bisharp 78 PF, ★Guzzlord 95 C 108 · 5 on-type
+Gym 8 Hapu (Ground): Dugtrio 76 PG, Marowak 89 SG, Excadrill 86 SF, Mudbray 98 PF, ★Mudsdale 99 C 109 · 5 on-type
+Elite Champion Kukui (Fighting/Rock/Flying/Steel/Fire): Mawile 88 PG, Lycanroc 99 SG, Archeops 88 SF, Machamp 91 PF, ★Incineroar 99 C 111 · 5 on-type

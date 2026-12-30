@@ -1,4 +1,4 @@
-// Small inline SVG badges for the badge case. Shapes and colors nod to the Kanto, Johto, Hoenn, Sinnoh, Unova and Kalos badges.
+// Small inline SVG badges for the badge case. Shapes and colors nod to the Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos and Alola badges.
 
 const shapes: Record<string, string> = {
   Boulder: `<polygon points="12,3 28,3 37,12 37,28 28,37 12,37 3,28 3,12" fill="#8d939c" stroke="#4b5058" stroke-width="2"/>
@@ -102,6 +102,23 @@ const shapes: Record<string, string> = {
     <path d="M10 24 Q20 14 30 24 Q20 32 10 24z" fill="#f1e8ff" stroke="#2c1258" stroke-width="1.4"/><circle cx="20" cy="23.5" r="3" fill="#2c1258"/>`,
   Iceberg: `<polygon points="3,28 13,12 18,18 24,5 37,28" fill="#e4f8fc" stroke="#1c5663" stroke-width="2" stroke-linejoin="round"/>
     <path d="M3 28 H37 L29 36 H11z" fill="#5fb8d0" stroke="#1c5663" stroke-width="2" stroke-linejoin="round"/>`,
+  // Alola.
+  Normalium: `<circle cx="20" cy="20" r="16" fill="#c8c0a8" stroke="#3a3424" stroke-width="2"/>
+    <circle cx="20" cy="20" r="7" fill="#f4efe2" stroke="#3a3424" stroke-width="1.6"/>`,
+  Waterium: `<path d="M20 3 C20 3 7 19 7 26 a13 13 0 0 0 26 0 C33 19 20 3 20 3z" fill="#3d8fd6" stroke="#0c2740" stroke-width="2"/>
+    <ellipse cx="15" cy="25" rx="3" ry="5" fill="#d4eeff"/>`,
+  Firium: `<path d="M20 3 C26 12 34 16 32 27 C30 34 25 37 20 37 C15 37 9 34 8 27 C7 19 13 16 14 9 C17 13 18 15 20 3z" fill="#e2582c" stroke="#3a1208" stroke-width="2"/>
+    <path d="M20 17 C23 22 26 24 25 29 C24 32 22 33 20 33 C17 33 15 31 15 28 C15 24 18 22 20 17z" fill="#ffd08a"/>`,
+  Grassium: `<path d="M20 3 C32 8 37 19 33 30 C29 36 24 37 20 37 C16 37 11 36 7 30 C3 19 8 8 20 3z" fill="#3fae6a" stroke="#0d2e1b" stroke-width="2"/>
+    <path d="M20 8 V34 M20 16 L28 11 M20 23 L29 18 M20 16 L12 11 M20 23 L11 18" stroke="#d8f5e4" stroke-width="1.8" stroke-linecap="round" fill="none"/>`,
+  Electrium: `<polygon points="20,2 25,14 38,14 27,22 32,36 20,28 8,36 13,22 2,14 15,14" fill="#f0c830" stroke="#3a3006" stroke-width="2"/>
+    <circle cx="20" cy="19" r="4.5" fill="#fff6c2"/>`,
+  Ghostium: `<circle cx="20" cy="20" r="16" fill="#7a5cb8" stroke="#1c1233" stroke-width="2"/>
+    <path d="M12 24 C12 14 28 14 28 24 V30 H12z" fill="#efe6ff" stroke="#1c1233" stroke-width="1.4"/><circle cx="16.5" cy="22" r="1.6" fill="#1c1233"/><circle cx="23.5" cy="22" r="1.6" fill="#1c1233"/>`,
+  Darkinium: `<polygon points="20,3 35,12 35,28 20,37 5,28 5,12" fill="#4a4458" stroke="#14121a" stroke-width="2"/>
+    <path d="M14 26 L18 12 L22 20 L26 12 L28 26z" fill="#d9d3e6" stroke="#14121a" stroke-width="1.3" stroke-linejoin="round"/>`,
+  Groundium: `<polygon points="3,34 12,10 18,22 24,6 37,34" fill="#c29a5c" stroke="#33240f" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 34 L16 26 L21 30 L27 22 L32 34" fill="none" stroke="#f3ddb2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
   /** Any badge without its own design: a plain medal, never mistaken for the Elite emblem. */
   Neutral: `<circle cx="20" cy="20" r="16" fill="#9aa3ad" stroke="#4d555e" stroke-width="2"/>
     <circle cx="20" cy="20" r="9" fill="none" stroke="#e3e7eb" stroke-width="2"/>`,

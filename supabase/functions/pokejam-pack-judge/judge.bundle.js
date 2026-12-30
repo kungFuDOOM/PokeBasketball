@@ -686,7 +686,95 @@ var GENERATED_ROWS = [
   [718, "Zygarde", ["Dragon", "Ground"], "C", 80, 72, 86, 72, 86, 98, 93, 74],
   [719, "Diancie", ["Rock", "Fairy"], "SF", 55, 75, 77, 82, 85, 94, 68, 68],
   [720, "Hoopa", ["Psychic", "Ghost"], "SG", 66, 93, 83, 86, 72, 62, 69, 77],
-  [721, "Volcanion", ["Fire", "Water"], "C", 66, 86, 86, 75, 83, 85, 81, 71]
+  [721, "Volcanion", ["Fire", "Water"], "C", 66, 86, 86, 75, 83, 85, 81, 71],
+  [722, "Rowlet", ["Grass", "Flying"], "SG", 50, 58, 61, 53, 62, 47, 58, 53],
+  [723, "Dartrix", ["Grass", "Flying"], "SF", 56, 66, 71, 61, 69, 60, 66, 59],
+  [724, "Decidueye", ["Grass", "Ghost"], "PF", 66, 76, 85, 73, 74, 71, 70, 69],
+  [725, "Litten", ["Fire"], "PG", 66, 63, 63, 55, 64, 39, 50, 60],
+  [726, "Torracat", ["Fire"], "SG", 77, 71, 73, 61, 71, 48, 61, 68],
+  [727, "Incineroar", ["Fire", "Dark"], "C", 60, 69, 90, 67, 76, 77, 80, 64],
+  [728, "Popplio", ["Water"], "SG", 49, 64, 59, 57, 61, 47, 52, 54],
+  [729, "Brionne", ["Water"], "SG", 55, 72, 66, 66, 67, 57, 59, 61],
+  [730, "Primarina", ["Water", "Fairy"], "SF", 60, 84, 73, 79, 70, 74, 68, 70],
+  [731, "Pikipek", ["Normal", "Flying"], "PG", 63, 53, 66, 48, 62, 33, 47, 55],
+  [732, "Trumbeak", ["Normal", "Flying"], "PG", 69, 57, 72, 55, 68, 46, 57, 61],
+  [733, "Toucannon", ["Normal", "Flying"], "PF", 60, 68, 89, 63, 74, 64, 72, 62],
+  [734, "Yungoos", ["Normal"], "SG", 52, 52, 65, 47, 59, 35, 51, 50],
+  [735, "Gumshoos", ["Normal"], "SF", 52, 60, 85, 56, 68, 54, 72, 55],
+  [736, "Grubbin", ["Bug"], "SG", 52, 60, 62, 53, 61, 42, 51, 54],
+  [737, "Charjabug", ["Bug", "Electric"], "SF", 47, 60, 71, 59, 71, 64, 62, 54],
+  [738, "Vikavolt", ["Bug", "Electric"], "SF", 51, 90, 71, 71, 70, 71, 68, 64],
+  [739, "Crabrawler", ["Fighting"], "SG", 62, 57, 70, 53, 68, 48, 55, 58],
+  [740, "Crabominable", ["Fighting", "Ice"], "PF", 51, 62, 96, 59, 73, 69, 84, 56],
+  [741, "Oricorio", ["Fire", "Flying"], "PG", 79, 77, 68, 68, 74, 57, 64, 73],
+  [742, "Cutiefly", ["Bug", "Fairy"], "PG", 74, 62, 54, 55, 64, 37, 46, 64],
+  [743, "Ribombee", ["Bug", "Fairy"], "PG", 96, 78, 60, 71, 75, 50, 56, 81],
+  [744, "Rockruff", ["Rock"], "PG", 60, 53, 63, 50, 62, 40, 50, 55],
+  [745, "Lycanroc", ["Rock"], "SF", 89, 64, 86, 63, 79, 56, 69, 73],
+  [746, "Wishiwashi", ["Water"], "PG", 49, 50, 46, 45, 52, 29, 43, 48],
+  [747, "Mareanie", ["Poison", "Water"], "SG", 52, 56, 59, 53, 63, 49, 53, 53],
+  [748, "Toxapex", ["Poison", "Water"], "SF", 46, 59, 64, 73, 80, 94, 64, 60],
+  [749, "Mudbray", ["Ground"], "PF", 52, 57, 80, 54, 69, 58, 69, 54],
+  [750, "Mudsdale", ["Ground"], "C", 46, 60, 95, 61, 75, 85, 96, 55],
+  [751, "Dewpider", ["Water", "Bug"], "SF", 42, 54, 53, 55, 58, 47, 46, 50],
+  [752, "Araquanid", ["Water", "Bug"], "C", 50, 58, 71, 71, 70, 81, 66, 60],
+  [753, "Fomantis", ["Grass"], "SG", 46, 58, 59, 49, 57, 36, 47, 50],
+  [754, "Lurantis", ["Grass"], "PF", 52, 68, 82, 66, 73, 69, 69, 60],
+  [755, "Morelull", ["Grass", "Fairy"], "SF", 35, 62, 51, 58, 56, 47, 47, 49],
+  [756, "Shiinotic", ["Grass", "Fairy"], "SF", 43, 71, 59, 68, 64, 67, 57, 58],
+  [757, "Salandit", ["Poison", "Fire"], "PG", 70, 67, 56, 57, 63, 41, 49, 63],
+  [758, "Salazzle", ["Poison", "Fire"], "SG", 92, 83, 67, 70, 75, 56, 60, 79],
+  [759, "Stufful", ["Normal", "Fighting"], "SG", 55, 57, 69, 53, 64, 47, 61, 55],
+  [760, "Bewear", ["Normal", "Fighting"], "C", 60, 61, 97, 58, 75, 73, 90, 59],
+  [761, "Bounsweet", ["Grass"], "SF", 44, 51, 49, 47, 55, 38, 45, 47],
+  [762, "Steenee", ["Grass"], "SG", 61, 56, 55, 53, 62, 46, 51, 57],
+  [763, "Tsareena", ["Grass"], "PF", 67, 60, 88, 66, 80, 75, 72, 65],
+  [764, "Comfey", ["Fairy"], "PG", 83, 72, 58, 75, 77, 64, 56, 77],
+  [765, "Oranguru", ["Normal", "Psychic"], "C", 60, 73, 68, 73, 70, 74, 71, 67],
+  [766, "Passimian", ["Fighting"], "C", 71, 57, 93, 57, 80, 75, 82, 63],
+  [767, "Wimpod", ["Bug", "Water"], "PG", 71, 51, 50, 48, 63, 38, 41, 59],
+  [768, "Golisopod", ["Bug", "Water"], "C", 49, 62, 92, 63, 84, 94, 81, 57],
+  [769, "Sandygast", ["Ghost", "Ground"], "SF", 35, 63, 61, 52, 63, 55, 59, 47],
+  [770, "Palossand", ["Ghost", "Ground"], "C", 46, 74, 73, 65, 73, 77, 80, 58],
+  [771, "Pyukumuku", ["Water"], "SF", 29, 50, 62, 65, 71, 82, 63, 48],
+  [772, "Type: Null", ["Normal"], "C", 60, 74, 83, 70, 75, 80, 80, 66],
+  [773, "Silvally", ["Normal"], "C", 80, 76, 83, 73, 81, 83, 79, 75],
+  [774, "Minior", ["Rock", "Flying"], "PG", 60, 63, 62, 67, 73, 68, 62, 63],
+  [775, "Komala", ["Normal"], "SG", 63, 68, 84, 68, 72, 57, 65, 65],
+  [776, "Turtonator", ["Fire", "Dragon"], "C", 47, 71, 73, 66, 78, 91, 74, 58],
+  [777, "Togedemaru", ["Electric", "Steel"], "PG", 80, 58, 77, 62, 75, 52, 63, 69],
+  [778, "Mimikyu", ["Ghost", "Fairy"], "PG", 80, 62, 73, 70, 78, 61, 60, 72],
+  [779, "Bruxish", ["Water", "Psychic"], "SG", 78, 68, 81, 65, 76, 59, 66, 70],
+  [780, "Drampa", ["Normal", "Dragon"], "C", 47, 86, 68, 73, 67, 83, 71, 63],
+  [781, "Dhelmise", ["Ghost", "Grass"], "C", 49, 70, 94, 66, 77, 87, 79, 59],
+  [782, "Jangmo-o", ["Dragon"], "SG", 52, 57, 60, 52, 64, 50, 53, 53],
+  [783, "Hakamo-o", ["Dragon", "Fighting"], "SF", 63, 65, 70, 62, 74, 67, 61, 62],
+  [784, "Kommo-o", ["Dragon", "Fighting"], "C", 74, 77, 86, 75, 86, 88, 77, 74],
+  [785, "Tapu Koko", ["Electric", "Fairy"], "SF", 99, 78, 88, 72, 86, 71, 69, 83],
+  [786, "Tapu Lele", ["Psychic", "Fairy"], "SG", 80, 88, 75, 82, 76, 69, 65, 80],
+  [787, "Tapu Bulu", ["Grass", "Fairy"], "PF", 69, 72, 94, 70, 85, 85, 75, 69],
+  [788, "Tapu Fini", ["Water", "Fairy"], "SF", 74, 76, 71, 80, 81, 85, 68, 76],
+  [789, "Cosmog", ["Psychic"], "PG", 47, 51, 49, 46, 54, 34, 44, 48],
+  [790, "Cosmoem", ["Psychic"], "C", 47, 51, 49, 68, 73, 80, 70, 57],
+  [791, "Solgaleo", ["Psychic", "Steel"], "C", 81, 82, 99, 75, 87, 94, 99, 77],
+  [792, "Lunala", ["Psychic", "Ghost"], "C", 81, 90, 94, 82, 81, 91, 95, 81],
+  [793, "Nihilego", ["Rock", "Poison"], "PG", 84, 87, 67, 86, 69, 64, 72, 83],
+  [794, "Buzzwole", ["Bug", "Fighting"], "C", 71, 62, 99, 58, 90, 94, 99, 63],
+  [795, "Pheromosa", ["Bug", "Fighting"], "SG", 99, 93, 96, 71, 81, 50, 67, 89],
+  [796, "Xurkitree", ["Electric"], "C", 73, 99, 80, 77, 74, 76, 72, 77],
+  [797, "Celesteela", ["Steel", "Flying"], "C", 61, 78, 85, 73, 78, 92, 93, 68],
+  [798, "Kartana", ["Grass", "Steel"], "SF", 88, 65, 99, 56, 97, 69, 77, 70],
+  [799, "Guzzlord", ["Dark", "Dragon"], "C", 51, 74, 97, 60, 65, 77, 99, 58],
+  [800, "Necrozma", ["Psychic"], "C", 71, 86, 88, 75, 80, 85, 86, 73],
+  [801, "Magearna", ["Steel", "Fairy"], "SF", 63, 86, 79, 80, 80, 82, 76, 72],
+  [802, "Marshadow", ["Fighting", "Ghost"], "PG", 97, 76, 90, 74, 85, 65, 76, 82],
+  [803, "Poipole", ["Poison"], "PG", 67, 68, 69, 63, 70, 55, 61, 65],
+  [804, "Naganadel", ["Poison", "Dragon"], "C", 94, 88, 73, 75, 78, 76, 69, 83],
+  [805, "Stakataka", ["Rock", "Steel"], "C", 34, 58, 93, 62, 94, 99, 96, 50],
+  [806, "Blacephalon", ["Fire", "Ghost"], "SG", 87, 95, 91, 78, 77, 60, 61, 82],
+  [807, "Zeraora", ["Electric"], "SG", 99, 81, 87, 75, 85, 68, 74, 87],
+  [808, "Meltan", ["Steel"], "SG", 46, 60, 63, 50, 63, 46, 53, 50],
+  [809, "Melmetal", ["Steel"], "C", 46, 68, 99, 60, 85, 99, 99, 55]
 ];
 var GENERATED_BODY = {
   1: [0.7, 6.9],
@@ -1410,6 +1498,94 @@ var GENERATED_BODY = {
   719: [0.7, 8.8],
   720: [0.5, 9],
   721: [1.7, 195],
+  722: [0.3, 1.5],
+  723: [0.7, 16],
+  724: [1.6, 36.6],
+  725: [0.4, 4.3],
+  726: [0.7, 25],
+  727: [1.8, 83],
+  728: [0.4, 7.5],
+  729: [0.6, 17.5],
+  730: [1.8, 44],
+  731: [0.3, 1.2],
+  732: [0.6, 14.8],
+  733: [1.1, 26],
+  734: [0.4, 6],
+  735: [0.7, 14.2],
+  736: [0.4, 4.4],
+  737: [0.5, 10.5],
+  738: [1.5, 45],
+  739: [0.6, 7],
+  740: [1.7, 180],
+  741: [0.6, 3.4],
+  742: [0.1, 0.2],
+  743: [0.2, 0.5],
+  744: [0.5, 9.2],
+  745: [0.8, 25],
+  746: [0.2, 0.3],
+  747: [0.4, 8],
+  748: [0.7, 14.5],
+  749: [1, 110],
+  750: [2.5, 920],
+  751: [0.3, 4],
+  752: [1.8, 82],
+  753: [0.3, 1.5],
+  754: [0.9, 18.5],
+  755: [0.2, 1.5],
+  756: [1, 11.5],
+  757: [0.6, 4.8],
+  758: [1.2, 22.2],
+  759: [0.5, 6.8],
+  760: [2.1, 135],
+  761: [0.3, 3.2],
+  762: [0.7, 8.2],
+  763: [1.2, 21.4],
+  764: [0.1, 0.3],
+  765: [1.5, 76],
+  766: [2, 82.8],
+  767: [0.5, 12],
+  768: [2, 108],
+  769: [0.5, 70],
+  770: [1.3, 250],
+  771: [0.3, 1.2],
+  772: [1.9, 120.5],
+  773: [2.3, 100.5],
+  774: [0.3, 40],
+  775: [0.4, 19.9],
+  776: [2, 212],
+  777: [0.3, 3.3],
+  778: [0.2, 0.7],
+  779: [0.9, 19],
+  780: [3, 185],
+  781: [3.9, 210],
+  782: [0.6, 29.7],
+  783: [1.2, 47],
+  784: [1.6, 78.2],
+  785: [1.8, 20.5],
+  786: [1.2, 18.6],
+  787: [1.9, 45.5],
+  788: [1.3, 21.2],
+  789: [0.2, 0.1],
+  790: [0.1, 999.9],
+  791: [3.4, 230],
+  792: [4, 120],
+  793: [1.2, 55.5],
+  794: [2.4, 333.6],
+  795: [1.8, 25],
+  796: [3.8, 100],
+  797: [9.2, 999.9],
+  798: [0.3, 0.1],
+  799: [5.5, 888],
+  800: [2.4, 230],
+  801: [1, 80.5],
+  802: [0.7, 22.2],
+  803: [0.6, 1.8],
+  804: [3.6, 150],
+  805: [5.5, 820],
+  806: [1.8, 13],
+  807: [1.5, 44.5],
+  808: [0.2, 8],
+  809: [2.5, 800],
   959: [0.7, 112.8]
 };
 
@@ -1675,17 +1851,28 @@ var ROWS = [
   [681, "Aegislash", ["Steel", "Ghost"], "PF", 58, 76, 82, 66, 92, 88, 76, 66],
   [700, "Sylveon", ["Fairy"], "SF", 70, 86, 66, 84, 72, 70, 68, 76],
   [701, "Hawlucha", ["Fighting", "Flying"], "SG", 90, 70, 90, 66, 76, 60, 58, 82],
-  [706, "Goodra", ["Dragon"], "C", 52, 66, 84, 72, 80, 90, 90, 56]
+  [706, "Goodra", ["Dragon"], "C", 52, 66, 84, 72, 80, 90, 90, 56],
+  // Alola legendaries and Ultra Beasts, held to the Kalos ladder (generated: Solgaleo 98, Lunala 96, Buzzwole 95,
+  // Pheromosa 95, Melmetal 95). Solgaleo and Lunala are 92 like Xerneas and Yveltal. Positions are as generated.
+  [791, "Solgaleo", ["Psychic", "Steel"], "C", 76, 77, 94, 70, 82, 89, 94, 72],
+  [792, "Lunala", ["Psychic", "Ghost"], "C", 78, 87, 91, 79, 78, 88, 92, 78],
+  [794, "Buzzwole", ["Bug", "Fighting"], "C", 69, 60, 97, 56, 88, 92, 97, 61],
+  [795, "Pheromosa", ["Bug", "Fighting"], "SG", 96, 90, 93, 68, 78, 47, 64, 86],
+  [809, "Melmetal", ["Steel"], "C", 44, 66, 97, 58, 83, 97, 97, 53],
+  // Alola starter finals, same recipe as the Kalos ones: under Charizard (91), with roles kept. Decidueye and
+  // Primarina come back from retirement here. Basics and middle stages stay generated.
+  [724, "Decidueye", ["Grass", "Ghost"], "SG", 82, 93, 72, 73, 81, 56, 58, 81],
+  [727, "Incineroar", ["Fire", "Dark"], "C", 61, 71, 96, 69, 79, 83, 87, 65],
+  [730, "Primarina", ["Water", "Fairy"], "SG", 76, 92, 74, 90, 74, 74, 70, 82],
+  // Alola Pokémon that were retired for a while and are back with the cards they had.
+  [745, "Lycanroc", ["Rock"], "SG", 92, 82, 82, 66, 78, 54, 56, 84],
+  [778, "Mimikyu", ["Ghost", "Fairy"], "PG", 84, 82, 70, 84, 90, 52, 52, 86],
+  [807, "Zeraora", ["Electric"], "SG", 98, 76, 86, 70, 80, 50, 55, 87]
 ];
 var RETIRED_ROWS = [
   [887, "Dragapult", ["Dragon", "Ghost"], "SG", 98, 90, 80, 76, 80, 60, 56, 86],
-  [807, "Zeraora", ["Electric"], "SG", 98, 76, 86, 70, 80, 50, 55, 87],
   [815, "Cinderace", ["Fire"], "SG", 93, 86, 84, 74, 72, 52, 56, 89],
-  [745, "Lycanroc", ["Rock"], "SG", 92, 82, 82, 66, 78, 54, 56, 84],
-  [730, "Primarina", ["Water", "Fairy"], "SG", 72, 88, 70, 86, 70, 70, 66, 78],
-  [724, "Decidueye", ["Grass", "Ghost"], "SG", 80, 92, 70, 72, 80, 56, 58, 80],
-  [812, "Rillaboom", ["Grass"], "PF", 66, 62, 92, 66, 80, 80, 84, 62],
-  [778, "Mimikyu", ["Ghost", "Fairy"], "PG", 84, 82, 70, 84, 90, 52, 52, 86]
+  [812, "Rillaboom", ["Grass"], "PF", 66, 62, 92, 66, 80, 80, 84, 62]
 ];
 var clamp01 = (v) => Math.max(0, Math.min(1, v));
 function sizeOf(dex, r) {
@@ -4365,8 +4552,22 @@ var RANKED_EXCLUDED = [
   // Xerneas, C 92
   717,
   // Yveltal, C 92
-  718
+  718,
   // Zygarde, C 91
+  791,
+  // Solgaleo, C 92
+  792,
+  // Lunala, C 92
+  794,
+  // Buzzwole, C 92
+  795,
+  // Pheromosa, SG 91
+  805,
+  // Stakataka, C 92
+  806,
+  // Blacephalon, SG 92
+  809
+  // Melmetal, C 92
 ];
 var RANKED_LEGENDARIES = [
   ...RANKED_EXCLUDED,
@@ -4430,8 +4631,44 @@ var RANKED_LEGENDARIES = [
   // Diancie
   720,
   // Hoopa
-  721
+  721,
   // Volcanion
+  785,
+  // Tapu Koko
+  786,
+  // Tapu Lele
+  787,
+  // Tapu Bulu
+  788,
+  // Tapu Fini
+  789,
+  // Cosmog
+  790,
+  // Cosmoem
+  793,
+  // Nihilego
+  796,
+  // Xurkitree
+  797,
+  // Celesteela
+  798,
+  // Kartana
+  799,
+  // Guzzlord
+  800,
+  // Necrozma
+  801,
+  // Magearna
+  802,
+  // Marshadow
+  803,
+  // Poipole
+  804,
+  // Naganadel
+  807,
+  // Zeraora
+  808
+  // Meltan
 ];
 var RANKED_MAX_GAP = 3;
 var RANKED_MAX_SPREAD = 25;
